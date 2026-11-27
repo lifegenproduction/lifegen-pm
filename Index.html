@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LifeGen PM</title>
+<meta name="theme-color" content="#121626">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{
+  --bg:#F3F4F8; --surface:#FFFFFF; --ink:#151A2D; --muted:#5D6480; --line:#DDE0EA;
+  --cue:#C77D00; --cue-soft:#FCEFD6; --go:#1E8F5C; --go-soft:#DDF3E8; --warn:#B4381F;
+  --nav:#151A2D; --nav-ink:#E9EBF3;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1120; --surface:#171B2E; --ink:#E9EBF3; --muted:#959BB5; --line:#2A3048;
+    --cue:#F2B33D; --cue-soft:#3A2E14; --go:#4CC98E; --go-soft:#173628; --warn:#F07457;
+    --nav:#0A0C18; --nav-ink:#E9EBF3; color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cue);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.brand{font-stretch:118%;font-weight:800;font-size:13px;color:var(--muted);letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center}
+.brand button{background:none;border:0;color:var(--muted);font-size:13px;cursor:pointer;padding:4px}
+.evsel{display:flex;gap:8px;align-items:center;margin-top:6px}
+.evsel select{flex:1;min-width:0;background:transparent;border:0;font-stretch:112%;font-weight:750;font-size:22px;padding:0;appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis}
+.evsel .chev{color:var(--muted);font-size:14px;pointer-events:none}
+.progress{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--go);transition:width .3s}
+.sub{font-size:13px;color:var(--muted);margin-top:6px}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--nav);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .wrap{display:flex}
+nav.tabs button{flex:1;background:none;border:0;color:var(--nav-ink);opacity:.6;padding:12px 4px 14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs button[aria-current="page"]{opacity:1;color:var(--cue)}
+nav.tabs svg{width:22px;height:22px}
+
+/* Cue sheet */
+.section{margin-top:22px}
+.sechead{display:flex;align-items:baseline;gap:10px;cursor:pointer;user-select:none;padding:4px 0}
+.sechead h2{margin:0;font-stretch:108%;font-size:17px;font-weight:750;flex:1}
+.sechead .count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sechead .count.full{color:var(--go);font-weight:700}
+.sechead .tog{color:var(--muted);font-size:12px;width:14px}
+ul.cues{list-style:none;margin:6px 0 0;padding:0;border-left:2px solid var(--line);margin-left:6px}
+li.cue{position:relative;padding:10px 0 10px 18px}
+li.cue::before{content:"";position:absolute;left:-6px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+li.cue.done::before{background:var(--go);border-color:var(--go)}
+li.cue.timed::before{border-color:var(--cue)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.check{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;padding:0;margin-top:1px}
+.check svg{width:16px;height:16px;opacity:0}
+li.done .check{background:var(--go);border-color:var(--go);color:#fff}
+li.done .check svg{opacity:1}
+.body{flex:1;min-width:0;cursor:pointer}
+.title{font-size:15.5px;overflow-wrap:anywhere}
+li.done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.time{display:inline-block;font-stretch:90%;font-weight:700;font-size:12.5px;color:var(--cue);background:var(--cue-soft);border-radius:4px;padding:1px 6px;margin-right:6px;font-variant-numeric:tabular-nums;vertical-align:1px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:12.5px;color:var(--muted)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip.me{border-color:var(--cue);color:var(--cue);font-weight:700}
+.chip.none{border-style:dashed}
+.chip.icon{border:0;padding:1px 2px}
+li.info{padding-left:18px}
+li.info::before{border-color:var(--cue);background:var(--cue)}
+li.info .note-text{font-size:14px;color:var(--muted);font-style:italic}
+.detail{margin:10px 0 2px 42px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;display:grid;gap:10px}
+.detail label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
+textarea,input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:15px}
+textarea{min-height:64px;resize:vertical}
+.photo img{max-width:100%;max-height:260px;border-radius:8px;display:block}
+.small{font-size:12.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:10px 14px;font-weight:650;cursor:pointer;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--warn);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:7px 12px;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.empty{margin:40px 0;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.card h3{margin:0 0 8px;font-size:16px;font-stretch:108%}
+.kv{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:8px 12px;align-items:center}
+.kv .name{font-weight:650}
+.tpl-task{display:grid;grid-template-columns:1fr;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.tpl-task .ctrls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tpl-task .ctrls select,.tpl-task .ctrls input[type=text]{width:auto;flex:1;min-width:110px;padding:6px 8px;font-size:14px}
+.tpl-task label.inline{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--muted)}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login form{width:100%;max-width:360px;display:grid;gap:12px}
+.login h1{font-stretch:122%;font-weight:800;font-size:34px;line-height:1;margin:0 0 4px}
+.login p{margin:0 0 8px;color:var(--muted)}
+.err{color:var(--warn);font-size:14px;min-height:1.2em}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:90vw}
+.lib-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.lib-body a, .lib a{color:var(--cue)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== Config: paste from Supabase > Project Settings > API ===== */
+const SUPABASE_URL = 'https://fxethdfevavoacijooie.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_wb5Ovaetfi5RCMAZqh92NA_Ckm12h3e';
+/* ================================================================ */
+
+const $app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const ICON = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  sheet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 6h12M6 12h10M6 18h12"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="6" cy="18" r="1.5" fill="currentColor"/></svg>',
+  team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c.8-3.4 3.2-5.2 6-5.2s5.2 1.8 6 5.2M15 15c2.8-.4 5 1 6 4"/></svg>',
+  lib:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h6v15H4zM10 5h5v15h-5zM15.5 6l4-1 2.5 14-4 1z"/></svg>',
+  admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  cam:'📷', note:'💬'
+};
+
+if (SUPABASE_URL.startsWith('PASTE')) {
+  $app.innerHTML = `<div class="login"><div><h1>Almost there</h1><p>Paste your Supabase project URL and anon key at the top of the script in index.html.</p></div></div>`;
+  throw new Error('Supabase config missing');
+}
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const S = {
+  user:null, me:null, profiles:[], roles:[], events:[], eventId:null,
+  tasks:[], eventRoles:[], tab:'mine', hideDone:false, open:null,
+  collapsed:new Set(JSON.parse(localStorage.getItem('pm.collapsed') || '[]')),
+  templates:[], tsections:[], ttasks:[], library:[], adminView:'services', tplId:null,
+  channel:null, photoUrls:{}, pendingRender:false, libOpen:null
+};
+
+/* ---------- Utilities ---------- */
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 3200); }
+function fail(error, prefix='Couldn’t save'){ if(error){ console.error(error); toast(`${prefix}: ${error.message}`); return true; } return false; }
+const fmtDate = d => new Date(d+'T00:00:00').toLocaleDateString('en-MY',{weekday:'short',day:'numeric',month:'short'});
+const fmtTime = ts => new Date(ts).toLocaleTimeString('en-MY',{hour:'numeric',minute:'2-digit'});
+const profName = id => (S.profiles.find(p=>p.id===id)||{}).name || 'Someone';
+const roleName = id => (S.roles.find(r=>r.id===id)||{}).name || '';
+const roleUser = rid => (S.eventRoles.find(r=>r.role_id===rid)||{}).user_id || null;
+const effAssignee = t => t.assignee_id || (t.role_id ? roleUser(t.role_id) : null);
+const isAdmin = () => !!S.me?.is_admin;
+const todayISO = () => new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+
+/* ---------- Auth ---------- */
+function renderLogin(mode='in', msg=''){
+  if (S.channel) { sb.removeChannel(S.channel); S.channel=null; }
+  const recovery = mode==='recovery';
+  $app.innerHTML = `<div class="login"><form id="loginForm">
+    <h1>LifeGen PM</h1>
+    <p>${recovery ? 'Set a new password.' : 'Service tasks for program managers.'}</p>
+    ${recovery ? '' : '<input type="email" name="email" placeholder="Email" autocomplete="email" required>'}
+    <input type="password" name="password" placeholder="${recovery?'New password':'Password'}" autocomplete="${recovery?'new-password':'current-password'}" required minlength="6">
+    <button class="btn" type="submit">${recovery ? 'Save password' : 'Sign in'}</button>
+    ${recovery ? '' : '<button class="btn ghost" type="button" id="forgot">Email me a reset link</button>'}
+    <div class="err" id="loginErr">${esc(msg)}</div>
+  </form></div>`;
+  const f = document.getElementById('loginForm'), err = document.getElementById('loginErr');
+  f.onsubmit = async e => {
+    e.preventDefault(); err.textContent='';
+    const fd = new FormData(f);
+    if (recovery) {
+      const { error } = await sb.auth.updateUser({ password: fd.get('password') });
+      if (error) return err.textContent = error.message;
+      return boot();
+    }
+    const { error } = await sb.auth.signInWithPassword({ email: fd.get('email').trim(), password: fd.get('password') });
+    if (error) err.textContent = error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message;
+  };
+  const fg = document.getElementById('forgot');
+  if (fg) fg.onclick = async () => {
+    const email = f.email.value.trim();
+    if (!email) return err.textContent = 'Type your email first, then tap the reset link button.';
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    err.textContent = error ? error.message : 'Reset link sent. Check your inbox.';
+  };
+}
+
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') return renderLogin('recovery');
+  if (event === 'SIGNED_OUT') { S.user=null; return renderLogin(); }
+  if (event === 'SIGNED_IN' && session && (!S.user || S.user.id !== session.user.id)) { S.user = session.user; boot(); }
+});
+
+/* ---------- Data ---------- */
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return renderLogin();
+  S.user = session.user;
+  $app.innerHTML = '<div class="empty" style="margin-top:30vh">Loading…</div>';
+  const [p, r, e] = await Promise.all([
+    sb.from('profiles').select('*').order('name'),
+    sb.from('roles').select('*').order('sort'),
+    sb.from('events').select('*').order('event_date', {ascending:false}).limit(40)
+  ]);
+  if (fail(p.error||r.error||e.error, 'Couldn’t load')) return;
+  S.profiles = p.data; S.roles = r.data; S.events = e.data;
+  S.me = S.profiles.find(x => x.id === S.user.id);
+  if (!S.me) return renderLogin('in', 'Your account has no profile. Ask an admin to check Supabase.');
+  if (!S.me.name.trim()) return renderNamePrompt();
+  const saved = localStorage.getItem('pm.event');
+  const upcoming = [...S.events].filter(x => x.event_date >= todayISO()).sort((a,b)=>a.event_date.localeCompare(b.event_date))[0];
+  S.eventId = S.events.some(x=>x.id===saved) ? saved : (upcoming || S.events[0] || {}).id || null;
+  if (!isAdmin() && S.tab==='admin') S.tab='mine';
+  await loadEvent();
+}
+
+function renderNamePrompt(){
+  $app.innerHTML = `<div class="login"><form id="nameForm"><h1>Welcome</h1><p>What should the team call you?</p>
+    <input type="text" name="name" placeholder="Your name" required autofocus><button class="btn">Continue</button><div class="err" id="nErr"></div></form></div>`;
+  document.getElementById('nameForm').onsubmit = async e => {
+    e.preventDefault();
+    const name = new FormData(e.target).get('name').trim();
+    const { error } = await sb.from('profiles').update({ name }).eq('id', S.me.id);
+    if (error) return document.getElementById('nErr').textContent = error.message;
+    boot();
+  };
+}
+
+async function loadEvent(){
+  S.tasks=[]; S.eventRoles=[]; S.open=null;
+  if (S.channel) { sb.removeChannel(S.channel); S.channel=null; }
+  if (S.eventId) {
+    localStorage.setItem('pm.event', S.eventId);
+    const [t, r] = await Promise.all([
+      sb.from('event_tasks').select('*').eq('event_id', S.eventId),
+      sb.from('event_roles').select('*').eq('event_id', S.eventId)
+    ]);
+    if (fail(t.error||r.error, 'Couldn’t load service')) return;
+    S.tasks = t.data; S.eventRoles = r.data;
+    subscribe(S.eventId);
+  }
+  render();
+}
+
+function subscribe(id){
+  S.channel = sb.channel('ev-'+id)
+    .on('postgres_changes', {event:'*', schema:'public', table:'event_tasks', filter:'event_id=eq.'+id}, p => {
+      if (p.eventType === 'DELETE') S.tasks = S.tasks.filter(t => t.id !== p.old.id);
+      else { const i = S.tasks.findIndex(t => t.id === p.new.id); if (i>=0) S.tasks[i] = p.new; else S.tasks.push(p.new); }
+      render();
+    })
+    .on('postgres_changes', {event:'*', schema:'public', table:'event_roles', filter:'event_id=eq.'+id}, p => {
+      S.eventRoles = S.eventRoles.filter(r => !(r.role_id === (p.new?.role_id ?? p.old?.role_id)));
+      if (p.eventType !== 'DELETE') S.eventRoles.push(p.new);
+      render();
+    })
+    .subscribe();
+}
+// Catch up after the phone wakes up
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user && S.eventId) loadEvent(); });
+
+/* ---------- Render ---------- */
+function render(){
+  const a = document.activeElement;
+  if (a && $app.contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName) && a.type!=='checkbox' && a.type!=='file') { S.pendingRender = true; return; }
+  S.pendingRender = false;
+  const y = scrollY;
+  const ev = S.events.find(e => e.id === S.eventId);
+  const real = S.tasks.filter(t => !t.is_info);
+  const done = real.filter(t => t.done).length;
+  const tabs = [['mine','My tasks',ICON.mine],['sheet','Run sheet',ICON.sheet],['team','Team',ICON.team],['library','Library',ICON.lib]];
+  if (isAdmin()) tabs.push(['admin','Admin',ICON.admin]);
+  $app.innerHTML = `
+    <header class="top"><div class="wrap">
+      <div class="brand"><span>LifeGen PM</span><button data-act="signout" title="Signed in as ${esc(S.me.name)}">Sign out</button></div>
+      ${S.events.length ? `<div class="evsel"><select data-act="pickEvent" aria-label="Service">
+        ${S.events.map(e => `<option value="${e.id}" ${e.id===S.eventId?'selected':''}>${esc(fmtDate(e.event_date))}: ${esc(e.name)}</option>`).join('')}
+      </select><span class="chev">▼</span></div>
+      <div class="progress"><span style="width:${real.length? (done/real.length*100):0}%"></span></div>
+      <div class="sub">${done} of ${real.length} done</div>` : `<div class="sub" style="font-size:18px;color:var(--ink);font-weight:700;margin-top:6px">No services yet</div>`}
+    </div></header>
+    <main class="wrap" id="main">${ev || ['library','admin'].includes(S.tab) ? viewFor(S.tab) : noEventView()}</main>
+    <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}</button>`).join('')}</div></nav>`;
+  scrollTo(0, y);
+  loadVisiblePhotos();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (S.pendingRender) render(); }, 0));
+
+function noEventView(){
+  return `<div class="empty"><strong>No service set up</strong>${isAdmin() ? 'Create this week’s service in Admin.' : 'Ask a PM Head to create this week’s service.'}</div>`;
+}
+function viewFor(tab){
+  if (tab==='mine') return viewMine();
+  if (tab==='sheet') return viewSheet();
+  if (tab==='team') return viewTeam();
+  if (tab==='library') return viewLibrary();
+  if (tab==='admin') return viewAdmin();
+  return '';
+}
+
+function groupSections(tasks){
+  const m = new Map();
+  [...tasks].sort((a,b) => a.section_sort-b.section_sort || a.sort-b.sort).forEach(t => {
+    if (!m.has(t.section)) m.set(t.section, []);
+    m.get(t.section).push(t);
+  });
+  return [...m.entries()];
+}
+
+function sectionsHTML(tasks, allowCollapse=true){
+  return groupSections(tasks).map(([name, list]) => {
+    const real = list.filter(t=>!t.is_info), d = real.filter(t=>t.done).length;
+    const collapsed = allowCollapse && S.collapsed.has(name);
+    const shown = S.hideDone ? list.filter(t => !t.done && !t.is_info) : list;
+    return `<section class="section">
+      <div class="sechead" data-act="collapse" data-sec="${esc(name)}"><span class="tog">${collapsed?'▸':'▾'}</span><h2>${esc(name)}</h2><span class="count ${d===real.length&&real.length?'full':''}">${d}/${real.length}</span></div>
+      ${collapsed ? '' : `<ul class="cues">${shown.map(taskHTML).join('') || '<li class="cue small">All done.</li>'}</ul>`}
+    </section>`;
+  }).join('');
+}
+
+function taskHTML(t){
+  if (t.is_info) return `<li class="cue info"><div class="note-text">${esc(t.title)}</div></li>`;
+  const who = effAssignee(t), mine = who === S.me.id, open = S.open === t.id;
+  return `<li class="cue ${t.done?'done':''} ${t.time_label?'timed':''}" data-id="${t.id}">
+    <div class="row">
+      <button class="check" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Mark not done':'Mark done'}" aria-pressed="${t.done}">${ICON.check}</button>
+      <div class="body" data-act="open" data-id="${t.id}">
+        <div class="title">${t.time_label?`<span class="time">${esc(t.time_label)}</span>`:''}${esc(t.title)}</div>
+        <div class="meta">
+          ${t.role_id ? `<span class="chip">${esc(roleName(t.role_id))}</span>` : ''}
+          ${who ? `<span class="chip ${mine?'me':''}">${mine?'You':esc(profName(who))}</span>` : `<span class="chip none">Unassigned</span>`}
+          ${t.needs_photo ? `<span class="chip icon" title="Photo needed">${ICON.cam}${t.photo_path?'✓':''}</span>` : ''}
+          ${t.note ? `<span class="chip icon" title="Has a note">${ICON.note}</span>` : ''}
+        </div>
+      </div>
+    </div>
+    ${open ? detailHTML(t) : ''}
+  </li>`;
+}
+
+function detailHTML(t){
+  return `<div class="detail">
+    ${t.done ? `<div class="small">Ticked by ${esc(profName(t.done_by))} at ${esc(fmtTime(t.done_at))}</div>` : ''}
+    <label>Note<textarea data-act="note" data-id="${t.id}" placeholder="Anything the team should know">${esc(t.note)}</textarea></label>
+    <label>Assigned to
+      <select class="field" data-act="assign" data-id="${t.id}">
+        <option value="">${t.role_id ? `Whoever is ${esc(roleName(t.role_id))}${roleUser(t.role_id)?` (${esc(profName(roleUser(t.role_id)))})`:''}` : 'Unassigned'}</option>
+        ${S.profiles.map(p => `<option value="${p.id}" ${t.assignee_id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+      </select>
+    </label>
+    <div class="photo">
+      ${t.photo_path ? `<img data-photo="${esc(t.photo_path)}" alt="Photo proof for this task">` : ''}
+      <label class="btn ghost sm" style="display:inline-flex;margin-top:6px">${ICON.cam} ${t.photo_path ? 'Replace photo' : (t.needs_photo ? 'Add photo proof' : 'Add photo')}
+        <input type="file" accept="image/*" capture="environment" data-act="photo" data-id="${t.id}" hidden></label>
+    </div>
+  </div>`;
+}
+
+function viewMine(){
+  const mine = S.tasks.filter(t => !t.is_info && effAssignee(t) === S.me.id);
+  const unassigned = S.tasks.filter(t => !t.is_info && !t.done && !effAssignee(t)).length;
+  if (!mine.length) return `<div class="empty"><strong>Nothing assigned to you</strong>Your PM Head sets roles in Team. ${unassigned} unassigned task${unassigned===1?'':'s'} in the run sheet.</div>`;
+  const open = mine.filter(t=>!t.done).length;
+  return `<div class="bar"><span class="small" style="flex:1">${open} left for you</span>${hideDoneToggle()}</div>${sectionsHTML(mine, false)}`;
+}
+function viewSheet(){
+  return `<div class="bar"><span style="flex:1"></span>${hideDoneToggle()}</div>${sectionsHTML(S.tasks)}`;
+}
+const hideDoneToggle = () => `<div class="seg"><button data-act="hideDone" data-v="0" aria-pressed="${!S.hideDone}">All</button><button data-act="hideDone" data-v="1" aria-pressed="${S.hideDone}">Not done</button></div>`;
+
+function viewTeam(){
+  const rows = S.roles.map(r => {
+    const uid = roleUser(r.id);
+    const n = S.tasks.filter(t => !t.is_info && t.role_id===r.id && !t.assignee_id);
+    const d = n.filter(t=>t.done).length;
+    return `<div class="name">${esc(r.name)}<div class="small">${d}/${n.length} done</div></div>
+      <div>${isAdmin() ? `<select class="field" data-act="setRole" data-role="${r.id}"><option value="">Not set</option>${S.profiles.map(p=>`<option value="${p.id}" ${uid===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>` : esc(uid ? profName(uid) : 'Not set')}</div>`;
+  }).join('');
+  const people = S.profiles.map(p => {
+    const ts = S.tasks.filter(t => !t.is_info && effAssignee(t)===p.id);
+    if (!ts.length) return '';
+    return `<div class="name">${esc(p.name)}</div><div class="small">${ts.filter(t=>t.done).length} of ${ts.length} done</div>`;
+  }).join('');
+  return `<div class="card"><h3>Roles for this service</h3>${isAdmin()?'<p class="small" style="margin-top:0">Tasks follow the role. Set it once and everyone sees their list.</p>':''}<div class="kv">${rows}</div></div>
+    ${people ? `<div class="card"><h3>Progress by person</h3><div class="kv">${people}</div></div>` : ''}`;
+}
+
+function viewLibrary(){
+  if (!S.library.length) { loadLibrary(); return '<div class="empty">Loading…</div>'; }
+  return S.library.map(l => `<div class="card lib"><h3 data-act="libOpen" data-id="${l.id}" style="cursor:pointer;margin:0">${esc(l.title)}</h3>
+    ${S.libOpen===l.id ? `<div class="lib-body" style="margin-top:8px">${linkify(l.body)}</div>${l.url?`<p><a href="${esc(l.url)}" target="_blank" rel="noopener">Open link</a></p>`:''}` : ''}</div>`).join('');
+}
+async function loadLibrary(){ const { data, error } = await sb.from('library').select('*').order('sort'); if (!fail(error,'Couldn’t load')) { S.library = data.length ? data : [{id:0,title:'Library is empty',body:''}]; render(); } }
+
+/* ---------- Admin ---------- */
+function viewAdmin(){
+  const segs = [['services','Services'],['templates','Templates'],['people','People'],['library','Library']];
+  return `<div class="bar"><div class="seg">${segs.map(([k,l])=>`<button data-act="adminView" data-k="${k}" aria-pressed="${S.adminView===k}">${l}</button>`).join('')}</div></div>
+    ${S.adminView==='services' ? adminServices() : S.adminView==='templates' ? adminTemplates() : S.adminView==='people' ? adminPeople() : adminLibrary()}`;
+}
+async function ensureTemplates(){
+  if (S.templates.length) return;
+  const [t, s, k] = await Promise.all([
+    sb.from('templates').select('*').order('sort'),
+    sb.from('template_sections').select('*').order('sort'),
+    sb.from('template_tasks').select('*').order('sort')
+  ]);
+  if (fail(t.error||s.error||k.error,'Couldn’t load templates')) return;
+  S.templates=t.data; S.tsections=s.data; S.ttasks=k.data;
+  S.tplId = S.tplId || (S.templates[0]||{}).id;
+  render();
+}
+function adminServices(){
+  if (!S.templates.length) { ensureTemplates(); return '<div class="empty">Loading…</div>'; }
+  const bases = S.templates.filter(t=>t.kind==='base'), addons = S.templates.filter(t=>t.kind==='addon');
+  const nextSun = (() => { const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7)); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); })();
+  return `<div class="card"><h3>New service</h3><form id="newEvent" style="display:grid;gap:10px">
+      <label class="small" style="display:grid;gap:4px">Date<input type="date" name="date" value="${nextSun}" required></label>
+      <label class="small" style="display:grid;gap:4px">Name<input type="text" name="name" value="Sunday Service" required></label>
+      <label class="small" style="display:grid;gap:4px">Template<select class="field" name="tpl">${bases.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>
+      ${addons.map(a=>`<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="addon" value="${a.id}"> Include ${esc(a.name)}</label>`).join('')}
+      <button class="btn">Create service</button>
+      <span class="small">Roles are copied from the last service of the same template.</span>
+    </form></div>
+    <div class="card"><h3>Recent services</h3>${S.events.map(e=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1">${esc(fmtDate(e.event_date))}: ${esc(e.name)}</span><button class="btn danger sm" data-act="delEvent" data-id="${e.id}">Delete</button></div>`).join('') || '<span class="small">None yet.</span>'}</div>`;
+}
+function adminTemplates(){
+  if (!S.templates.length) { ensureTemplates(); return '<div class="empty">Loading…</div>'; }
+  const secs = S.tsections.filter(s=>s.template_id===S.tplId).sort((a,b)=>a.sort-b.sort);
+  return `<div class="bar"><select class="field" data-act="pickTpl" style="flex:1">${S.templates.map(t=>`<option value="${t.id}" ${t.id===S.tplId?'selected':''}>${esc(t.name)}${t.kind==='addon'?' (add-on)':''}</option>`).join('')}</select></div>
+    <p class="small">Changes apply to services you create from now on. Existing services keep their tasks.</p>
+    ${secs.map(s => {
+      const tasks = S.ttasks.filter(t=>t.section_id===s.id).sort((a,b)=>a.sort-b.sort);
+      return `<div class="card">
+        <div class="ctrls" style="display:flex;gap:6px;align-items:center"><input type="text" value="${esc(s.name)}" data-act="secField" data-id="${s.id}" data-f="name" style="font-weight:700"><input type="number" step="0.5" value="${s.sort}" data-act="secField" data-id="${s.id}" data-f="sort" style="width:72px" title="Order"></div>
+        ${tasks.map((t,i) => `<div class="tpl-task">
+          <input type="text" value="${esc(t.title)}" data-act="ttField" data-id="${t.id}" data-f="title">
+          <div class="ctrls">
+            <select data-act="ttField" data-id="${t.id}" data-f="role_id"><option value="">No role</option>${S.roles.map(r=>`<option value="${r.id}" ${t.role_id===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select>
+            <input type="text" value="${esc(t.time_label)}" placeholder="Time" data-act="ttField" data-id="${t.id}" data-f="time_label" style="max-width:120px">
+            <label class="inline"><input type="checkbox" data-act="ttField" data-id="${t.id}" data-f="needs_photo" ${t.needs_photo?'checked':''}>Photo</label>
+            <label class="inline"><input type="checkbox" data-act="ttField" data-id="${t.id}" data-f="is_info" ${t.is_info?'checked':''}>Note only</label>
+            <button class="btn ghost sm" data-act="ttMove" data-id="${t.id}" data-d="-1" ${i===0?'disabled':''} aria-label="Move up">↑</button>
+            <button class="btn ghost sm" data-act="ttMove" data-id="${t.id}" data-d="1" ${i===tasks.length-1?'disabled':''} aria-label="Move down">↓</button>
+            <button class="btn danger sm" data-act="ttDel" data-id="${t.id}">Delete</button>
+          </div></div>`).join('')}
+        <div class="bar"><button class="btn ghost sm" data-act="ttAdd" data-sec="${s.id}">Add task</button><button class="btn danger sm" data-act="secDel" data-id="${s.id}">Delete section</button></div>
+      </div>`;
+    }).join('')}
+    <div class="bar"><button class="btn ghost" data-act="secAdd">Add section</button></div>`;
+}
+function adminPeople(){
+  return `<div class="card"><h3>Add a PM</h3><p class="small" style="margin:0">In Supabase, open Authentication, then Users, then Add user. Enter their email and a starting password, and tick Auto Confirm. They’ll set their name on first sign-in.</p></div>
+  <div class="card"><h3>Team</h3>${S.profiles.map(p => `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)">
+    <input type="text" value="${esc(p.name)}" data-act="profName" data-id="${p.id}" style="flex:1">
+    <label class="small" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-act="profAdmin" data-id="${p.id}" ${p.is_admin?'checked':''} ${p.id===S.me.id?'disabled':''}>Admin</label></div>`).join('')}</div>`;
+}
+function adminLibrary(){
+  if (!S.library.length) { loadLibrary(); return '<div class="empty">Loading…</div>'; }
+  return S.library.filter(l=>l.id).map(l => `<div class="card" style="display:grid;gap:8px">
+      <input type="text" value="${esc(l.title)}" data-act="libField" data-id="${l.id}" data-f="title" style="font-weight:700">
+      <textarea data-act="libField" data-id="${l.id}" data-f="body" rows="4">${esc(l.body)}</textarea>
+      <input type="text" value="${esc(l.url)}" placeholder="Link (optional)" data-act="libField" data-id="${l.id}" data-f="url">
+      <div><button class="btn danger sm" data-act="libDel" data-id="${l.id}">Delete</button></div></div>`).join('')
+    + `<div class="bar"><button class="btn ghost" data-act="libAdd">Add item</button></div>`;
+}
+
+/* ---------- Photos ---------- */
+async function loadVisiblePhotos(){
+  for (const img of $app.querySelectorAll('img[data-photo]')) {
+    const path = img.dataset.photo;
+    if (!S.photoUrls[path]) {
+      const { data } = await sb.storage.from('proof').createSignedUrl(path, 3600);
+      if (data) S.photoUrls[path] = data.signedUrl;
+    }
+    if (S.photoUrls[path]) img.src = S.photoUrls[path];
+  }
+}
+function compress(file){
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = img.width*k; c.height = img.height*k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(new Error('Couldn’t read photo')), 'image/jpeg', 0.7);
+      URL.revokeObjectURL(img.src);
+    }; img.onerror = () => rej(new Error('Couldn’t read photo')); img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ---------- Actions ---------- */
+async function updateTask(id, patch){
+  const t = S.tasks.find(x=>x.id===id); if (!t) return;
+  const before = {...t}; Object.assign(t, patch); render();
+  const { error } = await sb.from('event_tasks').update(patch).eq('id', id);
+  if (fail(error)) { Object.assign(t, before); render(); }
+}
+
+$app.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.tagName==='SELECT' || el.tagName==='INPUT' || el.tagName==='TEXTAREA') return;
+  const { act, id } = el.dataset;
+  if (act==='signout') return sb.auth.signOut();
+  if (act==='tab') { S.tab = el.dataset.k; S.open = null; scrollTo(0,0); return render(); }
+  if (act==='toggle') { const t = S.tasks.find(x=>x.id===id); return updateTask(id, t.done ? {done:false, done_by:null, done_at:null} : {done:true, done_by:S.me.id, done_at:new Date().toISOString()}); }
+  if (act==='open') { S.open = S.open===id ? null : id; return render(); }
+  if (act==='collapse') { const s = el.dataset.sec; S.collapsed.has(s) ? S.collapsed.delete(s) : S.collapsed.add(s); localStorage.setItem('pm.collapsed', JSON.stringify([...S.collapsed])); return render(); }
+  if (act==='hideDone') { S.hideDone = el.dataset.v==='1'; return render(); }
+  if (act==='libOpen') { S.libOpen = S.libOpen===+id ? null : +id; return render(); }
+  if (act==='adminView') { S.adminView = el.dataset.k; return render(); }
+  if (act==='delEvent') {
+    if (!confirm('Delete this service and all its ticks? This can’t be undone.')) return;
+    const { error } = await sb.from('events').delete().eq('id', id); if (fail(error)) return;
+    S.events = S.events.filter(x=>x.id!==id); if (S.eventId===id) { S.eventId = (S.events[0]||{}).id || null; return loadEvent(); } return render();
+  }
+  if (act==='ttMove') {
+    const t = S.ttasks.find(x=>x.id===+id), list = S.ttasks.filter(x=>x.section_id===t.section_id).sort((a,b)=>a.sort-b.sort);
+    const i = list.indexOf(t), o = list[i + +el.dataset.d]; if (!o) return;
+    list.forEach((x,k)=>x.sort=k); [t.sort, o.sort] = [o.sort, t.sort]; render();
+    const { error } = await sb.from('template_tasks').upsert(list.map(x=>({...x}))); fail(error); return;
+  }
+  if (act==='ttDel') { if (!confirm('Delete this task from the template?')) return; const { error } = await sb.from('template_tasks').delete().eq('id', +id); if (!fail(error)) { S.ttasks = S.ttasks.filter(x=>x.id!==+id); render(); } return; }
+  if (act==='ttAdd') {
+    const sec = +el.dataset.sec, max = Math.max(-1, ...S.ttasks.filter(x=>x.section_id===sec).map(x=>x.sort));
+    const { data, error } = await sb.from('template_tasks').insert({ section_id:sec, title:'New task', sort:max+1 }).select().single();
+    if (!fail(error)) { S.ttasks.push(data); render(); } return;
+  }
+  if (act==='secAdd') {
+    const max = Math.max(0, ...S.tsections.filter(x=>x.template_id===S.tplId).map(x=>+x.sort));
+    const { data, error } = await sb.from('template_sections').insert({ template_id:S.tplId, name:'New section', sort:max+1 }).select().single();
+    if (!fail(error)) { S.tsections.push(data); render(); } return;
+  }
+  if (act==='secDel') { if (!confirm('Delete this section and all its tasks from the template?')) return; const { error } = await sb.from('template_sections').delete().eq('id', +id); if (!fail(error)) { S.tsections = S.tsections.filter(x=>x.id!==+id); S.ttasks = S.ttasks.filter(x=>x.section_id!==+id); render(); } return; }
+  if (act==='libAdd') { const { data, error } = await sb.from('library').insert({ title:'New item', sort:S.library.length }).select().single(); if (!fail(error)) { S.library = S.library.filter(l=>l.id).concat(data); render(); } return; }
+  if (act==='libDel') { if (!confirm('Delete this library item?')) return; const { error } = await sb.from('library').delete().eq('id', +id); if (!fail(error)) { S.library = S.library.filter(l=>l.id!==+id); render(); } return; }
+});
+
+$app.addEventListener('change', async e => {
+  const el = e.target, { act, id, f } = el.dataset; if (!act) return;
+  if (act==='pickEvent') { S.eventId = el.value; return loadEvent(); }
+  if (act==='note') return updateTask(id, { note: el.value.trim() || null });
+  if (act==='assign') return updateTask(id, { assignee_id: el.value || null });
+  if (act==='photo') {
+    const file = el.files[0]; if (!file) return;
+    toast('Uploading photo…');
+    try {
+      const blob = await compress(file), path = `${S.eventId}/${id}-${Date.now()}.jpg`;
+      const { error } = await sb.storage.from('proof').upload(path, blob, { contentType:'image/jpeg' });
+      if (fail(error, 'Upload failed')) return;
+      const t = S.tasks.find(x=>x.id===id);
+      return updateTask(id, t.done ? { photo_path:path } : { photo_path:path, done:true, done_by:S.me.id, done_at:new Date().toISOString() });
+    } catch (err) { return toast(err.message); }
+  }
+  if (act==='setRole') {
+    const user_id = el.value || null, role_id = +el.dataset.role;
+    S.eventRoles = S.eventRoles.filter(r=>r.role_id!==role_id).concat({ event_id:S.eventId, role_id, user_id }); render();
+    const { error } = await sb.from('event_roles').upsert({ event_id:S.eventId, role_id, user_id }); return fail(error);
+  }
+  if (act==='pickTpl') { S.tplId = +el.value; return render(); }
+  if (act==='ttField' || act==='secField' || act==='libField') {
+    const table = {ttField:'template_tasks', secField:'template_sections', libField:'library'}[act];
+    const arr = {ttField:S.ttasks, secField:S.tsections, libField:S.library}[act];
+    let v = el.type==='checkbox' ? el.checked : el.value.trim();
+    if (f==='role_id') v = v ? +v : null; else if (f==='sort') v = +v; else if (v==='' && f!=='body') v = null;
+    const row = arr.find(x=>x.id===+id); if (row) row[f] = v;
+    const { error } = await sb.from(table).update({ [f]: v }).eq('id', +id);
+    if (!fail(error)) { if (act==='secField' && f==='sort') render(); else toast('Saved'); }
+    return;
+  }
+  if (act==='profName' || act==='profAdmin') {
+    const patch = act==='profName' ? { name: el.value.trim() } : { is_admin: el.checked };
+    const { error } = await sb.from('profiles').update(patch).eq('id', id);
+    if (fail(error)) return render();
+    Object.assign(S.profiles.find(p=>p.id===id), patch); toast('Saved');
+  }
+});
+
+$app.addEventListener('submit', async e => {
+  if (e.target.id !== 'newEvent') return;
+  e.preventDefault();
+  const fd = new FormData(e.target), btn = e.target.querySelector('button'); btn.disabled = true;
+  const { data, error } = await sb.rpc('create_event', { p_name: fd.get('name').trim(), p_date: fd.get('date'), p_template: +fd.get('tpl'), p_addons: fd.getAll('addon').map(Number) });
+  btn.disabled = false;
+  if (fail(error, 'Couldn’t create service')) return;
+  const { data: evs } = await sb.from('events').select('*').order('event_date', {ascending:false}).limit(40);
+  S.events = evs || S.events; S.eventId = data; S.tab = 'team'; toast('Service created. Check the roles.');
+  loadEvent();
+});
+
+/* ---------- Start ---------- */
+sb.auth.getSession().then(({ data:{ session } }) => {
+  if (location.hash.includes('type=recovery')) return; // handled by PASSWORD_RECOVERY
+  if (session) { S.user = session.user; boot(); } else renderLogin();
+});
+</script>
+</body>
+</html>
