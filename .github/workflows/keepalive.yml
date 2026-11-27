@@ -16,6 +16,6 @@ jobs:
           KEY="$(echo "$KEY" | tr -d '[:space:]')"
           [ -z "$URL" ] && { echo "SUPABASE_URL secret is empty or missing"; exit 1; }
           [ -z "$KEY" ] && { echo "SUPABASE_ANON_KEY secret is empty or missing"; exit 1; }
-          CODE=$(curl -s -o body.txt -w "%{http_code}" "$URL/rest/v1/roles?select=id&limit=1" -H "apikey: $KEY")
+          CODE=$(curl -s -o body.txt -w "%{http_code}" "$URL/rest/v1/rpc/ping" -H "apikey: $KEY")
           echo "HTTP $CODE"; cat body.txt; echo
           [ "$CODE" = "200" ] || exit 1
