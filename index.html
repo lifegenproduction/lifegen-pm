@@ -13,112 +13,161 @@
 <style>
 :root{
   --bg:#F3F4F8; --surface:#FFFFFF; --ink:#151A2D; --muted:#5D6480; --line:#DDE0EA;
-  --cue:#C77D00; --cue-soft:#FCEFD6; --go:#1E8F5C; --go-soft:#DDF3E8; --warn:#B4381F;
-  --nav:#151A2D; --nav-ink:#E9EBF3;
-  color-scheme: light;
+  --cue:#C77D00; --cue-soft:#FCEFD6; --go:#1E8F5C; --go-soft:#DDF3E8; --warn:#B4381F; --shadow:#5B5BD6; --shadow-soft:#E8E8FB;
+  --nav:#151A2D; --nav-ink:#E9EBF3; color-scheme: light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0E1120; --surface:#171B2E; --ink:#E9EBF3; --muted:#959BB5; --line:#2A3048;
-    --cue:#F2B33D; --cue-soft:#3A2E14; --go:#4CC98E; --go-soft:#173628; --warn:#F07457;
+    --cue:#F2B33D; --cue-soft:#3A2E14; --go:#4CC98E; --go-soft:#173628; --warn:#F07457; --shadow:#9C9CF5; --shadow-soft:#25264A;
     --nav:#0A0C18; --nav-ink:#E9EBF3; color-scheme: dark;
   }
 }
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--cue);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
-.brand{font-stretch:118%;font-weight:800;font-size:13px;color:var(--muted);letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center}
-.brand button{background:none;border:0;color:var(--muted);font-size:13px;cursor:pointer;padding:4px}
-.evsel{display:flex;gap:8px;align-items:center;margin-top:6px}
-.evsel select{flex:1;min-width:0;background:transparent;border:0;font-stretch:112%;font-weight:750;font-size:22px;padding:0;appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis}
-.evsel .chev{color:var(--muted);font-size:14px;pointer-events:none}
-.progress{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
-.progress span{display:block;height:100%;background:var(--go);transition:width .3s}
-.sub{font-size:13px;color:var(--muted);margin-top:6px}
+h1,h2,h3{font-stretch:110%;line-height:1.2}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.evsel{display:flex;gap:8px;align-items:center}
+.evsel select{flex:1;min-width:0;background:transparent;border:0;font-stretch:112%;font-weight:750;font-size:20px;padding:0;appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis}
+.evsel .chev{color:var(--muted);font-size:13px;pointer-events:none}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--go);border-radius:3px;transition:width .4s}
+.progress.cue span{background:var(--cue)}
+.sub{font-size:13px;color:var(--muted)}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--nav);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.tabs .wrap{display:flex}
-nav.tabs button{flex:1;background:none;border:0;color:var(--nav-ink);opacity:.6;padding:12px 4px 14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs button{flex:1;background:none;border:0;color:var(--nav-ink);opacity:.6;padding:10px 4px 12px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
 nav.tabs button[aria-current="page"]{opacity:1;color:var(--cue)}
-nav.tabs svg{width:22px;height:22px}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--cue);color:#1a1300;font-size:11px;font-weight:800;border-radius:999px;padding:0 6px;line-height:17px}
 
-/* Cue sheet */
-.section{margin-top:22px}
-.sechead{display:flex;align-items:baseline;gap:10px;cursor:pointer;user-select:none;padding:4px 0}
-.sechead h2{margin:0;font-stretch:108%;font-size:17px;font-weight:750;flex:1}
+/* Home */
+.hello{margin:20px 0 4px;font-size:26px;font-weight:800;font-stretch:115%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card h3{margin:0 0 10px;font-size:16px}
+.svc{display:flex;gap:16px;align-items:center}
+.ring{flex:none;width:96px;height:96px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.ring .num small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+.svc .when{font-size:13px;font-weight:700;color:var(--cue);text-transform:uppercase;letter-spacing:.04em}
+.svc .name{font-size:19px;font-weight:750;font-stretch:108%;margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12.5px;white-space:nowrap;color:var(--muted)}
+.chip.role{border-color:var(--cue);color:var(--cue);font-weight:650}
+.chip.shadow{border-color:var(--shadow);color:var(--shadow);font-weight:650}
+.chip.none{border-style:dashed}
+.next{border:2px solid var(--cue);background:linear-gradient(180deg,var(--cue-soft),var(--surface) 70%)}
+.next .label{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cue)}
+.next .sec{font-size:13px;color:var(--muted);margin-top:8px}
+.next .task{font-size:20px;font-weight:700;font-stretch:104%;margin:4px 0 14px;overflow-wrap:anywhere}
+.next .actions{display:flex;gap:8px}
+.bigbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--go);color:#fff;border:0;border-radius:12px;padding:14px;font-weight:750;font-size:17px;cursor:pointer}
+.bigbtn svg{width:20px;height:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.level{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.level b{font-size:17px;font-stretch:108%}
+.linkrow{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:650}
+.linkrow span{color:var(--muted)}
+
+/* Task lists */
+.section{margin-top:18px}
+.sechead{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;padding:8px 0}
+.sechead h2{margin:0;font-size:16.5px;font-weight:750;flex:1}
 .sechead .count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.sechead .count.full{color:var(--go);font-weight:700}
+.sechead .count.full{color:var(--go);font-weight:750}
 .sechead .tog{color:var(--muted);font-size:12px;width:14px}
-ul.cues{list-style:none;margin:6px 0 0;padding:0;border-left:2px solid var(--line);margin-left:6px}
-li.cue{position:relative;padding:10px 0 10px 18px}
-li.cue::before{content:"";position:absolute;left:-6px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
-li.cue.done::before{background:var(--go);border-color:var(--go)}
-li.cue.timed::before{border-color:var(--cue)}
+.sechead .mini{width:56px}
+ul.cues{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+li.cue{border-top:1px solid var(--line);padding:12px 14px}
+li.cue:first-child{border-top:0}
 .row{display:flex;gap:12px;align-items:flex-start}
-.check{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;padding:0;margin-top:1px}
-.check svg{width:16px;height:16px;opacity:0}
-li.done .check{background:var(--go);border-color:var(--go);color:#fff}
+.check{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;color:#fff;transition:background .15s,border-color .15s}
+.check svg{width:17px;height:17px;opacity:0}
+li.done .check{background:var(--go);border-color:var(--go)}
 li.done .check svg{opacity:1}
-.body{flex:1;min-width:0;cursor:pointer}
+.body{flex:1;min-width:0;cursor:pointer;padding-top:4px}
 .title{font-size:15.5px;overflow-wrap:anywhere}
 li.done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
-.time{display:inline-block;font-stretch:90%;font-weight:700;font-size:12.5px;color:var(--cue);background:var(--cue-soft);border-radius:4px;padding:1px 6px;margin-right:6px;font-variant-numeric:tabular-nums;vertical-align:1px}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:12.5px;color:var(--muted)}
-.chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
-.chip.me{border-color:var(--cue);color:var(--cue);font-weight:700}
-.chip.none{border-style:dashed}
-.chip.icon{border:0;padding:1px 2px}
-li.info{padding-left:18px}
-li.info::before{border-color:var(--cue);background:var(--cue)}
-li.info .note-text{font-size:14px;color:var(--muted);font-style:italic}
-.detail{margin:10px 0 2px 42px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;display:grid;gap:10px}
+.time{display:inline-block;font-stretch:90%;font-weight:700;font-size:12.5px;color:var(--cue);background:var(--cue-soft);border-radius:5px;padding:1px 6px;margin-right:6px;font-variant-numeric:tabular-nums;vertical-align:1px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:12.5px;color:var(--muted);align-items:center}
+li.info{background:var(--cue-soft)}
+li.info .note-text{font-size:14px;color:var(--ink);opacity:.85}
+.detail{margin:12px 0 2px 44px;display:grid;gap:10px}
 .detail label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
-textarea,input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:15px}
-textarea{min-height:64px;resize:vertical}
-.photo img{max-width:100%;max-height:260px;border-radius:8px;display:block}
+textarea,input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+textarea{min-height:70px;resize:vertical}
+.photo img{max-width:100%;max-height:260px;border-radius:10px;display:block}
 .small{font-size:12.5px;color:var(--muted)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:10px 14px;font-weight:650;cursor:pointer;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer;font-size:15px;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.danger{background:transparent;color:var(--warn);border:1px solid var(--line)}
+.btn.go{background:var(--go);color:#fff}
 .btn.sm{padding:6px 10px;font-size:13px}
-.btn:disabled{opacity:.5;cursor:default}
+.btn:disabled{opacity:.45;cursor:default}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{background:none;border:0;padding:7px 12px;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:none;border:0;padding:8px 12px;font-size:13.5px;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .empty{margin:40px 0;text-align:center;color:var(--muted)}
 .empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
-.card h3{margin:0 0 8px;font-size:16px;font-stretch:108%}
-.kv{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:8px 12px;align-items:center}
+.kv{display:grid;grid-template-columns:minmax(110px,42%) 1fr;gap:10px 12px;align-items:center}
 .kv .name{font-weight:650}
-.tpl-task{display:grid;grid-template-columns:1fr;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
-.tpl-task .ctrls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.tpl-task .ctrls select,.tpl-task .ctrls input[type=text]{width:auto;flex:1;min-width:110px;padding:6px 8px;font-size:14px}
-.tpl-task label.inline{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--muted)}
+.list .item{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list .item:first-child{border-top:0}
+.pagehead{display:flex;align-items:center;gap:8px;margin:16px 0 4px}
+.pagehead h2{margin:0;font-size:21px;flex:1}
+.back{background:none;border:0;color:var(--cue);font-weight:700;cursor:pointer;padding:6px 0;font-size:15px}
+.menu .linkrow{padding:14px 0;border-top:1px solid var(--line)}
+.menu .linkrow:first-child{border-top:0}
+
+/* Template editor */
+.tt{padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}
+.tt:first-child{border-top:0}
+.tt.editing{background:var(--cue-soft)}
+.tteditor{padding:12px 14px 16px;border-top:1px dashed var(--line);display:grid;gap:10px;background:var(--surface)}
+.tteditor .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tteditor label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
+.toggles{display:flex;gap:16px;flex-wrap:wrap}
+.toggles label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)}
+
+/* Login */
 .login{min-height:100vh;display:grid;place-items:center;padding:24px}
-.login form{width:100%;max-width:360px;display:grid;gap:12px}
-.login h1{font-stretch:122%;font-weight:800;font-size:34px;line-height:1;margin:0 0 4px}
-.login p{margin:0 0 8px;color:var(--muted)}
+.login form{width:100%;max-width:380px;display:grid;gap:12px}
+.login h1{font-stretch:122%;font-weight:800;font-size:34px;line-height:1;margin:0}
+.login p{margin:0 0 6px;color:var(--muted)}
 .err{color:var(--warn);font-size:14px;min-height:1.2em}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:90vw}
+.ok{color:var(--go)}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:90vw;text-align:center}
+.pop{position:fixed;z-index:25;font-weight:800;color:var(--go);pointer-events:none;animation:pop 1s ease-out forwards}
+@keyframes pop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-36px)}}
+.celebrate{position:fixed;inset:auto 16px calc(92px + env(safe-area-inset-bottom,0px));z-index:21;background:var(--go);color:#fff;border-radius:14px;padding:14px 16px;font-weight:750;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:520px;margin:0 auto}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:fall 2.3s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(760deg)}}
 .lib-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
-.lib-body a, .lib a{color:var(--cue)}
-@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.lib-body a{color:var(--cue)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 /* ===== Config: paste from Supabase > Project Settings > API ===== */
-const SUPABASE_URL = 'https://fxethdfevavoacijooie.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_wb5Ovaetfi5RCMAZqh92NA_Ckm12h3e';
+const SUPABASE_URL = 'PASTE_PROJECT_URL';
+const SUPABASE_ANON_KEY = 'PASTE_ANON_KEY';
 /* ================================================================ */
 
 const $app = document.getElementById('app');
@@ -126,13 +175,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 const ICON = {
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-  mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V20h-5v-5h-6v5H4z"/></svg>',
+  mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.5 2.5 5-5.3"/></svg>',
   sheet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 6h12M6 12h10M6 18h12"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="6" cy="18" r="1.5" fill="currentColor"/></svg>',
   team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c.8-3.4 3.2-5.2 6-5.2s5.2 1.8 6 5.2M15 15c2.8-.4 5 1 6 4"/></svg>',
-  lib:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h6v15H4zM10 5h5v15h-5zM15.5 6l4-1 2.5 14-4 1z"/></svg>',
-  admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
+const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
   $app.innerHTML = `<div class="login"><div><h1>Almost there</h1><p>Paste your Supabase project URL and anon key at the top of the script in index.html.</p></div></div>`;
@@ -140,63 +190,100 @@ if (SUPABASE_URL.startsWith('PASTE')) {
 }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Invite link params (?join=CODE&name=Name)
+const params = new URLSearchParams(location.search);
+const JOIN = { code: params.get('join') || '', name: params.get('name') || '' };
+if (JOIN.code) history.replaceState(null, '', location.pathname);
+
 const S = {
-  user:null, me:null, profiles:[], roles:[], events:[], eventId:null,
-  tasks:[], eventRoles:[], tab:'mine', hideDone:false, open:null,
-  collapsed:new Set(JSON.parse(localStorage.getItem('pm.collapsed') || '[]')),
-  templates:[], tsections:[], ttasks:[], library:[], adminView:'services', tplId:null,
-  channel:null, photoUrls:{}, pendingRender:false, libOpen:null
+  user:null, me:null, profiles:[], roles:[], events:[], eventId:null, tasks:[], eventRoles:[],
+  tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
+  templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null,
+  library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
+  stats:null, channel:null, photoUrls:{}, pendingRender:false
 };
 
-/* ---------- Utilities ---------- */
-function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 3200); }
+/* ---------- Helpers ---------- */
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 3000); }
 function fail(error, prefix='Couldn’t save'){ if(error){ console.error(error); toast(`${prefix}: ${error.message}`); return true; } return false; }
 const fmtDate = d => new Date(d+'T00:00:00').toLocaleDateString('en-MY',{weekday:'short',day:'numeric',month:'short'});
 const fmtTime = ts => new Date(ts).toLocaleTimeString('en-MY',{hour:'numeric',minute:'2-digit'});
+const todayISO = () => new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+const daysUntil = d => Math.round((new Date(d+'T00:00:00') - new Date(todayISO()+'T00:00:00')) / 864e5);
 const profName = id => (S.profiles.find(p=>p.id===id)||{}).name || 'Someone';
+const firstName = id => profName(id).split(' ')[0];
 const roleName = id => (S.roles.find(r=>r.id===id)||{}).name || '';
 const roleUser = rid => (S.eventRoles.find(r=>r.role_id===rid)||{}).user_id || null;
-const effAssignee = t => t.assignee_id || (t.role_id ? roleUser(t.role_id) : null);
+const primaryOf = t => t.assignee_id || (t.role_id ? roleUser(t.role_id) : null);
+const secondaryOf = t => t.backup_role_id ? roleUser(t.backup_role_id) : null;
+const isMine = t => !t.is_info && (primaryOf(t)===S.me.id || secondaryOf(t)===S.me.id);
 const isAdmin = () => !!S.me?.is_admin;
-const todayISO = () => new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+const ordered = arr => [...arr].sort((a,b) => a.section_sort-b.section_sort || a.sort-b.sort);
+const myTasks = () => ordered(S.tasks.filter(isMine));
+const realTasks = () => S.tasks.filter(t=>!t.is_info);
+const points = () => S.stats ? S.stats.ticks*10 + S.stats.photos*5 : 0;
+const randCode = () => 'LG-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
 
-/* ---------- Auth ---------- */
-function renderLogin(mode='in', msg=''){
+/* ---------- Auth screens ---------- */
+function renderLogin(mode = JOIN.code ? 'join' : 'in', msg=''){
   if (S.channel) { sb.removeChannel(S.channel); S.channel=null; }
-  const recovery = mode==='recovery';
-  $app.innerHTML = `<div class="login"><form id="loginForm">
+  const join = mode==='join', recovery = mode==='recovery';
+  $app.innerHTML = `<div class="login"><form id="authForm" novalidate>
     <h1>LifeGen PM</h1>
-    <p>${recovery ? 'Set a new password.' : 'Service tasks for program managers.'}</p>
+    <p>${recovery ? 'Set a new password.' : join ? 'Join the program managers team.' : 'Service tasks for program managers.'}</p>
+    ${recovery ? '' : `<div class="seg" style="justify-self:start"><button type="button" data-mode="in" aria-pressed="${!join}">Sign in</button><button type="button" data-mode="join" aria-pressed="${join}">Join with code</button></div>`}
+    ${join ? `<input type="text" name="name" placeholder="Your name" autocomplete="name" value="${esc(JOIN.name)}" required>` : ''}
     ${recovery ? '' : '<input type="email" name="email" placeholder="Email" autocomplete="email" required>'}
-    <input type="password" name="password" placeholder="${recovery?'New password':'Password'}" autocomplete="${recovery?'new-password':'current-password'}" required minlength="6">
-    <button class="btn" type="submit">${recovery ? 'Save password' : 'Sign in'}</button>
-    ${recovery ? '' : '<button class="btn ghost" type="button" id="forgot">Email me a reset link</button>'}
-    <div class="err" id="loginErr">${esc(msg)}</div>
+    <input type="password" name="password" placeholder="${recovery||join ? 'Create a password (6+ characters)' : 'Password'}" autocomplete="${recovery||join ? 'new-password' : 'current-password'}" required minlength="6">
+    ${join ? `<input type="text" name="code" placeholder="Referral code (e.g. LG-ABC123)" value="${esc(JOIN.code)}" autocapitalize="characters" required>` : ''}
+    <button class="btn" type="submit">${recovery ? 'Save password' : join ? 'Join the team' : 'Sign in'}</button>
+    ${!join && !recovery ? '<button class="btn ghost" type="button" id="forgot">Forgot password?</button>' : ''}
+    <div class="err" id="authMsg">${esc(msg)}</div>
   </form></div>`;
-  const f = document.getElementById('loginForm'), err = document.getElementById('loginErr');
+  const f = document.getElementById('authForm'), out = document.getElementById('authMsg');
+  f.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => renderLogin(b.dataset.mode));
   f.onsubmit = async e => {
-    e.preventDefault(); err.textContent='';
-    const fd = new FormData(f);
-    if (recovery) {
-      const { error } = await sb.auth.updateUser({ password: fd.get('password') });
-      if (error) return err.textContent = error.message;
-      return boot();
-    }
-    const { error } = await sb.auth.signInWithPassword({ email: fd.get('email').trim(), password: fd.get('password') });
-    if (error) err.textContent = error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message;
+    e.preventDefault(); out.className='err'; out.textContent='';
+    const fd = new FormData(f), btn = f.querySelector('button[type=submit]');
+    const pw = fd.get('password') || '';
+    if (pw.length < 6) return out.textContent = 'Password needs at least 6 characters.';
+    btn.disabled = true;
+    try {
+      if (recovery) {
+        const { error } = await sb.auth.updateUser({ password: pw });
+        if (error) return out.textContent = error.message;
+        return boot();
+      }
+      const email = (fd.get('email')||'').trim();
+      if (!email) return out.textContent = 'Enter your email.';
+      if (!join) {
+        const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+        if (error) out.textContent = error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message;
+        return;
+      }
+      const name = (fd.get('name')||'').trim(), code = (fd.get('code')||'').trim().toUpperCase();
+      if (!name) return out.textContent = 'Enter your name.';
+      const { data: valid, error: ce } = await sb.rpc('check_invite', { p_code: code });
+      if (ce) return out.textContent = ce.message;
+      if (!valid) return out.textContent = 'That referral code isn’t valid. Ask your PM Head for a new invite link.';
+      const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: { name, invite_code: code } } });
+      if (error) return out.textContent = /database error/i.test(error.message) ? 'That referral code isn’t valid anymore. Ask your PM Head for a new one.' : /registered/i.test(error.message) ? 'That email already has an account. Sign in instead.' : error.message;
+      if (!data.session) { out.className='err ok'; out.textContent = 'Almost done. Check your email to confirm, then sign in.'; }
+    } finally { btn.disabled = false; }
   };
   const fg = document.getElementById('forgot');
   if (fg) fg.onclick = async () => {
     const email = f.email.value.trim();
-    if (!email) return err.textContent = 'Type your email first, then tap the reset link button.';
+    if (!email) return out.textContent = 'Type your email above first.';
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-    err.textContent = error ? error.message : 'Reset link sent. Check your inbox.';
+    out.className = error ? 'err' : 'err ok';
+    out.textContent = error ? 'Couldn’t send a reset email. Ask an admin to reset your password.' : 'Reset link sent. Check your inbox.';
   };
 }
 
 sb.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') return renderLogin('recovery');
-  if (event === 'SIGNED_OUT') { S.user=null; return renderLogin(); }
+  if (event === 'SIGNED_OUT') { S.user=null; return renderLogin('in'); }
   if (event === 'SIGNED_IN' && session && (!S.user || S.user.id !== session.user.id)) { S.user = session.user; boot(); }
 });
 
@@ -206,20 +293,22 @@ async function boot(){
   if (!session) return renderLogin();
   S.user = session.user;
   $app.innerHTML = '<div class="empty" style="margin-top:30vh">Loading…</div>';
-  const [p, r, e] = await Promise.all([
+  const [p, r, e, st, se] = await Promise.all([
     sb.from('profiles').select('*').order('name'),
     sb.from('roles').select('*').order('sort'),
-    sb.from('events').select('*').order('event_date', {ascending:false}).limit(40)
+    sb.from('events').select('*').order('event_date', {ascending:false}).limit(40),
+    sb.rpc('my_stats'),
+    sb.from('settings').select('*')
   ]);
   if (fail(p.error||r.error||e.error, 'Couldn’t load')) return;
-  S.profiles = p.data; S.roles = r.data; S.events = e.data;
+  S.profiles = p.data; S.roles = r.data; S.events = e.data; S.stats = st.data || null;
+  S.settings = Object.fromEntries((se.data||[]).map(x => [x.key, x.value]));
   S.me = S.profiles.find(x => x.id === S.user.id);
   if (!S.me) return renderLogin('in', 'Your account has no profile. Ask an admin to check Supabase.');
   if (!S.me.name.trim()) return renderNamePrompt();
   const saved = localStorage.getItem('pm.event');
   const upcoming = [...S.events].filter(x => x.event_date >= todayISO()).sort((a,b)=>a.event_date.localeCompare(b.event_date))[0];
-  S.eventId = S.events.some(x=>x.id===saved) ? saved : (upcoming || S.events[0] || {}).id || null;
-  if (!isAdmin() && S.tab==='admin') S.tab='mine';
+  S.eventId = upcoming ? upcoming.id : (S.events.some(x=>x.id===saved) ? saved : (S.events[0]||{}).id || null);
   await loadEvent();
 }
 
@@ -236,7 +325,7 @@ function renderNamePrompt(){
 }
 
 async function loadEvent(){
-  S.tasks=[]; S.eventRoles=[]; S.open=null;
+  S.tasks=[]; S.eventRoles=[]; S.open=null; S.skip=new Set(); S.manual={};
   if (S.channel) { sb.removeChannel(S.channel); S.channel=null; }
   if (S.eventId) {
     localStorage.setItem('pm.event', S.eventId);
@@ -254,94 +343,158 @@ async function loadEvent(){
 function subscribe(id){
   S.channel = sb.channel('ev-'+id)
     .on('postgres_changes', {event:'*', schema:'public', table:'event_tasks', filter:'event_id=eq.'+id}, p => {
+      const before = teamLeft();
       if (p.eventType === 'DELETE') S.tasks = S.tasks.filter(t => t.id !== p.old.id);
       else { const i = S.tasks.findIndex(t => t.id === p.new.id); if (i>=0) S.tasks[i] = p.new; else S.tasks.push(p.new); }
+      if (before > 0 && teamLeft() === 0 && realTasks().length) celebrate('Service complete. Great work, team! 🙌');
       render();
     })
     .on('postgres_changes', {event:'*', schema:'public', table:'event_roles', filter:'event_id=eq.'+id}, p => {
-      S.eventRoles = S.eventRoles.filter(r => !(r.role_id === (p.new?.role_id ?? p.old?.role_id)));
+      const rid = p.new?.role_id ?? p.old?.role_id;
+      S.eventRoles = S.eventRoles.filter(r => r.role_id !== rid);
       if (p.eventType !== 'DELETE') S.eventRoles.push(p.new);
       render();
     })
     .subscribe();
 }
-// Catch up after the phone wakes up
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user && S.eventId) loadEvent(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.me && S.eventId) loadEvent(); });
+
+/* ---------- Gamification ---------- */
+const teamLeft = () => realTasks().filter(t=>!t.done).length;
+const myLeft = () => myTasks().filter(t=>!t.done).length;
+function pop(rect, text){
+  const el = document.createElement('div'); el.className='pop'; el.textContent=text;
+  el.style.left = (rect.left + rect.width/2 - 14) + 'px'; el.style.top = (rect.top - 6) + 'px';
+  document.body.appendChild(el); setTimeout(()=>el.remove(), 1000);
+}
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className='confetti';
+  const cols = ['#F2B33D','#4CC98E','#9C9CF5','#F07457','#5EC8F2'];
+  for (let i=0;i<70;i++){ const s=document.createElement('i'); s.style.left=Math.random()*100+'vw'; s.style.background=cols[i%5]; s.style.animationDelay=(Math.random()*.5)+'s'; s.style.animationDuration=(1.8+Math.random())+'s'; box.appendChild(s); }
+  document.body.appendChild(box); setTimeout(()=>box.remove(), 3200);
+}
+function celebrate(msg){
+  confetti();
+  const b = document.createElement('div'); b.className='celebrate'; b.textContent=msg;
+  document.body.appendChild(b); setTimeout(()=>b.remove(), 3500);
+}
+function levelInfo(){
+  const p = points(); let i = 0; while (i < LEVELS.length-1 && p >= LEVELS[i+1][0]) i++;
+  const [base, name] = LEVELS[i], next = LEVELS[i+1];
+  return { p, name, next: next ? next[1] : null, pct: next ? (p-base)/(next[0]-base)*100 : 100, toGo: next ? next[0]-p : 0 };
+}
 
 /* ---------- Render ---------- */
 function render(){
   const a = document.activeElement;
-  if (a && $app.contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName) && a.type!=='checkbox' && a.type!=='file') { S.pendingRender = true; return; }
+  if (a && $app.contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName) && !['checkbox','file','button'].includes(a.type)) { S.pendingRender = true; return; }
   S.pendingRender = false;
   const y = scrollY;
   const ev = S.events.find(e => e.id === S.eventId);
-  const real = S.tasks.filter(t => !t.is_info);
-  const done = real.filter(t => t.done).length;
-  const tabs = [['mine','My tasks',ICON.mine],['sheet','Run sheet',ICON.sheet],['team','Team',ICON.team],['library','Library',ICON.lib]];
-  if (isAdmin()) tabs.push(['admin','Admin',ICON.admin]);
+  const real = realTasks(), done = real.filter(t=>t.done).length;
+  const left = S.me ? myLeft() : 0;
+  const showHeader = ['mine','sheet','team'].includes(S.tab) && S.events.length;
+  const tabs = [['home','Home',ICON.home],['mine','My tasks',ICON.mine],['sheet','Run sheet',ICON.sheet],['team','Team',ICON.team],['more','More',ICON.more]];
   $app.innerHTML = `
-    <header class="top"><div class="wrap">
-      <div class="brand"><span>LifeGen PM</span><button data-act="signout" title="Signed in as ${esc(S.me.name)}">Sign out</button></div>
-      ${S.events.length ? `<div class="evsel"><select data-act="pickEvent" aria-label="Service">
+    ${showHeader ? `<header class="top"><div class="wrap">
+      <div class="evsel"><select data-act="pickEvent" aria-label="Service">
         ${S.events.map(e => `<option value="${e.id}" ${e.id===S.eventId?'selected':''}>${esc(fmtDate(e.event_date))}: ${esc(e.name)}</option>`).join('')}
       </select><span class="chev">▼</span></div>
-      <div class="progress"><span style="width:${real.length? (done/real.length*100):0}%"></span></div>
-      <div class="sub">${done} of ${real.length} done</div>` : `<div class="sub" style="font-size:18px;color:var(--ink);font-weight:700;margin-top:6px">No services yet</div>`}
-    </div></header>
-    <main class="wrap" id="main">${ev || ['library','admin'].includes(S.tab) ? viewFor(S.tab) : noEventView()}</main>
-    <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}</button>`).join('')}</div></nav>`;
+      <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="progress" style="flex:1"><span style="width:${real.length?done/real.length*100:0}%"></span></div><span class="sub">${done}/${real.length}</span></div>
+    </div></header>` : ''}
+    <main class="wrap" id="main">${view(ev)}</main>
+    <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}</button>`).join('')}</div></nav>`;
   scrollTo(0, y);
   loadVisiblePhotos();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (S.pendingRender) render(); }, 0));
 
-function noEventView(){
-  return `<div class="empty"><strong>No service set up</strong>${isAdmin() ? 'Create this week’s service in Admin.' : 'Ask a PM Head to create this week’s service.'}</div>`;
-}
-function viewFor(tab){
-  if (tab==='mine') return viewMine();
-  if (tab==='sheet') return viewSheet();
-  if (tab==='team') return viewTeam();
-  if (tab==='library') return viewLibrary();
-  if (tab==='admin') return viewAdmin();
+function view(ev){
+  if (S.tab==='home') return viewHome(ev);
+  if (S.tab==='more') return viewMore();
+  if (!ev) return `<div class="empty"><strong>No service set up</strong>${isAdmin() ? 'Create one in More, then Services.' : 'Ask a PM Head to create this week’s service.'}</div>`;
+  if (S.tab==='mine') return viewMine();
+  if (S.tab==='sheet') return viewSheet();
+  if (S.tab==='team') return viewTeam();
   return '';
 }
 
-function groupSections(tasks){
-  const m = new Map();
-  [...tasks].sort((a,b) => a.section_sort-b.section_sort || a.sort-b.sort).forEach(t => {
-    if (!m.has(t.section)) m.set(t.section, []);
-    m.get(t.section).push(t);
-  });
-  return [...m.entries()];
+/* Home */
+function viewHome(ev){
+  const h = new Date().getHours(), greet = h<12 ? 'Good morning' : h<18 ? 'Good afternoon' : 'Good evening';
+  const L = levelInfo(), st = S.stats || {streak:0, perfect:0, services:0};
+  let svc = '';
+  if (ev) {
+    const mine = myTasks(), d = mine.filter(t=>t.done).length, n = mine.length;
+    const dd = daysUntil(ev.event_date);
+    const when = dd===0 ? 'Today' : dd===1 ? 'Tomorrow' : dd>1 ? `In ${dd} days` : dd===-1 ? 'Yesterday' : `${-dd} days ago`;
+    const myRoles = S.eventRoles.filter(r => r.user_id===S.me.id).map(r => roleName(r.role_id)).filter(Boolean);
+    const C = 2*Math.PI*42, pct = n ? d/n : 0;
+    const next = mine.find(t => !t.done && !S.skip.has(t.id)) || mine.find(t => !t.done);
+    const team = realTasks(), td = team.filter(t=>t.done).length;
+    svc = `
+    <div class="card"><div class="svc">
+      <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--go)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .5s"/></svg>
+        <div class="num"><div>${n ? `${d}/${n}` : '–'}<small>${n ? 'your tasks' : 'no tasks'}</small></div></div></div>
+      <div style="min-width:0">
+        <div class="when">${when}</div>
+        <div class="name">${esc(ev.name)}<div class="small">${esc(fmtDate(ev.event_date))}</div></div>
+        <div class="chips">${myRoles.length ? myRoles.map(r => `<span class="chip ${/shadow/i.test(r)?'shadow':'role'}">${esc(r)}</span>`).join('') : '<span class="chip none">No role yet</span>'}</div>
+      </div></div></div>
+    ${next ? `<div class="card next">
+      <div class="label">Next up</div>
+      <div class="sec">${esc(next.section)}${secondaryOf(next)===S.me.id && primaryOf(next)!==S.me.id ? `, shadowing ${esc(profName(primaryOf(next)))}` : ''}</div>
+      <div class="task">${next.time_label?`<span class="time">${esc(next.time_label)}</span>`:''}${esc(next.title)}</div>
+      <div class="actions"><button class="bigbtn" data-act="toggle" data-id="${next.id}">${ICON.check} Done</button>
+        ${mine.filter(t=>!t.done).length>1 ? `<button class="btn ghost" data-act="skip" data-id="${next.id}">Later</button>` : ''}</div>
+    </div>` : n ? `<div class="card next"><div class="label">All done</div><div class="task" style="margin-bottom:0">Every one of your tasks is ticked. 🎉</div></div>` : ''}
+    <div class="card"><div class="level"><b>Team progress</b><span class="sub">${td} of ${team.length}</span></div><div class="progress"><span style="width:${team.length?td/team.length*100:0}%"></span></div></div>`;
+  } else {
+    svc = `<div class="card"><b>No service set up yet</b><div class="small">${isAdmin() ? 'Go to More, then Services, to create this week’s service.' : 'Your PM Head will set it up soon.'}</div></div>`;
+  }
+  return `<div class="hello">${greet}, ${esc(S.me.name)}</div>
+    ${svc}
+    <div class="card"><div class="level"><b>${esc(L.name)}</b><span class="sub">${L.p} pts${L.next ? `, ${L.toGo} to ${esc(L.next)}` : ''}</span></div>
+      <div class="progress cue"><span style="width:${L.pct}%"></span></div>
+      <div class="small" style="margin-top:8px">+10 per task, +5 for photo proof</div></div>
+    <div class="stats">
+      <div class="stat"><b>${st.streak ? '🔥 '+st.streak : '0'}</b><span>Perfect streak</span></div>
+      <div class="stat"><b>${st.perfect}</b><span>Perfect services</span></div>
+      <div class="stat"><b>${st.services}</b><span>Services served</span></div>
+    </div>`;
 }
 
-function sectionsHTML(tasks, allowCollapse=true){
-  return groupSections(tasks).map(([name, list]) => {
-    const real = list.filter(t=>!t.is_info), d = real.filter(t=>t.done).length;
-    const collapsed = allowCollapse && S.collapsed.has(name);
+/* Task lists */
+function sectionsHTML(tasks, { mineView=false } = {}){
+  const groups = new Map();
+  ordered(tasks).forEach(t => { if (!groups.has(t.section)) groups.set(t.section, []); groups.get(t.section).push(t); });
+  return [...groups.entries()].map(([name, list]) => {
+    const real = list.filter(t=>!t.is_info), d = real.filter(t=>t.done).length, full = real.length && d===real.length;
+    const collapsed = S.manual[name] ?? full;
     const shown = S.hideDone ? list.filter(t => !t.done && !t.is_info) : list;
     return `<section class="section">
-      <div class="sechead" data-act="collapse" data-sec="${esc(name)}"><span class="tog">${collapsed?'▸':'▾'}</span><h2>${esc(name)}</h2><span class="count ${d===real.length&&real.length?'full':''}">${d}/${real.length}</span></div>
-      ${collapsed ? '' : `<ul class="cues">${shown.map(taskHTML).join('') || '<li class="cue small">All done.</li>'}</ul>`}
+      <div class="sechead" data-act="collapse" data-sec="${esc(name)}"><span class="tog">${collapsed?'▸':'▾'}</span><h2>${esc(name)}</h2>
+        <div class="progress mini"><span style="width:${real.length?d/real.length*100:0}%"></span></div><span class="count ${full?'full':''}">${full?'✓':`${d}/${real.length}`}</span></div>
+      ${collapsed ? '' : `<ul class="cues">${shown.map(t => taskHTML(t, mineView)).join('') || '<li class="cue small">All done.</li>'}</ul>`}
     </section>`;
   }).join('');
 }
 
-function taskHTML(t){
-  if (t.is_info) return `<li class="cue info"><div class="note-text">${esc(t.title)}</div></li>`;
-  const who = effAssignee(t), mine = who === S.me.id, open = S.open === t.id;
-  return `<li class="cue ${t.done?'done':''} ${t.time_label?'timed':''}" data-id="${t.id}">
+function taskHTML(t, mineView){
+  if (t.is_info) return `<li class="cue info"><div class="note-text">ℹ️ ${esc(t.title)}</div></li>`;
+  const p = primaryOf(t), s = secondaryOf(t), open = S.open === t.id;
+  const meP = p===S.me.id, meS = s===S.me.id && !meP;
+  let who = '';
+  if (meS) who = `<span class="chip shadow">Shadowing ${p ? esc(profName(p)) : esc(roleName(t.role_id)||'')}</span>`;
+  else if (!mineView || !meP) who = p ? `<span class="chip ${meP?'role':''}">${meP?'You':esc(profName(p))}</span>` : (t.role_id ? `<span class="chip none">${esc(roleName(t.role_id))}: not set</span>` : `<span class="chip none">Unassigned</span>`);
+  if (!mineView && s && !meS) who += `<span class="chip shadow">+ ${s===S.me.id?'You':esc(profName(s))}</span>`;
+  return `<li class="cue ${t.done?'done':''}" data-id="${t.id}">
     <div class="row">
       <button class="check" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Mark not done':'Mark done'}" aria-pressed="${t.done}">${ICON.check}</button>
       <div class="body" data-act="open" data-id="${t.id}">
         <div class="title">${t.time_label?`<span class="time">${esc(t.time_label)}</span>`:''}${esc(t.title)}</div>
-        <div class="meta">
-          ${t.role_id ? `<span class="chip">${esc(roleName(t.role_id))}</span>` : ''}
-          ${who ? `<span class="chip ${mine?'me':''}">${mine?'You':esc(profName(who))}</span>` : `<span class="chip none">Unassigned</span>`}
-          ${t.needs_photo ? `<span class="chip icon" title="Photo needed">${ICON.cam}${t.photo_path?'✓':''}</span>` : ''}
-          ${t.note ? `<span class="chip icon" title="Has a note">${ICON.note}</span>` : ''}
-        </div>
+        ${(who || t.needs_photo || t.note) ? `<div class="meta">${who}${t.needs_photo ? `<span title="Photo needed">${ICON.cam}${t.photo_path?'✓':''}</span>` : ''}${t.note ? `<span title="Has a note">${ICON.note}</span>` : ''}</div>` : ''}
       </div>
     </div>
     ${open ? detailHTML(t) : ''}
@@ -349,67 +502,85 @@ function taskHTML(t){
 }
 
 function detailHTML(t){
+  const ru = t.role_id ? roleUser(t.role_id) : null;
   return `<div class="detail">
-    ${t.done ? `<div class="small">Ticked by ${esc(profName(t.done_by))} at ${esc(fmtTime(t.done_at))}</div>` : ''}
+    ${t.done ? `<div class="small">✓ Ticked by ${esc(profName(t.done_by))} at ${esc(fmtTime(t.done_at))}</div>` : ''}
+    ${t.role_id ? `<div class="small">Primary: ${esc(roleName(t.role_id))}${t.backup_role_id ? `. Secondary: ${esc(roleName(t.backup_role_id))}${secondaryOf(t)?` (${esc(profName(secondaryOf(t)))})`:''}` : ''}</div>` : ''}
     <label>Note<textarea data-act="note" data-id="${t.id}" placeholder="Anything the team should know">${esc(t.note)}</textarea></label>
-    <label>Assigned to
+    <label>Who’s doing it this week
       <select class="field" data-act="assign" data-id="${t.id}">
-        <option value="">${t.role_id ? `Whoever is ${esc(roleName(t.role_id))}${roleUser(t.role_id)?` (${esc(profName(roleUser(t.role_id)))})`:''}` : 'Unassigned'}</option>
+        <option value="">${t.role_id ? `Whoever is ${esc(roleName(t.role_id))}${ru?` (${esc(profName(ru))})`:''}` : 'Unassigned'}</option>
         ${S.profiles.map(p => `<option value="${p.id}" ${t.assignee_id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
       </select>
     </label>
     <div class="photo">
       ${t.photo_path ? `<img data-photo="${esc(t.photo_path)}" alt="Photo proof for this task">` : ''}
-      <label class="btn ghost sm" style="display:inline-flex;margin-top:6px">${ICON.cam} ${t.photo_path ? 'Replace photo' : (t.needs_photo ? 'Add photo proof' : 'Add photo')}
+      <label class="btn ghost sm" style="display:inline-flex;margin-top:6px">${ICON.cam} ${t.photo_path ? 'Replace photo' : (t.needs_photo ? 'Add photo proof (+5)' : 'Add photo')}
         <input type="file" accept="image/*" capture="environment" data-act="photo" data-id="${t.id}" hidden></label>
     </div>
   </div>`;
 }
 
+const hideDoneToggle = () => `<div class="seg"><button data-act="hideDone" data-v="0" aria-pressed="${!S.hideDone}">All</button><button data-act="hideDone" data-v="1" aria-pressed="${S.hideDone}">To do</button></div>`;
 function viewMine(){
-  const mine = S.tasks.filter(t => !t.is_info && effAssignee(t) === S.me.id);
-  const unassigned = S.tasks.filter(t => !t.is_info && !t.done && !effAssignee(t)).length;
-  if (!mine.length) return `<div class="empty"><strong>Nothing assigned to you</strong>Your PM Head sets roles in Team. ${unassigned} unassigned task${unassigned===1?'':'s'} in the run sheet.</div>`;
-  const open = mine.filter(t=>!t.done).length;
-  return `<div class="bar"><span class="small" style="flex:1">${open} left for you</span>${hideDoneToggle()}</div>${sectionsHTML(mine, false)}`;
+  const mine = myTasks();
+  if (!mine.length) return `<div class="empty"><strong>Nothing assigned to you</strong>Your PM Head sets roles in Team.</div>`;
+  const l = mine.filter(t=>!t.done).length;
+  return `<div class="bar"><span style="flex:1;font-weight:650">${l ? `${l} to go` : 'All done 🎉'}</span>${hideDoneToggle()}</div>${sectionsHTML(mine, {mineView:true})}`;
 }
-function viewSheet(){
-  return `<div class="bar"><span style="flex:1"></span>${hideDoneToggle()}</div>${sectionsHTML(S.tasks)}`;
-}
-const hideDoneToggle = () => `<div class="seg"><button data-act="hideDone" data-v="0" aria-pressed="${!S.hideDone}">All</button><button data-act="hideDone" data-v="1" aria-pressed="${S.hideDone}">Not done</button></div>`;
+function viewSheet(){ return `<div class="bar"><span style="flex:1"></span>${hideDoneToggle()}</div>${sectionsHTML(S.tasks)}`; }
 
 function viewTeam(){
   const rows = S.roles.map(r => {
     const uid = roleUser(r.id);
-    const n = S.tasks.filter(t => !t.is_info && t.role_id===r.id && !t.assignee_id);
-    const d = n.filter(t=>t.done).length;
-    return `<div class="name">${esc(r.name)}<div class="small">${d}/${n.length} done</div></div>
+    const n = S.tasks.filter(t => !t.is_info && t.role_id===r.id && !t.assignee_id), d = n.filter(t=>t.done).length;
+    return `<div class="name">${esc(r.name)}<div class="small">${n.length ? `${d}/${n.length} done` : 'No primary tasks'}</div></div>
       <div>${isAdmin() ? `<select class="field" data-act="setRole" data-role="${r.id}"><option value="">Not set</option>${S.profiles.map(p=>`<option value="${p.id}" ${uid===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>` : esc(uid ? profName(uid) : 'Not set')}</div>`;
   }).join('');
   const people = S.profiles.map(p => {
-    const ts = S.tasks.filter(t => !t.is_info && effAssignee(t)===p.id);
-    if (!ts.length) return '';
-    return `<div class="name">${esc(p.name)}</div><div class="small">${ts.filter(t=>t.done).length} of ${ts.length} done</div>`;
+    const ts = S.tasks.filter(t => !t.is_info && primaryOf(t)===p.id); if (!ts.length) return '';
+    const d = ts.filter(t=>t.done).length;
+    return `<div class="name">${d===ts.length?'✅ ':''}${esc(p.name)}</div><div style="display:flex;gap:8px;align-items:center"><div class="progress" style="flex:1"><span style="width:${d/ts.length*100}%"></span></div><span class="small">${d}/${ts.length}</span></div>`;
   }).join('');
-  return `<div class="card"><h3>Roles for this service</h3>${isAdmin()?'<p class="small" style="margin-top:0">Tasks follow the role. Set it once and everyone sees their list.</p>':''}<div class="kv">${rows}</div></div>
-    ${people ? `<div class="card"><h3>Progress by person</h3><div class="kv">${people}</div></div>` : ''}`;
+  return `<div class="card"><h3>Roles for this service</h3>${isAdmin()?'<p class="small" style="margin-top:-4px">Tasks follow the role. Set it once and everyone sees their list.</p>':''}<div class="kv">${rows}</div></div>
+    ${people ? `<div class="card"><h3>Crew progress</h3><div class="kv">${people}</div></div>` : ''}`;
 }
 
-function viewLibrary(){
-  if (!S.library.length) { loadLibrary(); return '<div class="empty">Loading…</div>'; }
-  return S.library.map(l => `<div class="card lib"><h3 data-act="libOpen" data-id="${l.id}" style="cursor:pointer;margin:0">${esc(l.title)}</h3>
-    ${S.libOpen===l.id ? `<div class="lib-body" style="margin-top:8px">${linkify(l.body)}</div>${l.url?`<p><a href="${esc(l.url)}" target="_blank" rel="noopener">Open link</a></p>`:''}` : ''}</div>`).join('');
+/* More + sub-pages */
+function viewMore(){
+  if (S.sub==='library') return pageLibrary();
+  if (S.sub==='services') return pageServices();
+  if (S.sub==='templates') return pageTemplates();
+  if (S.sub==='roles') return pageRoles();
+  if (S.sub==='people') return pagePeople();
+  const link = (k, label, hint) => `<div class="linkrow" data-act="sub" data-k="${k}"><div>${label}<div class="small" style="font-weight:400">${hint}</div></div><span>›</span></div>`;
+  return `<div class="card menu">${link('library','Library','Floor plan, RDS templates, SOPs')}</div>
+    ${isAdmin() ? `<div class="card menu"><h3>Admin</h3>
+      ${link('services','Services','Create and delete services')}
+      ${link('people','People & invites','Invite PMs, referral codes, admins')}
+      ${link('roles','Roles','Add shadow roles, rename, reorder')}
+      ${link('templates','Templates','Weekly task lists and who owns each task')}</div>` : ''}
+    <div class="card"><h3>Your account</h3>
+      <label class="small" style="display:grid;gap:4px">Your name<input type="text" value="${esc(S.me.name)}" data-act="profName" data-id="${S.me.id}"></label>
+      <div class="bar"><button class="btn ghost" data-act="signout">Sign out</button></div></div>`;
 }
-async function loadLibrary(){ const { data, error } = await sb.from('library').select('*').order('sort'); if (!fail(error,'Couldn’t load')) { S.library = data.length ? data : [{id:0,title:'Library is empty',body:''}]; render(); } }
+const pageHead = title => `<div class="pagehead"><button class="back" data-act="sub" data-k="">‹ Back</button></div><div class="pagehead" style="margin-top:0"><h2>${title}</h2></div>`;
 
-/* ---------- Admin ---------- */
-function viewAdmin(){
-  const segs = [['services','Services'],['templates','Templates'],['people','People'],['library','Library']];
-  return `<div class="bar"><div class="seg">${segs.map(([k,l])=>`<button data-act="adminView" data-k="${k}" aria-pressed="${S.adminView===k}">${l}</button>`).join('')}</div></div>
-    ${S.adminView==='services' ? adminServices() : S.adminView==='templates' ? adminTemplates() : S.adminView==='people' ? adminPeople() : adminLibrary()}`;
+function pageLibrary(){
+  if (!S.library) { loadLibrary(); return pageHead('Library') + '<div class="empty">Loading…</div>'; }
+  const editBtn = isAdmin() ? `<button class="btn ghost sm" data-act="libEdit">${S.libEdit?'Done editing':'Edit'}</button>` : '';
+  if (S.libEdit) return pageHead('Library') + `<div class="bar">${editBtn}</div>` + S.library.map(l => `<div class="card" style="display:grid;gap:8px">
+      <input type="text" value="${esc(l.title)}" data-act="libField" data-id="${l.id}" data-f="title" style="font-weight:700">
+      <textarea data-act="libField" data-id="${l.id}" data-f="body" rows="4">${esc(l.body)}</textarea>
+      <input type="text" value="${esc(l.url)}" placeholder="Link (optional)" data-act="libField" data-id="${l.id}" data-f="url">
+      <div><button class="btn danger sm" data-act="libDel" data-id="${l.id}">Delete</button></div></div>`).join('') + `<div class="bar"><button class="btn ghost" data-act="libAdd">Add item</button></div>`;
+  return pageHead('Library') + `<div class="bar">${editBtn}</div>` + (S.library.map(l => `<div class="card"><div class="linkrow" data-act="libOpen" data-id="${l.id}"><div>${esc(l.title)}</div><span>${S.libOpen===l.id?'▾':'›'}</span></div>
+    ${S.libOpen===l.id ? `<div class="lib-body" style="margin-top:8px">${linkify(l.body)}</div>${l.url?`<p><a class="btn ghost sm" href="${esc(l.url)}" target="_blank" rel="noopener">Open link</a></p>`:''}` : ''}</div>`).join('') || '<div class="empty">Nothing here yet.</div>');
 }
-async function ensureTemplates(){
-  if (S.templates.length) return;
+async function loadLibrary(){ const { data, error } = await sb.from('library').select('*').order('sort'); if (!fail(error,'Couldn’t load')) { S.library = data; render(); } }
+
+async function ensureTemplates(force){
+  if (S.templates.length && !force) return;
   const [t, s, k] = await Promise.all([
     sb.from('templates').select('*').order('sort'),
     sb.from('template_sections').select('*').order('sort'),
@@ -420,69 +591,119 @@ async function ensureTemplates(){
   S.tplId = S.tplId || (S.templates[0]||{}).id;
   render();
 }
-function adminServices(){
-  if (!S.templates.length) { ensureTemplates(); return '<div class="empty">Loading…</div>'; }
+
+function pageServices(){
+  if (!S.templates.length) { ensureTemplates(); return pageHead('Services') + '<div class="empty">Loading…</div>'; }
   const bases = S.templates.filter(t=>t.kind==='base'), addons = S.templates.filter(t=>t.kind==='addon');
   const nextSun = (() => { const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7)); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); })();
-  return `<div class="card"><h3>New service</h3><form id="newEvent" style="display:grid;gap:10px">
+  return pageHead('Services') + `<div class="card"><h3>New service</h3><form id="newEvent" style="display:grid;gap:10px">
       <label class="small" style="display:grid;gap:4px">Date<input type="date" name="date" value="${nextSun}" required></label>
       <label class="small" style="display:grid;gap:4px">Name<input type="text" name="name" value="Sunday Service" required></label>
       <label class="small" style="display:grid;gap:4px">Template<select class="field" name="tpl">${bases.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>
-      ${addons.map(a=>`<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="addon" value="${a.id}"> Include ${esc(a.name)}</label>`).join('')}
+      ${addons.map(a=>`<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="addon" value="${a.id}"> Include ${esc(a.name)}</label>`).join('')}
       <button class="btn">Create service</button>
       <span class="small">Roles are copied from the last service of the same template.</span>
     </form></div>
-    <div class="card"><h3>Recent services</h3>${S.events.map(e=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1">${esc(fmtDate(e.event_date))}: ${esc(e.name)}</span><button class="btn danger sm" data-act="delEvent" data-id="${e.id}">Delete</button></div>`).join('') || '<span class="small">None yet.</span>'}</div>`;
+    <div class="card list"><h3>Recent services</h3>${S.events.map(e=>`<div class="item"><span style="flex:1">${esc(fmtDate(e.event_date))}: ${esc(e.name)}</span><button class="btn danger sm" data-act="delEvent" data-id="${e.id}">Delete</button></div>`).join('') || '<span class="small">None yet.</span>'}</div>`;
 }
-function adminTemplates(){
-  if (!S.templates.length) { ensureTemplates(); return '<div class="empty">Loading…</div>'; }
+
+function roleOptions(sel, emptyLabel){ return `<option value="">${emptyLabel}</option>` + S.roles.map(r=>`<option value="${r.id}" ${sel===r.id?'selected':''}>${esc(r.name)}</option>`).join(''); }
+function pageTemplates(){
+  if (!S.templates.length) { ensureTemplates(); return pageHead('Templates') + '<div class="empty">Loading…</div>'; }
   const secs = S.tsections.filter(s=>s.template_id===S.tplId).sort((a,b)=>a.sort-b.sort);
-  return `<div class="bar"><select class="field" data-act="pickTpl" style="flex:1">${S.templates.map(t=>`<option value="${t.id}" ${t.id===S.tplId?'selected':''}>${esc(t.name)}${t.kind==='addon'?' (add-on)':''}</option>`).join('')}</select></div>
-    <p class="small">Changes apply to services you create from now on. Existing services keep their tasks.</p>
-    ${secs.map(s => {
-      const tasks = S.ttasks.filter(t=>t.section_id===s.id).sort((a,b)=>a.sort-b.sort);
-      return `<div class="card">
-        <div class="ctrls" style="display:flex;gap:6px;align-items:center"><input type="text" value="${esc(s.name)}" data-act="secField" data-id="${s.id}" data-f="name" style="font-weight:700"><input type="number" step="0.5" value="${s.sort}" data-act="secField" data-id="${s.id}" data-f="sort" style="width:72px" title="Order"></div>
-        ${tasks.map((t,i) => `<div class="tpl-task">
-          <input type="text" value="${esc(t.title)}" data-act="ttField" data-id="${t.id}" data-f="title">
-          <div class="ctrls">
-            <select data-act="ttField" data-id="${t.id}" data-f="role_id"><option value="">No role</option>${S.roles.map(r=>`<option value="${r.id}" ${t.role_id===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select>
-            <input type="text" value="${esc(t.time_label)}" placeholder="Time" data-act="ttField" data-id="${t.id}" data-f="time_label" style="max-width:120px">
-            <label class="inline"><input type="checkbox" data-act="ttField" data-id="${t.id}" data-f="needs_photo" ${t.needs_photo?'checked':''}>Photo</label>
-            <label class="inline"><input type="checkbox" data-act="ttField" data-id="${t.id}" data-f="is_info" ${t.is_info?'checked':''}>Note only</label>
-            <button class="btn ghost sm" data-act="ttMove" data-id="${t.id}" data-d="-1" ${i===0?'disabled':''} aria-label="Move up">↑</button>
-            <button class="btn ghost sm" data-act="ttMove" data-id="${t.id}" data-d="1" ${i===tasks.length-1?'disabled':''} aria-label="Move down">↓</button>
-            <button class="btn danger sm" data-act="ttDel" data-id="${t.id}">Delete</button>
-          </div></div>`).join('')}
-        <div class="bar"><button class="btn ghost sm" data-act="ttAdd" data-sec="${s.id}">Add task</button><button class="btn danger sm" data-act="secDel" data-id="${s.id}">Delete section</button></div>
-      </div>`;
+  return pageHead('Templates') + `
+    <div class="bar"><div class="seg" style="flex-wrap:wrap">${S.templates.map(t=>`<button data-act="pickTpl" data-id="${t.id}" aria-pressed="${t.id===S.tplId}">${esc(t.name)}</button>`).join('')}</div></div>
+    <p class="small">Tap a task to edit it. Changes update upcoming services straight away. Past services stay as they were.</p>
+    ${secs.map((s, si) => {
+      const tasks = S.ttasks.filter(t=>t.section_id===s.id).sort((a,b)=>a.sort-b.sort), open = S.tplSec===s.id;
+      return `<section class="section">
+        <div class="sechead" data-act="tplSec" data-id="${s.id}"><span class="tog">${open?'▾':'▸'}</span><h2>${esc(s.name)}</h2><span class="count">${tasks.length} tasks</span></div>
+        ${open ? `<div class="bar" style="margin:0 0 8px">
+            <button class="btn ghost sm" data-act="secRename" data-id="${s.id}">Rename</button>
+            <button class="btn ghost sm" data-act="secMove" data-id="${s.id}" data-d="-1" ${si===0?'disabled':''}>Move up</button>
+            <button class="btn ghost sm" data-act="secMove" data-id="${s.id}" data-d="1" ${si===secs.length-1?'disabled':''}>Move down</button>
+            <button class="btn danger sm" data-act="secDel" data-id="${s.id}">Delete</button></div>
+          <div class="cues" style="background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden">
+          ${tasks.map((t, i) => `<div class="tt ${S.editTT===t.id?'editing':''}" data-act="editTT" data-id="${t.id}">
+              <div class="title">${t.is_info?'ℹ️ ':''}${t.time_label?`<span class="time">${esc(t.time_label)}</span>`:''}${esc(t.title)}</div>
+              <div class="meta">${t.role_id?`<span class="chip role">${esc(roleName(t.role_id))}</span>`:'<span class="chip none">No role</span>'}${t.backup_role_id?`<span class="chip shadow">+ ${esc(roleName(t.backup_role_id))}</span>`:''}${t.needs_photo?ICON.cam:''}</div>
+            </div>
+            ${S.editTT===t.id ? `<div class="tteditor">
+              <label>Task<textarea data-act="ttField" data-id="${t.id}" data-f="title" rows="2">${esc(t.title)}</textarea></label>
+              <div class="two">
+                <label>Primary PIC<select class="field" data-act="ttField" data-id="${t.id}" data-f="role_id">${roleOptions(t.role_id,'No role')}</select></label>
+                <label>Secondary PIC<select class="field" data-act="ttField" data-id="${t.id}" data-f="backup_role_id">${roleOptions(t.backup_role_id,'None')}</select></label>
+              </div>
+              <label>Time label (optional)<input type="text" value="${esc(t.time_label)}" placeholder="e.g. 3:00pm or Sat Afternoon" data-act="ttField" data-id="${t.id}" data-f="time_label"></label>
+              <div class="toggles">
+                <label><input type="checkbox" data-act="ttField" data-id="${t.id}" data-f="needs_photo" ${t.needs_photo?'checked':''}> Needs photo proof</label>
+                <label><input type="checkbox" data-act="ttField" data-id="${t.id}" data-f="is_info" ${t.is_info?'checked':''}> Info note (no tick)</label>
+              </div>
+              <div class="bar" style="margin-top:2px">
+                <button class="btn ghost sm" data-act="ttMove" data-id="${t.id}" data-d="-1" ${i===0?'disabled':''}>↑ Up</button>
+                <button class="btn ghost sm" data-act="ttMove" data-id="${t.id}" data-d="1" ${i===tasks.length-1?'disabled':''}>↓ Down</button>
+                <button class="btn danger sm" data-act="ttDel" data-id="${t.id}">Delete</button>
+                <span style="flex:1"></span><button class="btn sm" data-act="editTT" data-id="${t.id}">Done</button>
+              </div></div>` : ''}`).join('')}
+          </div>
+          <div class="bar"><button class="btn ghost sm" data-act="ttAdd" data-sec="${s.id}">+ Add task</button></div>` : ''}
+      </section>`;
     }).join('')}
-    <div class="bar"><button class="btn ghost" data-act="secAdd">Add section</button></div>`;
+    <div class="bar" style="margin-top:20px"><button class="btn ghost" data-act="secAdd">+ Add section</button></div>`;
 }
-function adminPeople(){
-  return `<div class="card"><h3>Add a PM</h3><p class="small" style="margin:0">In Supabase, open Authentication, then Users, then Add user. Enter their email and a starting password, and tick Auto Confirm. They’ll set their name on first sign-in.</p></div>
-  <div class="card"><h3>Team</h3>${S.profiles.map(p => `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)">
-    <input type="text" value="${esc(p.name)}" data-act="profName" data-id="${p.id}" style="flex:1">
-    <label class="small" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-act="profAdmin" data-id="${p.id}" ${p.is_admin?'checked':''} ${p.id===S.me.id?'disabled':''}>Admin</label></div>`).join('')}</div>`;
+
+function pageRoles(){
+  return pageHead('Roles') + `<p class="small">Add shadow roles here (e.g. “Shadow Stage PM 1”), then pick them as the Secondary PIC on tasks in Templates. Shadows see those tasks in their own list.</p>
+    <div class="card list">${S.roles.map((r,i) => `<div class="item">
+      <input type="text" value="${esc(r.name)}" data-act="roleName" data-id="${r.id}" style="flex:1">
+      <button class="btn ghost sm" data-act="roleMove" data-id="${r.id}" data-d="-1" ${i===0?'disabled':''} aria-label="Move up">↑</button>
+      <button class="btn ghost sm" data-act="roleMove" data-id="${r.id}" data-d="1" ${i===S.roles.length-1?'disabled':''} aria-label="Move down">↓</button>
+      <button class="btn danger sm" data-act="roleDel" data-id="${r.id}" aria-label="Delete role">✕</button></div>`).join('')}</div>
+    <div class="card"><h3>Add a role</h3><form id="roleAdd" style="display:flex;gap:8px"><input type="text" name="name" placeholder="e.g. Shadow Stage PM 1" required><button class="btn">Add</button></form></div>`;
 }
-function adminLibrary(){
-  if (!S.library.length) { loadLibrary(); return '<div class="empty">Loading…</div>'; }
-  return S.library.filter(l=>l.id).map(l => `<div class="card" style="display:grid;gap:8px">
-      <input type="text" value="${esc(l.title)}" data-act="libField" data-id="${l.id}" data-f="title" style="font-weight:700">
-      <textarea data-act="libField" data-id="${l.id}" data-f="body" rows="4">${esc(l.body)}</textarea>
-      <input type="text" value="${esc(l.url)}" placeholder="Link (optional)" data-act="libField" data-id="${l.id}" data-f="url">
-      <div><button class="btn danger sm" data-act="libDel" data-id="${l.id}">Delete</button></div></div>`).join('')
-    + `<div class="bar"><button class="btn ghost" data-act="libAdd">Add item</button></div>`;
+
+function inviteMessage(){
+  const code = S.inviteCode || (S.codes||[]).find(c=>c.active)?.code || '';
+  const name = S.inviteName.trim();
+  const link = `${location.origin}${location.pathname}?join=${encodeURIComponent(code)}${name?`&name=${encodeURIComponent(name)}`:''}`;
+  const tpl = S.settings.invite_message || 'Hi {name}! Join the LifeGen PM app: {link} (code {code})';
+  return { code, link, text: tpl.replaceAll('{name}', name || 'there').replaceAll('{link}', link).replaceAll('{code}', code).replaceAll('{from}', S.me.name) };
 }
+function pagePeople(){
+  if (!S.codes) { loadCodes(); return pageHead('People & invites') + '<div class="empty">Loading…</div>'; }
+  const active = S.codes.filter(c=>c.active), m = inviteMessage();
+  return pageHead('People & invites') + `
+    <div class="card"><h3>Invite a PM</h3>
+      ${active.length ? `<div style="display:grid;gap:10px">
+        <input type="text" placeholder="Their name (for a personal message)" value="${esc(S.inviteName)}" data-act="inviteName">
+        <select class="field" data-act="inviteCode">${active.map(c=>`<option value="${esc(c.code)}" ${c.code===m.code?'selected':''}>${esc(c.code)}${c.note?` (${esc(c.note)})`:''}</option>`).join('')}</select>
+        <div class="lib-body small" style="background:var(--bg);border-radius:10px;padding:12px;color:var(--ink)">${esc(m.text)}</div>
+        <div class="bar" style="margin-top:0">
+          <a class="btn go" href="https://wa.me/?text=${encodeURIComponent(m.text)}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn ghost" href="mailto:?subject=${encodeURIComponent('You’re invited to the LifeGen PM app')}&body=${encodeURIComponent(m.text)}">Email</a>
+          <button class="btn ghost" data-act="copyInvite">Copy</button></div>
+        <span class="small">The link opens the Join page with their name and code filled in.</span></div>` : '<p class="small">Create a referral code below first.</p>'}
+    </div>
+    <div class="card list"><h3>Referral codes</h3>
+      ${S.codes.map(c => `<div class="item"><div style="flex:1"><b style="font-variant-numeric:tabular-nums">${esc(c.code)}</b><div class="small">${c.uses} joined${c.max_uses?` of ${c.max_uses}`:''}${c.note?`, ${esc(c.note)}`:''}</div></div>
+        <label class="small" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-act="codeActive" data-id="${esc(c.code)}" ${c.active?'checked':''}> Active</label>
+        <button class="btn danger sm" data-act="codeDel" data-id="${esc(c.code)}" aria-label="Delete code">✕</button></div>`).join('') || '<span class="small">No codes yet.</span>'}
+      <form id="codeAdd" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input type="text" name="note" placeholder="Label (optional)" style="flex:2;min-width:140px"><input type="number" name="max" placeholder="Max uses" min="1" style="flex:1;min-width:100px"><button class="btn">New code</button></form>
+      <p class="small" style="margin-bottom:0">Untick Active to stop a code working. People who already joined keep access.</p></div>
+    <div class="card"><h3>Invite message</h3>
+      <textarea rows="9" data-act="inviteTpl">${esc(S.settings.invite_message || '')}</textarea>
+      <p class="small" style="margin-bottom:0">Placeholders: {name} {link} {code} {from}</p></div>
+    <div class="card list"><h3>Team</h3>${S.profiles.map(p => `<div class="item">
+      <input type="text" value="${esc(p.name)}" data-act="profName" data-id="${p.id}" style="flex:1">
+      <label class="small" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-act="profAdmin" data-id="${p.id}" ${p.is_admin?'checked':''} ${p.id===S.me.id?'disabled':''}> Admin</label></div>`).join('')}</div>`;
+}
+async function loadCodes(){ const { data, error } = await sb.from('invite_codes').select('*').order('created_at'); if (!fail(error,'Couldn’t load codes')) { S.codes = data; render(); } }
 
 /* ---------- Photos ---------- */
 async function loadVisiblePhotos(){
   for (const img of $app.querySelectorAll('img[data-photo]')) {
     const path = img.dataset.photo;
-    if (!S.photoUrls[path]) {
-      const { data } = await sb.storage.from('proof').createSignedUrl(path, 3600);
-      if (data) S.photoUrls[path] = data.signedUrl;
-    }
+    if (!S.photoUrls[path]) { const { data } = await sb.storage.from('proof').createSignedUrl(path, 3600); if (data) S.photoUrls[path] = data.signedUrl; }
     if (S.photoUrls[path]) img.src = S.photoUrls[path];
   }
 }
@@ -500,23 +721,58 @@ function compress(file){
 
 /* ---------- Actions ---------- */
 async function updateTask(id, patch){
-  const t = S.tasks.find(x=>x.id===id); if (!t) return;
+  const t = S.tasks.find(x=>x.id===id); if (!t) return false;
   const before = {...t}; Object.assign(t, patch); render();
   const { error } = await sb.from('event_tasks').update(patch).eq('id', id);
-  if (fail(error)) { Object.assign(t, before); render(); }
+  if (fail(error)) { Object.assign(t, before); render(); return false; }
+  return true;
+}
+async function toggleTask(id, el){
+  const t = S.tasks.find(x=>x.id===id); if (!t) return;
+  const rect = el.getBoundingClientRect();
+  if (t.done) {
+    const wasMe = t.done_by === S.me.id;
+    if (await updateTask(id, {done:false, done_by:null, done_at:null}) && wasMe && S.stats) { S.stats.ticks = Math.max(0, S.stats.ticks-1); render(); }
+    return;
+  }
+  const myBefore = myLeft(), teamBefore = teamLeft();
+  S.skip.delete(id);
+  if (!await updateTask(id, {done:true, done_by:S.me.id, done_at:new Date().toISOString()})) return;
+  if (S.stats) S.stats.ticks++;
+  pop(rect, '+10');
+  if (teamBefore > 0 && teamLeft() === 0) celebrate('Service complete. Great work, team! 🙌');
+  else if (isMine(t) && myBefore > 0 && myLeft() === 0) celebrate('All your tasks are done! 🎉');
+  render();
+}
+// Template edits: confirm the row really saved (catches missing admin access)
+async function saveRow(table, id, patch){
+  const { data, error } = await sb.from(table).update(patch).eq('id', id).select();
+  if (fail(error)) return false;
+  if (!data || !data.length) { toast('Not saved: your account doesn’t have admin access.'); return false; }
+  return true;
 }
 
 $app.addEventListener('click', async e => {
-  const el = e.target.closest('[data-act]'); if (!el || el.tagName==='SELECT' || el.tagName==='INPUT' || el.tagName==='TEXTAREA') return;
+  const el = e.target.closest('[data-act]');
+  if (!el || ['SELECT','INPUT','TEXTAREA'].includes(el.tagName)) return;
+  const ae = document.activeElement; // Safari keeps focus on inputs when buttons are tapped
+  if (ae && ae !== el && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) { ae.blur(); S.pendingRender = false; }
   const { act, id } = el.dataset;
   if (act==='signout') return sb.auth.signOut();
-  if (act==='tab') { S.tab = el.dataset.k; S.open = null; scrollTo(0,0); return render(); }
-  if (act==='toggle') { const t = S.tasks.find(x=>x.id===id); return updateTask(id, t.done ? {done:false, done_by:null, done_at:null} : {done:true, done_by:S.me.id, done_at:new Date().toISOString()}); }
+  if (act==='tab') { S.tab = el.dataset.k; if (S.tab==='more') S.sub = null; S.open = null; if (S.tab==='home') refreshStats(); scrollTo(0,0); return render(); }
+  if (act==='sub') { S.sub = el.dataset.k || null; scrollTo(0,0); return render(); }
+  if (act==='toggle') return toggleTask(id, el);
+  if (act==='skip') { S.skip.add(id); return render(); }
   if (act==='open') { S.open = S.open===id ? null : id; return render(); }
-  if (act==='collapse') { const s = el.dataset.sec; S.collapsed.has(s) ? S.collapsed.delete(s) : S.collapsed.add(s); localStorage.setItem('pm.collapsed', JSON.stringify([...S.collapsed])); return render(); }
+  if (act==='collapse') { const s = el.dataset.sec, full = (() => { const r = S.tasks.filter(t=>t.section===s && !t.is_info); return r.length && r.every(t=>t.done); })(); S.manual[s] = !(S.manual[s] ?? full); return render(); }
   if (act==='hideDone') { S.hideDone = el.dataset.v==='1'; return render(); }
   if (act==='libOpen') { S.libOpen = S.libOpen===+id ? null : +id; return render(); }
-  if (act==='adminView') { S.adminView = el.dataset.k; return render(); }
+  if (act==='libEdit') { S.libEdit = !S.libEdit; return render(); }
+  if (act==='pickTpl') { S.tplId = +id; S.tplSec = null; S.editTT = null; return render(); }
+  if (act==='tplSec') { S.tplSec = S.tplSec===+id ? null : +id; S.editTT = null; return render(); }
+  if (act==='editTT') { S.editTT = S.editTT===+id ? null : +id; return render(); }
+  if (act==='copyInvite') { try { await navigator.clipboard.writeText(inviteMessage().text); toast('Invite copied'); } catch { toast('Couldn’t copy. Long-press the message to copy it.'); } return; }
+
   if (act==='delEvent') {
     if (!confirm('Delete this service and all its ticks? This can’t be undone.')) return;
     const { error } = await sb.from('events').delete().eq('id', id); if (fail(error)) return;
@@ -526,22 +782,41 @@ $app.addEventListener('click', async e => {
     const t = S.ttasks.find(x=>x.id===+id), list = S.ttasks.filter(x=>x.section_id===t.section_id).sort((a,b)=>a.sort-b.sort);
     const i = list.indexOf(t), o = list[i + +el.dataset.d]; if (!o) return;
     list.forEach((x,k)=>x.sort=k); [t.sort, o.sort] = [o.sort, t.sort]; render();
-    const { error } = await sb.from('template_tasks').upsert(list.map(x=>({...x}))); fail(error); return;
+    await saveRow('template_tasks', t.id, {sort:t.sort}); await saveRow('template_tasks', o.id, {sort:o.sort}); return;
   }
-  if (act==='ttDel') { if (!confirm('Delete this task from the template?')) return; const { error } = await sb.from('template_tasks').delete().eq('id', +id); if (!fail(error)) { S.ttasks = S.ttasks.filter(x=>x.id!==+id); render(); } return; }
+  if (act==='ttDel') { if (!confirm('Delete this task? It’s also removed from upcoming services (ticked ones stay).')) return; const { error } = await sb.from('template_tasks').delete().eq('id', +id); if (!fail(error)) { S.ttasks = S.ttasks.filter(x=>x.id!==+id); S.editTT=null; render(); } return; }
   if (act==='ttAdd') {
     const sec = +el.dataset.sec, max = Math.max(-1, ...S.ttasks.filter(x=>x.section_id===sec).map(x=>x.sort));
     const { data, error } = await sb.from('template_tasks').insert({ section_id:sec, title:'New task', sort:max+1 }).select().single();
-    if (!fail(error)) { S.ttasks.push(data); render(); } return;
+    if (!fail(error)) { S.ttasks.push(data); S.editTT = data.id; render(); } return;
   }
   if (act==='secAdd') {
+    const name = prompt('Section name'); if (!name || !name.trim()) return;
     const max = Math.max(0, ...S.tsections.filter(x=>x.template_id===S.tplId).map(x=>+x.sort));
-    const { data, error } = await sb.from('template_sections').insert({ template_id:S.tplId, name:'New section', sort:max+1 }).select().single();
-    if (!fail(error)) { S.tsections.push(data); render(); } return;
+    const { data, error } = await sb.from('template_sections').insert({ template_id:S.tplId, name:name.trim(), sort:max+1 }).select().single();
+    if (!fail(error)) { S.tsections.push(data); S.tplSec = data.id; render(); } return;
+  }
+  if (act==='secRename') { const s = S.tsections.find(x=>x.id===+id), name = prompt('Rename section', s.name); if (!name || !name.trim()) return; if (await saveRow('template_sections', s.id, {name:name.trim()})) { s.name = name.trim(); render(); } return; }
+  if (act==='secMove') {
+    const secs = S.tsections.filter(s=>s.template_id===S.tplId).sort((a,b)=>a.sort-b.sort), s = secs.find(x=>x.id===+id), o = secs[secs.indexOf(s) + +el.dataset.d]; if (!o) return;
+    const a = +s.sort, b = +o.sort; s.sort = b; o.sort = a; render();
+    await saveRow('template_sections', s.id, {sort:b}); await saveRow('template_sections', o.id, {sort:a}); return;
   }
   if (act==='secDel') { if (!confirm('Delete this section and all its tasks from the template?')) return; const { error } = await sb.from('template_sections').delete().eq('id', +id); if (!fail(error)) { S.tsections = S.tsections.filter(x=>x.id!==+id); S.ttasks = S.ttasks.filter(x=>x.section_id!==+id); render(); } return; }
-  if (act==='libAdd') { const { data, error } = await sb.from('library').insert({ title:'New item', sort:S.library.length }).select().single(); if (!fail(error)) { S.library = S.library.filter(l=>l.id).concat(data); render(); } return; }
+  if (act==='roleMove') {
+    const i = S.roles.findIndex(r=>r.id===+id), j = i + +el.dataset.d; if (j<0 || j>=S.roles.length) return;
+    [S.roles[i], S.roles[j]] = [S.roles[j], S.roles[i]]; S.roles.forEach((r,k)=>r.sort=k); render();
+    await saveRow('roles', S.roles[i].id, {sort:i}); await saveRow('roles', S.roles[j].id, {sort:j}); return;
+  }
+  if (act==='roleDel') { const r = S.roles.find(x=>x.id===+id); if (!confirm(`Delete “${r.name}”? Tasks using it become unassigned.`)) return; const { error } = await sb.from('roles').delete().eq('id', +id); if (!fail(error)) { S.roles = S.roles.filter(x=>x.id!==+id); S.templates=[]; render(); } return; }
+  if (act==='codeDel') { if (!confirm('Delete this code?')) return; const { error } = await sb.from('invite_codes').delete().eq('code', id); if (!fail(error)) { S.codes = S.codes.filter(c=>c.code!==id); if (S.inviteCode===id) S.inviteCode=''; render(); } return; }
+  if (act==='libAdd') { const { data, error } = await sb.from('library').insert({ title:'New item', sort:(S.library||[]).length }).select().single(); if (!fail(error)) { S.library.push(data); render(); } return; }
   if (act==='libDel') { if (!confirm('Delete this library item?')) return; const { error } = await sb.from('library').delete().eq('id', +id); if (!fail(error)) { S.library = S.library.filter(l=>l.id!==+id); render(); } return; }
+});
+
+$app.addEventListener('input', e => {
+  const el = e.target, { act } = el.dataset;
+  if (act==='inviteName') { S.inviteName = el.value; const box = el.parentElement.querySelector('.lib-body'); const m = inviteMessage(); if (box) box.textContent = m.text; el.parentElement.querySelectorAll('a.btn').forEach(a => a.href = a.textContent==='WhatsApp' ? `https://wa.me/?text=${encodeURIComponent(m.text)}` : `mailto:?subject=${encodeURIComponent('You’re invited to the LifeGen PM app')}&body=${encodeURIComponent(m.text)}`); }
 });
 
 $app.addEventListener('change', async e => {
@@ -556,28 +831,40 @@ $app.addEventListener('change', async e => {
       const blob = await compress(file), path = `${S.eventId}/${id}-${Date.now()}.jpg`;
       const { error } = await sb.storage.from('proof').upload(path, blob, { contentType:'image/jpeg' });
       if (fail(error, 'Upload failed')) return;
-      const t = S.tasks.find(x=>x.id===id);
-      return updateTask(id, t.done ? { photo_path:path } : { photo_path:path, done:true, done_by:S.me.id, done_at:new Date().toISOString() });
-    } catch (err) { return toast(err.message); }
+      const t = S.tasks.find(x=>x.id===id), wasDone = t.done, hadPhoto = !!t.photo_path;
+      const ok = await updateTask(id, wasDone ? { photo_path:path } : { photo_path:path, done:true, done_by:S.me.id, done_at:new Date().toISOString() });
+      if (ok && S.stats) { if (!hadPhoto) S.stats.photos++; if (!wasDone) S.stats.ticks++; toast(`Photo saved. +${(hadPhoto?0:5)+(wasDone?0:10)} pts`); render(); }
+    } catch (err) { toast(err.message); }
+    return;
   }
   if (act==='setRole') {
     const user_id = el.value || null, role_id = +el.dataset.role;
     S.eventRoles = S.eventRoles.filter(r=>r.role_id!==role_id).concat({ event_id:S.eventId, role_id, user_id }); render();
     const { error } = await sb.from('event_roles').upsert({ event_id:S.eventId, role_id, user_id }); return fail(error);
   }
-  if (act==='pickTpl') { S.tplId = +el.value; return render(); }
-  if (act==='ttField' || act==='secField' || act==='libField') {
-    const table = {ttField:'template_tasks', secField:'template_sections', libField:'library'}[act];
-    const arr = {ttField:S.ttasks, secField:S.tsections, libField:S.library}[act];
+  if (act==='ttField') {
     let v = el.type==='checkbox' ? el.checked : el.value.trim();
-    if (f==='role_id') v = v ? +v : null; else if (f==='sort') v = +v; else if (v==='' && f!=='body') v = null;
-    const row = arr.find(x=>x.id===+id); if (row) row[f] = v;
-    const { error } = await sb.from(table).update({ [f]: v }).eq('id', +id);
-    if (!fail(error)) { if (act==='secField' && f==='sort') render(); else toast('Saved'); }
+    if (f==='role_id' || f==='backup_role_id') v = v ? +v : null; else if (v==='' ) v = null;
+    if (f==='title' && !v) { toast('Task needs a title'); return render(); }
+    const row = S.ttasks.find(x=>x.id===+id), old = row[f];
+    row[f] = v;
+    if (await saveRow('template_tasks', +id, { [f]: v })) { toast('Saved. Upcoming services updated.'); render(); }
+    else { row[f] = old; render(); }
     return;
   }
+  if (act==='libField') {
+    let v = el.value.trim(); if (v==='' && f!=='body') v = null;
+    if (await saveRow('library', +id, { [f]: v })) { S.library.find(x=>x.id===+id)[f] = v; toast('Saved'); }
+    return;
+  }
+  if (act==='roleName') { const v = el.value.trim(); if (!v) return render(); if (await saveRow('roles', +id, {name:v})) { S.roles.find(r=>r.id===+id).name = v; toast('Saved'); } return; }
+  if (act==='inviteCode') { S.inviteCode = el.value; return render(); }
+  if (act==='inviteName') { S.inviteName = el.value; return; } // live preview handled on input; re-rendering here would swallow the next tap
+  if (act==='codeActive') { const { error } = await sb.from('invite_codes').update({ active: el.checked }).eq('code', id); if (!fail(error)) { S.codes.find(c=>c.code===id).active = el.checked; render(); } return; }
+  if (act==='inviteTpl') { const value = el.value; const { error } = await sb.from('settings').upsert({ key:'invite_message', value }); if (!fail(error)) { S.settings.invite_message = value; toast('Invite message saved'); render(); } return; }
   if (act==='profName' || act==='profAdmin') {
     const patch = act==='profName' ? { name: el.value.trim() } : { is_admin: el.checked };
+    if (act==='profName' && !patch.name) return render();
     const { error } = await sb.from('profiles').update(patch).eq('id', id);
     if (fail(error)) return render();
     Object.assign(S.profiles.find(p=>p.id===id), patch); toast('Saved');
@@ -585,20 +872,35 @@ $app.addEventListener('change', async e => {
 });
 
 $app.addEventListener('submit', async e => {
-  if (e.target.id !== 'newEvent') return;
   e.preventDefault();
-  const fd = new FormData(e.target), btn = e.target.querySelector('button'); btn.disabled = true;
-  const { data, error } = await sb.rpc('create_event', { p_name: fd.get('name').trim(), p_date: fd.get('date'), p_template: +fd.get('tpl'), p_addons: fd.getAll('addon').map(Number) });
-  btn.disabled = false;
-  if (fail(error, 'Couldn’t create service')) return;
-  const { data: evs } = await sb.from('events').select('*').order('event_date', {ascending:false}).limit(40);
-  S.events = evs || S.events; S.eventId = data; S.tab = 'team'; toast('Service created. Check the roles.');
-  loadEvent();
+  const fd = new FormData(e.target), btn = e.target.querySelector('button');
+  if (e.target.id === 'newEvent') {
+    btn.disabled = true;
+    const { data, error } = await sb.rpc('create_event', { p_name: fd.get('name').trim(), p_date: fd.get('date'), p_template: +fd.get('tpl'), p_addons: fd.getAll('addon').map(Number) });
+    btn.disabled = false;
+    if (fail(error, 'Couldn’t create service')) return;
+    const { data: evs } = await sb.from('events').select('*').order('event_date', {ascending:false}).limit(40);
+    S.events = evs || S.events; S.eventId = data; S.tab = 'team'; S.sub = null; toast('Service created. Check the roles.');
+    return loadEvent();
+  }
+  if (e.target.id === 'roleAdd') {
+    const name = fd.get('name').trim(); if (!name) return;
+    const { data, error } = await sb.from('roles').insert({ name, sort: S.roles.length }).select().single();
+    if (!fail(error)) { S.roles.push(data); toast(`Added ${name}`); render(); }
+    return;
+  }
+  if (e.target.id === 'codeAdd') {
+    const max = +fd.get('max') || null, note = fd.get('note').trim() || null;
+    const { data, error } = await sb.from('invite_codes').insert({ code: randCode(), max_uses: max, note }).select().single();
+    if (!fail(error)) { S.codes.push(data); S.inviteCode = data.code; render(); }
+  }
 });
+
+async function refreshStats(){ const { data } = await sb.rpc('my_stats'); if (data) { S.stats = data; if (S.tab==='home') render(); } }
 
 /* ---------- Start ---------- */
 sb.auth.getSession().then(({ data:{ session } }) => {
-  if (location.hash.includes('type=recovery')) return; // handled by PASSWORD_RECOVERY
+  if (location.hash.includes('type=recovery')) return;
   if (session) { S.user = session.user; boot(); } else renderLogin();
 });
 </script>
