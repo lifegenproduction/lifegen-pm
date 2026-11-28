@@ -203,7 +203,7 @@ const S = {
   tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
   templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null,
   library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
-  stats:null, channel:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
+  stats:null, channel:null, live:null, hiddenAt:0, photoUrls:{}, pendingRender:false, recovery:RECOVERY
 };
 
 /* ---------- Helpers ---------- */
@@ -290,7 +290,7 @@ function renderLogin(mode = JOIN.code ? 'join' : 'in', msg=''){
 
 sb.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') { S.recovery = true; return renderLogin('recovery'); }
-  if (event === 'SIGNED_OUT') { S.user=null; return renderLogin('in'); }
+  if (event === 'SIGNED_OUT') { S.user=null; if (S.live) { sb.removeChannel(S.live); S.live=null; } return renderLogin('in'); }
   if (event === 'SIGNED_IN' && session && (!S.user || S.user.id !== session.user.id)) { S.user = session.user; boot(); }
 });
 
@@ -314,6 +314,7 @@ async function boot(){
   S.me = S.profiles.find(x => x.id === S.user.id);
   if (!S.me) return renderLogin('in', 'Your account has no profile. Ask an admin to check Supabase.');
   if (!S.me.name.trim()) return renderNamePrompt();
+  subscribeLive();
   const saved = localStorage.getItem('pm.event');
   const upcoming = [...S.events].filter(x => x.event_date >= todayISO()).sort((a,b)=>a.event_date.localeCompare(b.event_date))[0];
   S.eventId = upcoming ? upcoming.id : (S.events.some(x=>x.id===saved) ? saved : (S.events[0]||{}).id || null);
@@ -365,7 +366,61 @@ function subscribe(id){
     })
     .subscribe();
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.me && S.eventId) loadEvent(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { S.hiddenAt = Date.now(); return; }
+  if (S.me && Date.now() - S.hiddenAt > 15000) catchUp(); // phones pause live updates in the background
+});
+async function catchUp(){
+  const [p, r, e] = await Promise.all([
+    sb.from('profiles').select('*').order('name'),
+    sb.from('roles').select('*').order('sort'),
+    sb.from('events').select('*').order('event_date', {ascending:false}).limit(40)
+  ]);
+  if (!p.error) { S.profiles = p.data; S.me = S.profiles.find(x => x.id === S.user.id) || S.me; }
+  if (!r.error) S.roles = r.data;
+  if (!e.error) S.events = e.data;
+  if (S.codes) loadCodes();
+  if (S.eventId && !S.events.some(x => x.id === S.eventId)) S.eventId = (S.events[0]||{}).id || null;
+  subscribeLive();
+  if (S.eventId) loadEvent(); else render();
+}
+
+/* Live updates for everything outside the current service */
+function upsertBy(arr, row, key='id'){ const i = arr.findIndex(x => x[key] === row[key]); if (i >= 0) arr[i] = row; else arr.push(row); }
+function removeBy(arr, old, key='id'){ const i = arr.findIndex(x => x[key] === old[key]); if (i >= 0) arr.splice(i, 1); }
+function liveChange(table, key, getArr, after){
+  return [{ event:'*', schema:'public', table }, p => {
+    const arr = getArr(); if (!arr) return;
+    if (p.eventType === 'DELETE') removeBy(arr, p.old, key); else upsertBy(arr, p.new, key);
+    if (after) after(p);
+    render();
+  }];
+}
+function subscribeLive(){
+  if (S.live) sb.removeChannel(S.live);
+  S.live = sb.channel('live-' + S.user.id)
+    .on('postgres_changes', ...liveChange('profiles', 'id', () => S.profiles, p => {
+      S.profiles.sort((a,b) => a.name.localeCompare(b.name));
+      if (p.new?.id === S.me.id) S.me = p.new;
+      if (p.eventType === 'INSERT' && isAdmin()) toast(`${p.new.name || 'Someone new'} just joined 🎉`);
+    }))
+    .on('postgres_changes', ...liveChange('events', 'id', () => S.events, p => {
+      S.events.sort((a,b) => b.event_date.localeCompare(a.event_date));
+      if (p.eventType === 'DELETE' && p.old.id === S.eventId) { S.eventId = (S.events[0]||{}).id || null; loadEvent(); }
+      else if (p.eventType === 'INSERT' && !S.eventId) { S.eventId = p.new.id; loadEvent(); }
+    }))
+    .on('postgres_changes', ...liveChange('roles', 'id', () => S.roles, () => S.roles.sort((a,b) => a.sort - b.sort)))
+    .on('postgres_changes', ...liveChange('invite_codes', 'code', () => S.codes))
+    .on('postgres_changes', ...liveChange('library', 'id', () => S.library, () => S.library.sort((a,b) => a.sort - b.sort)))
+    .on('postgres_changes', ...liveChange('templates', 'id', () => S.templates.length ? S.templates : null))
+    .on('postgres_changes', ...liveChange('template_sections', 'id', () => S.templates.length ? S.tsections : null))
+    .on('postgres_changes', ...liveChange('template_tasks', 'id', () => S.templates.length ? S.ttasks : null))
+    .on('postgres_changes', { event:'*', schema:'public', table:'settings' }, p => {
+      if (p.eventType === 'DELETE') delete S.settings[p.old.key]; else S.settings[p.new.key] = p.new.value;
+      render();
+    })
+    .subscribe();
+}
 
 /* ---------- Gamification ---------- */
 const teamLeft = () => realTasks().filter(t=>!t.done).length;
