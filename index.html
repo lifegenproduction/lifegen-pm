@@ -188,6 +188,9 @@ if (SUPABASE_URL.startsWith('PASTE')) {
   $app.innerHTML = `<div class="login"><div><h1>Almost there</h1><p>Paste your Supabase project URL and anon key at the top of the script in index.html.</p></div></div>`;
   throw new Error('Supabase config missing');
 }
+const HASH = new URLSearchParams(location.hash.slice(1));
+const RECOVERY = HASH.get('type') === 'recovery';
+const LINK_ERROR = HASH.get('error_code') === 'otp_expired' ? 'That reset link has expired or was already used. Tap Forgot password to get a new one.' : (HASH.get('error_description') || '').replace(/\+/g, ' ');
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // Invite link params (?join=CODE&name=Name)
@@ -200,7 +203,7 @@ const S = {
   tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
   templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null,
   library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
-  stats:null, channel:null, photoUrls:{}, pendingRender:false
+  stats:null, channel:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
 };
 
 /* ---------- Helpers ---------- */
@@ -238,6 +241,7 @@ function renderLogin(mode = JOIN.code ? 'join' : 'in', msg=''){
     ${join ? `<input type="text" name="code" placeholder="Referral code (e.g. LG-ABC123)" value="${esc(JOIN.code)}" autocapitalize="characters" required>` : ''}
     <button class="btn" type="submit">${recovery ? 'Save password' : join ? 'Join the team' : 'Sign in'}</button>
     ${!join && !recovery ? '<button class="btn ghost" type="button" id="forgot">Forgot password?</button>' : ''}
+    ${recovery ? '<button class="btn ghost" type="button" id="cancelRecovery">Cancel</button>' : ''}
     <div class="err" id="authMsg">${esc(msg)}</div>
   </form></div>`;
   const f = document.getElementById('authForm'), out = document.getElementById('authMsg');
@@ -252,6 +256,7 @@ function renderLogin(mode = JOIN.code ? 'join' : 'in', msg=''){
       if (recovery) {
         const { error } = await sb.auth.updateUser({ password: pw });
         if (error) return out.textContent = error.message;
+        S.recovery = false; toast('Password updated');
         return boot();
       }
       const email = (fd.get('email')||'').trim();
@@ -271,6 +276,8 @@ function renderLogin(mode = JOIN.code ? 'join' : 'in', msg=''){
       if (!data.session) { out.className='err ok'; out.textContent = 'Almost done. Check your email to confirm, then sign in.'; }
     } finally { btn.disabled = false; }
   };
+  const cr = document.getElementById('cancelRecovery');
+  if (cr) cr.onclick = () => { S.recovery = false; sb.auth.signOut(); };
   const fg = document.getElementById('forgot');
   if (fg) fg.onclick = async () => {
     const email = f.email.value.trim();
@@ -282,7 +289,7 @@ function renderLogin(mode = JOIN.code ? 'join' : 'in', msg=''){
 }
 
 sb.auth.onAuthStateChange((event, session) => {
-  if (event === 'PASSWORD_RECOVERY') return renderLogin('recovery');
+  if (event === 'PASSWORD_RECOVERY') { S.recovery = true; return renderLogin('recovery'); }
   if (event === 'SIGNED_OUT') { S.user=null; return renderLogin('in'); }
   if (event === 'SIGNED_IN' && session && (!S.user || S.user.id !== session.user.id)) { S.user = session.user; boot(); }
 });
@@ -291,6 +298,7 @@ sb.auth.onAuthStateChange((event, session) => {
 async function boot(){
   const { data:{ session } } = await sb.auth.getSession();
   if (!session) return renderLogin();
+  if (S.recovery) return renderLogin('recovery');
   S.user = session.user;
   $app.innerHTML = '<div class="empty" style="margin-top:30vh">Loading…</div>';
   const [p, r, e, st, se] = await Promise.all([
@@ -900,7 +908,9 @@ async function refreshStats(){ const { data } = await sb.rpc('my_stats'); if (da
 
 /* ---------- Start ---------- */
 sb.auth.getSession().then(({ data:{ session } }) => {
-  if (location.hash.includes('type=recovery')) return;
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (S.recovery && session) return renderLogin('recovery');
+  if (LINK_ERROR && !session) return renderLogin('in', LINK_ERROR);
   if (session) { S.user = session.user; boot(); } else renderLogin();
 });
 </script>
