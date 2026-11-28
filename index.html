@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LifeGen PM</title>
 <meta name="theme-color" content="#121626">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LifeGen PM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
@@ -65,6 +71,7 @@ nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--
 .chip.role{border-color:var(--cue);color:var(--cue);font-weight:650}
 .chip.shadow{border-color:var(--shadow);color:var(--shadow);font-weight:650}
 .chip.none{border-style:dashed}
+.chip.doneby{border-color:var(--go);color:var(--go);font-weight:650;background:var(--go-soft)}
 .next{border:2px solid var(--cue);background:linear-gradient(180deg,var(--cue-soft),var(--surface) 70%)}
 .next .label{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cue)}
 .next .sec{font-size:13px;color:var(--muted);margin-top:8px}
@@ -157,6 +164,29 @@ textarea{min-height:70px;resize:vertical}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
 .confetti i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:fall 2.3s cubic-bezier(.3,.6,.6,1) forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(760deg)}}
+/* Chat */
+.chat{padding:8px 0 calc(84px + env(safe-area-inset-bottom,0px))}
+.day{text-align:center;font-size:12px;color:var(--muted);margin:18px 0 8px;font-weight:650}
+.msg{display:flex;flex-direction:column;align-items:flex-start;margin-top:3px}
+.msg.mine{align-items:flex-end}
+.msg .who{font-size:12px;color:var(--muted);margin:10px 10px 2px;font-weight:650}
+.bubble{max-width:82%;background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px}
+.msg.mine .bubble{background:var(--cue-soft);border-color:transparent;border-radius:18px 18px 6px 18px;cursor:pointer}
+.bubble a{color:var(--cue)}
+.bubble .t{display:block;font-size:11px;color:var(--muted);margin-top:2px;text-align:right}
+.msg.pending .bubble{opacity:.55}
+#composer{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:8px 0}
+#composer .wrap{display:flex;gap:8px;align-items:flex-end}
+#composer textarea{flex:1;min-height:42px;max-height:140px;resize:none;border-radius:21px;padding:10px 14px;line-height:1.35}
+#composer button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--go);color:#fff;cursor:pointer;display:grid;place-items:center}
+#composer button:disabled{opacity:.4}
+#composer svg{width:20px;height:20px}
+.notice{display:flex;gap:10px;align-items:center;background:var(--shadow-soft);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.notice b{flex:1;font-weight:600}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.switch:first-of-type{border-top:0}
+.switch input{width:20px;height:20px}
+code.key{display:block;background:var(--bg);border-radius:8px;padding:8px;font-size:12px;overflow-wrap:anywhere;user-select:all}
 .lib-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
 .lib-body a{color:var(--cue)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
@@ -164,6 +194,7 @@ textarea{min-height:70px;resize:vertical}
 </head>
 <body>
 <div id="app"></div>
+<div id="composer" hidden><div class="wrap"><textarea id="chatInput" rows="1" placeholder="Message the crew" maxlength="2000"></textarea><button id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.3 1l.9 5.7c.1.5.5.9 1 .9l9 .8-9 .8c-.5.1-.9.4-1 .9l-.9 5.7c-.1.7.6 1.3 1.3 1z"/></svg></button></div></div>
 <script>
 /* ===== Config: paste from Supabase > Project Settings > API ===== */
 const SUPABASE_URL = 'https://fxethdfevavoacijooie.supabase.co';
@@ -179,6 +210,7 @@ const ICON = {
   mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.5 2.5 5-5.3"/></svg>',
   sheet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 6h12M6 12h10M6 18h12"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="6" cy="18" r="1.5" fill="currentColor"/></svg>',
   team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c.8-3.4 3.2-5.2 6-5.2s5.2 1.8 6 5.2M15 15c2.8-.4 5 1 6 4"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
@@ -196,14 +228,15 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Invite link params (?join=CODE&name=Name)
 const params = new URLSearchParams(location.search);
 const JOIN = { code: params.get('join') || '', name: params.get('name') || '' };
-if (JOIN.code) history.replaceState(null, '', location.pathname);
+const OPEN = { event: params.get('event') || '', tab: params.get('tab') || '' };
+if (JOIN.code || OPEN.event || OPEN.tab) history.replaceState(null, '', location.pathname);
 
 const S = {
   user:null, me:null, profiles:[], roles:[], events:[], eventId:null, tasks:[], eventRoles:[],
   tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
-  templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null,
+  templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null, newTpl:false,
   library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
-  stats:null, channel:null, live:null, hiddenAt:0, photoUrls:{}, pendingRender:false, recovery:RECOVERY
+  stats:null, channel:null, live:null, hiddenAt:0, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
 };
 
 /* ---------- Helpers ---------- */
@@ -211,6 +244,7 @@ function toast(msg){ const t=document.createElement('div'); t.className='toast';
 function fail(error, prefix='Couldn’t save'){ if(error){ console.error(error); toast(`${prefix}: ${error.message}`); return true; } return false; }
 const fmtDate = d => new Date(d+'T00:00:00').toLocaleDateString('en-MY',{weekday:'short',day:'numeric',month:'short'});
 const fmtTime = ts => new Date(ts).toLocaleTimeString('en-MY',{hour:'numeric',minute:'2-digit'});
+const doneWhen = ts => { const d = new Date(ts), sameDay = d.toDateString() === new Date().toDateString(); return sameDay ? fmtTime(ts) : d.toLocaleDateString('en-MY',{weekday:'short'}) + ' ' + fmtTime(ts); };
 const todayISO = () => new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 const daysUntil = d => Math.round((new Date(d+'T00:00:00') - new Date(todayISO()+'T00:00:00')) / 864e5);
 const profName = id => (S.profiles.find(p=>p.id===id)||{}).name || 'Someone';
@@ -290,7 +324,7 @@ function renderLogin(mode = JOIN.code ? 'join' : 'in', msg=''){
 
 sb.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') { S.recovery = true; return renderLogin('recovery'); }
-  if (event === 'SIGNED_OUT') { S.user=null; if (S.live) { sb.removeChannel(S.live); S.live=null; } return renderLogin('in'); }
+  if (event === 'SIGNED_OUT') { S.user=null; document.getElementById('composer').hidden = true; if (S.live) { sb.removeChannel(S.live); S.live=null; } return renderLogin('in'); }
   if (event === 'SIGNED_IN' && session && (!S.user || S.user.id !== session.user.id)) { S.user = session.user; boot(); }
 });
 
@@ -318,6 +352,10 @@ async function boot(){
   const saved = localStorage.getItem('pm.event');
   const upcoming = [...S.events].filter(x => x.event_date >= todayISO()).sort((a,b)=>a.event_date.localeCompare(b.event_date))[0];
   S.eventId = upcoming ? upcoming.id : (S.events.some(x=>x.id===saved) ? saved : (S.events[0]||{}).id || null);
+  if (OPEN.event && S.events.some(x=>x.id===OPEN.event)) S.eventId = OPEN.event;
+  if (['home','mine','sheet','chat'].includes(OPEN.tab)) S.tab = OPEN.tab;
+  OPEN.event = OPEN.tab = '';
+  setupPush();
   await loadEvent();
 }
 
@@ -334,16 +372,19 @@ function renderNamePrompt(){
 }
 
 async function loadEvent(){
-  S.tasks=[]; S.eventRoles=[]; S.open=null; S.skip=new Set(); S.manual={};
+  S.tasks=[]; S.eventRoles=[]; S.open=null; S.skip=new Set(); S.manual={}; S.messages=[]; S.lastRead=null; S.chatStick=true;
   if (S.channel) { sb.removeChannel(S.channel); S.channel=null; }
   if (S.eventId) {
     localStorage.setItem('pm.event', S.eventId);
-    const [t, r] = await Promise.all([
+    const [t, r, m, rd] = await Promise.all([
       sb.from('event_tasks').select('*').eq('event_id', S.eventId),
-      sb.from('event_roles').select('*').eq('event_id', S.eventId)
+      sb.from('event_roles').select('*').eq('event_id', S.eventId),
+      sb.from('chat_messages').select('*').eq('event_id', S.eventId).order('created_at', {ascending:false}).limit(300),
+      sb.from('chat_reads').select('last_read_at').eq('event_id', S.eventId).maybeSingle()
     ]);
     if (fail(t.error||r.error, 'Couldn’t load service')) return;
     S.tasks = t.data; S.eventRoles = r.data;
+    S.messages = (m.data || []).sort((a,b) => a.created_at.localeCompare(b.created_at)); S.lastRead = rd.data?.last_read_at || null;
     subscribe(S.eventId);
   }
   render();
@@ -362,6 +403,12 @@ function subscribe(id){
       const rid = p.new?.role_id ?? p.old?.role_id;
       S.eventRoles = S.eventRoles.filter(r => r.role_id !== rid);
       if (p.eventType !== 'DELETE') S.eventRoles.push(p.new);
+      render();
+    })
+    .on('postgres_changes', {event:'*', schema:'public', table:'chat_messages', filter:'event_id=eq.'+id}, p => {
+      if (p.eventType === 'DELETE') S.messages = S.messages.filter(x => x.id !== p.old.id);
+      else if (p.eventType === 'INSERT') { if (!S.messages.some(x => x.id === p.new.id)) S.messages.push(p.new); }
+      else upsertBy(S.messages, p.new);
       render();
     })
     .subscribe();
@@ -457,8 +504,11 @@ function render(){
   const ev = S.events.find(e => e.id === S.eventId);
   const real = realTasks(), done = real.filter(t=>t.done).length;
   const left = S.me ? myLeft() : 0;
-  const showHeader = ['mine','sheet','team'].includes(S.tab) && S.events.length;
-  const tabs = [['home','Home',ICON.home],['mine','My tasks',ICON.mine],['sheet','Run sheet',ICON.sheet],['team','Team',ICON.team],['more','More',ICON.more]];
+  const showHeader = (['mine','sheet','chat'].includes(S.tab) || (S.tab==='more' && S.sub==='team')) && S.events.length;
+  const unread = ev ? unreadCount() : 0;
+  const tabs = [['home','Home',ICON.home],['mine','My tasks',ICON.mine],['sheet','Run sheet',ICON.sheet],['chat','Chat',ICON.chat],['more','More',ICON.more]];
+  const chatOpen = S.tab==='chat' && !!ev;
+  const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 120;
   $app.innerHTML = `
     ${showHeader ? `<header class="top"><div class="wrap">
       <div class="evsel"><select data-act="pickEvent" aria-label="Service">
@@ -467,8 +517,10 @@ function render(){
       <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="progress" style="flex:1"><span style="width:${real.length?done/real.length*100:0}%"></span></div><span class="sub">${done}/${real.length}</span></div>
     </div></header>` : ''}
     <main class="wrap" id="main">${view(ev)}</main>
-    <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}</button>`).join('')}</div></nav>`;
-  scrollTo(0, y);
+    <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}${k==='chat'&&unread&&!chatOpen?`<span class="badge">${unread>99?'99+':unread}</span>`:''}</button>`).join('')}</div></nav>`;
+  document.getElementById('composer').hidden = !chatOpen;
+  if (chatOpen && (S.chatStick || atBottom)) { scrollTo(0, document.documentElement.scrollHeight); S.chatStick = false; markRead(); }
+  else scrollTo(0, y);
   loadVisiblePhotos();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (S.pendingRender) render(); }, 0));
@@ -479,7 +531,7 @@ function view(ev){
   if (!ev) return `<div class="empty"><strong>No service set up</strong>${isAdmin() ? 'Create one in More, then Services.' : 'Ask a PM Head to create this week’s service.'}</div>`;
   if (S.tab==='mine') return viewMine();
   if (S.tab==='sheet') return viewSheet();
-  if (S.tab==='team') return viewTeam();
+  if (S.tab==='chat') return viewChat();
   return '';
 }
 
@@ -512,7 +564,9 @@ function viewHome(ev){
       <div class="actions"><button class="bigbtn" data-act="toggle" data-id="${next.id}">${ICON.check} Done</button>
         ${mine.filter(t=>!t.done).length>1 ? `<button class="btn ghost" data-act="skip" data-id="${next.id}">Later</button>` : ''}</div>
     </div>` : n ? `<div class="card next"><div class="label">All done</div><div class="task" style="margin-bottom:0">Every one of your tasks is ticked. 🎉</div></div>` : ''}
-    <div class="card"><div class="level"><b>Team progress</b><span class="sub">${td} of ${team.length}</span></div><div class="progress"><span style="width:${team.length?td/team.length*100:0}%"></span></div></div>`;
+    ${unreadCount() ? `<div class="card"><div class="linkrow" data-act="tab" data-k="chat"><div>💬 ${unreadCount()} new message${unreadCount()===1?'':'s'}<div class="small" style="font-weight:400">${esc(lastMsgPreview())}</div></div><span>›</span></div></div>` : ''}
+    <div class="card"><div class="level"><b>Team progress</b><span class="sub">${td} of ${team.length}</span></div><div class="progress"><span style="width:${team.length?td/team.length*100:0}%"></span></div>
+      <div class="linkrow" data-act="goTeam" style="margin-top:12px;font-size:14px"><div>See who’s on</div><span>›</span></div></div>`;
   } else {
     svc = `<div class="card"><b>No service set up yet</b><div class="small">${isAdmin() ? 'Go to More, then Services, to create this week’s service.' : 'Your PM Head will set it up soon.'}</div></div>`;
   }
@@ -557,7 +611,7 @@ function taskHTML(t, mineView){
       <button class="check" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Mark not done':'Mark done'}" aria-pressed="${t.done}">${ICON.check}</button>
       <div class="body" data-act="open" data-id="${t.id}">
         <div class="title">${t.time_label?`<span class="time">${esc(t.time_label)}</span>`:''}${esc(t.title)}</div>
-        ${(who || t.needs_photo || t.note) ? `<div class="meta">${who}${t.needs_photo ? `<span title="Photo needed">${ICON.cam}${t.photo_path?'✓':''}</span>` : ''}${t.note ? `<span title="Has a note">${ICON.note}</span>` : ''}</div>` : ''}
+        ${(who || t.done || t.needs_photo || t.note) ? `<div class="meta">${t.done ? `<span class="chip doneby">✓ ${t.done_by===S.me.id ? 'You' : esc(profName(t.done_by))}${t.done_at ? `, ${esc(doneWhen(t.done_at))}` : ''}</span>` : ''}${t.done ? '' : who}${t.needs_photo ? `<span title="Photo needed">${ICON.cam}${t.photo_path?'✓':''}</span>` : ''}${t.note ? `<span title="Has a note">${ICON.note}</span>` : ''}</div>` : ''}
       </div>
     </div>
     ${open ? detailHTML(t) : ''}
@@ -605,24 +659,29 @@ function viewTeam(){
     const d = ts.filter(t=>t.done).length;
     return `<div class="name">${d===ts.length?'✅ ':''}${esc(p.name)}</div><div style="display:flex;gap:8px;align-items:center"><div class="progress" style="flex:1"><span style="width:${d/ts.length*100}%"></span></div><span class="small">${d}/${ts.length}</span></div>`;
   }).join('');
-  return `<div class="card"><h3>Roles for this service</h3>${isAdmin()?'<p class="small" style="margin-top:-4px">Tasks follow the role. Set it once and everyone sees their list.</p>':''}<div class="kv">${rows}</div></div>
+  return `<div class="card"><h3>Roles for this service</h3>${isAdmin()?'<p class="small" style="margin-top:-4px">Tasks follow the role. Set it once and everyone sees their list. People get a notification when you set them.</p>':''}<div class="kv">${rows}</div>
+      ${isAdmin() ? '<div class="bar"><button class="btn ghost sm" data-act="alertAll">🔔 Remind everyone of their roles</button></div>' : ''}</div>
     ${people ? `<div class="card"><h3>Crew progress</h3><div class="kv">${people}</div></div>` : ''}`;
 }
 
 /* More + sub-pages */
 function viewMore(){
+  if (S.sub==='team') { const ev = S.events.find(e=>e.id===S.eventId); return pageHead('Team & roles') + (ev ? viewTeam() : '<div class="empty">No service set up yet.</div>'); }
+  if (S.sub==='notify') return pageNotify();
+  if (S.sub==='rules') return pageRules();
   if (S.sub==='library') return pageLibrary();
   if (S.sub==='services') return pageServices();
   if (S.sub==='templates') return pageTemplates();
   if (S.sub==='roles') return pageRoles();
   if (S.sub==='people') return pagePeople();
   const link = (k, label, hint) => `<div class="linkrow" data-act="sub" data-k="${k}"><div>${label}<div class="small" style="font-weight:400">${hint}</div></div><span>›</span></div>`;
-  return `<div class="card menu">${link('library','Library','Floor plan, RDS templates, SOPs')}</div>
+  return `<div class="card menu">${link('team','Team & roles','Who’s on this service')}${link('notify','Notifications', S.push.state==='on' ? 'On for this device' : 'Turn on alerts for this device')}${link('library','Library','Floor plan, RDS templates, SOPs')}</div>
     ${isAdmin() ? `<div class="card menu"><h3>Admin</h3>
       ${link('services','Services','Create and delete services')}
       ${link('people','People & invites','Invite PMs, referral codes, admins')}
       ${link('roles','Roles','Add shadow roles, rename, reorder')}
-      ${link('templates','Templates','Weekly task lists and who owns each task')}</div>` : ''}
+      ${link('templates','Templates','Weekly task lists and who owns each task')}
+      ${link('rules','Notification rules','Who gets chat alerts, setup keys')}</div>` : ''}
     <div class="card"><h3>Your account</h3>
       <label class="small" style="display:grid;gap:4px">Your name<input type="text" value="${esc(S.me.name)}" data-act="profName" data-id="${S.me.id}"></label>
       <div class="bar"><button class="btn ghost" data-act="signout">Sign out</button></div></div>`;
@@ -675,7 +734,18 @@ function pageTemplates(){
   if (!S.templates.length) { ensureTemplates(); return pageHead('Templates') + '<div class="empty">Loading…</div>'; }
   const secs = S.tsections.filter(s=>s.template_id===S.tplId).sort((a,b)=>a.sort-b.sort);
   return pageHead('Templates') + `
-    <div class="bar"><div class="seg" style="flex-wrap:wrap">${S.templates.map(t=>`<button data-act="pickTpl" data-id="${t.id}" aria-pressed="${t.id===S.tplId}">${esc(t.name)}</button>`).join('')}</div></div>
+    <div class="bar"><div class="seg" style="flex-wrap:wrap">${S.templates.map(t=>`<button data-act="pickTpl" data-id="${t.id}" aria-pressed="${t.id===S.tplId}">${esc(t.name)}${t.kind==='addon'?' +':''}</button>`).join('')}</div>
+      <button class="btn ghost sm" data-act="newTpl">${S.newTpl ? 'Cancel' : '+ New template'}</button></div>
+    ${S.newTpl ? `<div class="card"><h3>New template</h3><form id="tplAdd" style="display:grid;gap:10px">
+        <label class="small" style="display:grid;gap:4px">Name<input type="text" name="name" placeholder="e.g. Christmas Service" required></label>
+        <label class="small" style="display:grid;gap:4px">Start from<select class="field" name="src"><option value="">Blank</option>${S.templates.map(t=>`<option value="${t.id}" ${t.id===S.tplId?'selected':''}>Copy of ${esc(t.name)}</option>`).join('')}</select></label>
+        <label class="small" style="display:grid;gap:4px">Type<select class="field" name="kind"><option value="base">Main service (pick it when creating a service)</option><option value="addon">Add-on (tick it on top of a main service, like Holy Communion)</option></select></label>
+        <button class="btn">Create template</button></form></div>` : ''}
+    ${(() => { const cur = S.templates.find(t=>t.id===S.tplId); return cur ? `<div class="bar" style="margin-top:10px">
+        <span class="small" style="flex:1">${cur.kind==='addon' ? 'Add-on: tick it when creating a service' : 'Main service template'}</span>
+        <button class="btn ghost sm" data-act="tplRename" data-id="${cur.id}">Rename</button>
+        <button class="btn ghost sm" data-act="tplKind" data-id="${cur.id}">Make ${cur.kind==='addon'?'main':'add-on'}</button>
+        <button class="btn danger sm" data-act="tplDel" data-id="${cur.id}">Delete</button></div>` : ''; })()}
     <p class="small">Tap a task to edit it. Changes update upcoming services straight away. Past services stay as they were.</p>
     ${secs.map((s, si) => {
       const tasks = S.ttasks.filter(t=>t.section_id===s.id).sort((a,b)=>a.sort-b.sort), open = S.tplSec===s.id;
@@ -762,6 +832,162 @@ function pagePeople(){
 }
 async function loadCodes(){ const { data, error } = await sb.from('invite_codes').select('*').order('created_at'); if (!fail(error,'Couldn’t load codes')) { S.codes = data; render(); } }
 
+/* ---------- Chat ---------- */
+const unreadCount = () => S.messages.filter(m => m.user_id !== S.me?.id && (!S.lastRead || m.created_at > S.lastRead)).length;
+const lastMsgPreview = () => { const m = [...S.messages].reverse().find(x => x.user_id !== S.me.id); return m ? `${profName(m.user_id)}: ${m.body.slice(0, 60)}` : ''; };
+function markRead(){
+  const last = S.messages[S.messages.length-1]; if (!last || !S.eventId) return;
+  if (S.lastRead && S.lastRead >= last.created_at) return;
+  S.lastRead = last.created_at;
+  clearTimeout(S.readTimer);
+  const ev = S.eventId;
+  S.readTimer = setTimeout(() => sb.from('chat_reads').upsert({ user_id:S.me.id, event_id:ev, last_read_at:new Date().toISOString() }), 800);
+}
+function dayLabel(ts){
+  const d = new Date(ts), t = new Date(), y = new Date(Date.now() - 864e5);
+  if (d.toDateString() === t.toDateString()) return 'Today';
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-MY', { weekday:'short', day:'numeric', month:'short' });
+}
+function viewChat(){
+  const pushHint = S.push.state !== 'on' && S.push.state !== 'unsupported' && S.settings.vapid_public_key
+    ? `<div class="notice"><b>${S.push.state==='ios-install' ? 'Add this app to your Home Screen to get chat alerts.' : 'Get a notification when the crew messages.'}</b><button class="btn sm" data-act="goNotify">Set up</button></div>` : '';
+  if (!S.messages.length) return pushHint + `<div class="empty"><strong>No messages yet</strong>Chat with everyone on this service. ${S.settings.vapid_public_key ? 'Crew on this service get a notification.' : ''}</div><div class="chat"></div>`;
+  let html = '', lastDay = '', lastUser = null, lastTime = 0;
+  S.messages.forEach(m => {
+    const day = dayLabel(m.created_at), t = new Date(m.created_at).getTime(), mine = m.user_id === S.me.id;
+    if (day !== lastDay) { html += `<div class="day">${day}</div>`; lastDay = day; lastUser = null; }
+    const showWho = !mine && (m.user_id !== lastUser || t - lastTime > 5*60e3);
+    html += `<div class="msg ${mine?'mine':''} ${m.pending?'pending':''}">${showWho ? `<div class="who">${esc(profName(m.user_id))}</div>` : ''}
+      <div class="bubble" ${mine && !m.pending ? `data-act="delMsg" data-id="${m.id}" title="Tap to delete"` : ''}>${linkify(m.body)}<span class="t">${fmtTime(m.created_at)}</span></div></div>`;
+    lastUser = m.user_id; lastTime = t;
+  });
+  return pushHint + `<div class="chat">${html}</div>`;
+}
+const $input = document.getElementById('chatInput'), $send = document.getElementById('chatSend');
+$input.addEventListener('input', () => { $send.disabled = !$input.value.trim(); $input.style.height = 'auto'; $input.style.height = Math.min($input.scrollHeight, 140) + 'px'; });
+$input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); sendMessage(); } });
+$send.addEventListener('click', () => { sendMessage(); $input.focus(); });
+async function sendMessage(){
+  const body = $input.value.trim(); if (!body || !S.eventId) return;
+  $input.value = ''; $input.style.height = 'auto'; $send.disabled = true;
+  const temp = { id:'tmp-'+Date.now(), event_id:S.eventId, user_id:S.me.id, body, created_at:new Date().toISOString(), pending:true };
+  S.messages.push(temp); S.chatStick = true; render();
+  const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body }).select().single();
+  S.messages = S.messages.filter(x => x.id !== temp.id);
+  if (error) { $input.value = body; $send.disabled = false; toast('Message not sent. Check your connection.'); return render(); }
+  if (!S.messages.some(x => x.id === data.id)) S.messages.push(data);
+  S.chatStick = true; render();
+  notify({ type:'chat', message_id:data.id });
+}
+
+/* ---------- Push notifications ---------- */
+async function notify(body, loud){
+  try {
+    const { data, error } = await sb.functions.invoke('notify', { body });
+    if (error) { let msg = error.message; try { msg = (await error.context.json()).error || msg; } catch {} if (loud) toast(`Notification failed: ${msg}`); else console.warn('notify', msg); return null; }
+    return data;
+  } catch (e) { if (loud) toast('Notifications aren’t set up yet. See More, then Notification rules.'); return null; }
+}
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const u8ToB64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function setupPush(){
+  if ('serviceWorker' in navigator) {
+    try { await navigator.serviceWorker.register('sw.js'); } catch (e) { console.warn('sw', e); }
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (e.data?.type !== 'open') return;
+      const u = new URL(e.data.url), ev = u.searchParams.get('event'), tab = u.searchParams.get('tab');
+      if (tab) S.tab = tab; S.sub = null;
+      if (ev && ev !== S.eventId && S.events.some(x=>x.id===ev)) { S.eventId = ev; loadEvent(); } else { S.chatStick = true; render(); }
+    });
+  }
+  await refreshPushState();
+  if (S.push.state === 'on') saveSubscription(await (await navigator.serviceWorker.ready).pushManager.getSubscription()); // keep the server copy fresh
+}
+async function refreshPushState(){
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) S.push.state = isIOS && !isStandalone ? 'ios-install' : 'unsupported';
+  else if (Notification.permission === 'denied') S.push.state = 'blocked';
+  else {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && await reg.pushManager.getSubscription();
+    S.push.state = sub && Notification.permission === 'granted' ? 'on' : 'off';
+  }
+  if (S.tab==='more' || S.tab==='chat') render();
+}
+async function saveSubscription(sub){
+  if (!sub) return;
+  const j = sub.toJSON();
+  await sb.rpc('save_push_subscription', { p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_ua:navigator.userAgent.slice(0,200) });
+}
+async function enablePush(){
+  const key = S.settings.vapid_public_key;
+  if (!key) return toast('An admin needs to finish notification setup first.');
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { await refreshPushState(); return toast('Notifications were not allowed. You can allow them in your phone settings.'); }
+    const reg = await navigator.serviceWorker.ready;
+    const old = await reg.pushManager.getSubscription();
+    if (old) await old.unsubscribe();
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToU8(key) });
+    await saveSubscription(sub);
+    await refreshPushState(); toast('Notifications on for this device');
+  } catch (e) { console.error(e); toast(`Couldn’t turn on notifications: ${e.message}`); }
+}
+async function disablePush(){
+  const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+  if (sub) { await sb.rpc('remove_push_subscription', { p_endpoint: sub.endpoint }); await sub.unsubscribe(); }
+  await refreshPushState(); toast('Notifications off for this device');
+}
+async function genVapid(){
+  const kp = await crypto.subtle.generateKey({ name:'ECDSA', namedCurve:'P-256' }, true, ['sign','verify']);
+  const raw = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+  const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+  return { pub: u8ToB64(raw), priv: jwk.d };
+}
+const rulesNow = () => { try { return { scheduled:true, admins:false, everyone:false, key_people:[], ...JSON.parse(S.settings.notify_rules || '{}') }; } catch { return { scheduled:true, admins:false, everyone:false, key_people:[] }; } };
+
+function pageNotify(){
+  const st = S.push.state, ready = !!S.settings.vapid_public_key;
+  const status = {
+    on: '✅ On for this device', off: 'Off for this device', blocked: '🚫 Blocked. Allow notifications for this site in your phone or browser settings, then come back.',
+    'ios-install': 'On iPhone, add the app to your Home Screen first: tap Share, then “Add to Home Screen”, then open LifeGen PM from your Home Screen.',
+    unsupported: 'This browser can’t show notifications. Try Chrome on Android, or Safari on iPhone after adding to Home Screen.', unknown: 'Checking…'
+  }[st];
+  return pageHead('Notifications') + `
+    <div class="card"><h3>This device</h3><p style="margin:0 0 12px">${status}</p>
+      ${!ready ? '<p class="small">An admin needs to finish setup in More, then Notification rules.</p>'
+        : st==='on' ? '<div class="bar" style="margin-top:0"><button class="btn ghost" data-act="pushTest">Send me a test</button><button class="btn danger" data-act="pushOff">Turn off</button></div>'
+        : st==='off' ? '<button class="btn go" data-act="pushOn">Turn on notifications</button>' : ''}
+      <p class="small" style="margin-bottom:0">Turn it on for each phone or computer you use.</p></div>
+    <div class="card"><h3>What to notify me about</h3>
+      <label class="switch"><span>Chat messages<div class="small">Only for services you’re on, unless you’re a key person</div></span><input type="checkbox" data-act="pref" data-f="notify_chat" ${S.me.notify_chat!==false?'checked':''}></label>
+      <label class="switch"><span>Role alerts<div class="small">When you’re put on a service, and role reminders</div></span><input type="checkbox" data-act="pref" data-f="notify_assign" ${S.me.notify_assign!==false?'checked':''}></label></div>`;
+}
+
+function pageRules(){
+  const r = rulesNow(), g = S.vapidGen, ready = !!S.settings.vapid_public_key;
+  return pageHead('Notification rules') + `
+    <div class="card"><h3>Who gets chat notifications</h3>
+      <label class="switch"><span>Crew on that service<div class="small">Anyone with a role or a task on it</div></span><input type="checkbox" data-act="rule" data-f="scheduled" ${r.scheduled?'checked':''}></label>
+      <label class="switch"><span>All admins</span><input type="checkbox" data-act="rule" data-f="admins" ${r.admins?'checked':''}></label>
+      <label class="switch"><span>Everyone<div class="small">Turn off to avoid spamming the whole team</div></span><input type="checkbox" data-act="rule" data-f="everyone" ${r.everyone?'checked':''}></label>
+      <p class="small" style="margin-bottom:0">The sender never gets their own message. Each person can still mute chat in Notifications.</p></div>
+    <div class="card"><h3>Key people</h3><p class="small" style="margin-top:-4px">Always notified about chat on every service.</p>
+      ${S.profiles.map(p => `<label class="switch"><span>${esc(p.name)}</span><input type="checkbox" data-act="rule" data-f="key" data-id="${p.id}" ${r.key_people.includes(p.id)?'checked':''}></label>`).join('')}</div>
+    <div class="card"><h3>Setup keys ${ready ? '✅' : ''}</h3>
+      ${ready && !g ? '<p class="small" style="margin-top:-4px">Done. Only make new keys if the private key was lost or leaked.</p>' : '<p class="small" style="margin-top:-4px">One-time setup. Follow the README steps.</p>'}
+      ${g ? `<p class="small">Public key (goes in Supabase as VAPID_PUBLIC_KEY)</p><code class="key">${g.pub}</code>
+        <div class="bar" style="margin-top:6px"><button class="btn ghost sm" data-act="copyKey" data-k="pub">Copy public key</button></div>
+        <p class="small">Private key (goes in Supabase as VAPID_PRIVATE_KEY). Keep it secret and don’t send it in chat.</p><code class="key">${g.priv}</code>
+        <div class="bar" style="margin-top:6px"><button class="btn ghost sm" data-act="copyKey" data-k="priv">Copy private key</button></div>
+        <div class="bar"><button class="btn go" data-act="saveKey">Save public key to app</button></div>
+        <p class="small" style="margin-bottom:0">Copy both into Supabase first. The private key disappears when you leave this page.</p>`
+      : `<button class="btn ${ready?'ghost':''}" data-act="genKeys">${ready ? 'Make new keys' : 'Generate keys'}</button>`}
+    </div>`;
+}
+
 /* ---------- Photos ---------- */
 async function loadVisiblePhotos(){
   for (const img of $app.querySelectorAll('img[data-photo]')) {
@@ -822,8 +1048,8 @@ $app.addEventListener('click', async e => {
   if (ae && ae !== el && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) { ae.blur(); S.pendingRender = false; }
   const { act, id } = el.dataset;
   if (act==='signout') return sb.auth.signOut();
-  if (act==='tab') { S.tab = el.dataset.k; if (S.tab==='more') S.sub = null; S.open = null; if (S.tab==='home') refreshStats(); scrollTo(0,0); return render(); }
-  if (act==='sub') { S.sub = el.dataset.k || null; scrollTo(0,0); return render(); }
+  if (act==='tab') { S.tab = el.dataset.k; if (S.tab==='more') { S.sub = null; S.vapidGen = null; } S.open = null; if (S.tab==='home') refreshStats(); if (S.tab==='chat') S.chatStick = true; scrollTo(0,0); return render(); }
+  if (act==='sub') { S.sub = el.dataset.k || null; if (S.sub !== 'rules') S.vapidGen = null; if (S.sub === 'notify') refreshPushState(); scrollTo(0,0); return render(); }
   if (act==='toggle') return toggleTask(id, el);
   if (act==='skip') { S.skip.add(id); return render(); }
   if (act==='open') { S.open = S.open===id ? null : id; return render(); }
@@ -834,6 +1060,27 @@ $app.addEventListener('click', async e => {
   if (act==='pickTpl') { S.tplId = +id; S.tplSec = null; S.editTT = null; return render(); }
   if (act==='tplSec') { S.tplSec = S.tplSec===+id ? null : +id; S.editTT = null; return render(); }
   if (act==='editTT') { S.editTT = S.editTT===+id ? null : +id; return render(); }
+  if (act==='newTpl') { S.newTpl = !S.newTpl; return render(); }
+  if (act==='goNotify') { S.tab = 'more'; S.sub = 'notify'; refreshPushState(); scrollTo(0,0); return render(); }
+  if (act==='goTeam') { S.tab = 'more'; S.sub = 'team'; scrollTo(0,0); return render(); }
+  if (act==='alertAll') { const r = await notify({ type:'assign', event_id:S.eventId }, true); if (r) toast(r.sent ? `Reminder sent to ${r.people} ${r.people===1?'person':'people'}` : 'Nobody to notify yet. People need to turn on notifications first.'); return; }
+  if (act==='delMsg') { if (!confirm('Delete this message for everyone?')) return; const { error } = await sb.from('chat_messages').delete().eq('id', id); if (!fail(error, 'Couldn’t delete')) { S.messages = S.messages.filter(x=>x.id!==id); render(); } return; }
+  if (act==='pushOn') return enablePush();
+  if (act==='pushOff') return disablePush();
+  if (act==='pushTest') { const r = await notify({ type:'test' }, true); if (r) toast(r.sent ? 'Test sent. It should pop up in a few seconds.' : 'No device registered yet. Turn notifications on first.'); return; }
+  if (act==='genKeys') { if (S.settings.vapid_public_key && !confirm('Make new keys? Everyone will need to turn notifications on again.')) return; S.vapidGen = await genVapid(); return render(); }
+  if (act==='saveKey') { const { error } = await sb.from('settings').upsert({ key:'vapid_public_key', value:S.vapidGen.pub }); if (!fail(error)) { S.settings.vapid_public_key = S.vapidGen.pub; toast('Public key saved to the app'); render(); } return; }
+  if (act==='copyKey') { try { await navigator.clipboard.writeText(S.vapidGen[el.dataset.k]); toast('Copied'); } catch { toast('Long-press the key to copy it'); } return; }
+  if (act==='tplRename') { const t = S.templates.find(x=>x.id===+id), name = prompt('Rename template', t.name); if (!name || !name.trim()) return; if (await saveRow('templates', t.id, {name:name.trim()})) { t.name = name.trim(); render(); } return; }
+  if (act==='tplKind') { const t = S.templates.find(x=>x.id===+id), kind = t.kind==='addon' ? 'base' : 'addon'; if (await saveRow('templates', t.id, {kind})) { t.kind = kind; toast(kind==='addon' ? 'Now an add-on' : 'Now a main service template'); render(); } return; }
+  if (act==='tplDel') {
+    const t = S.templates.find(x=>x.id===+id);
+    if (!confirm(`Delete the “${t.name}” template? Upcoming services made from it lose their unticked tasks. Past services stay.`)) return;
+    const { error } = await sb.from('templates').delete().eq('id', t.id); if (fail(error)) return;
+    S.templates = S.templates.filter(x=>x.id!==t.id); const secIds = S.tsections.filter(x=>x.template_id===t.id).map(x=>x.id);
+    S.tsections = S.tsections.filter(x=>x.template_id!==t.id); S.ttasks = S.ttasks.filter(x=>!secIds.includes(x.section_id));
+    S.tplId = (S.templates[0]||{}).id || null; return render();
+  }
   if (act==='copyInvite') { try { await navigator.clipboard.writeText(inviteMessage().text); toast('Invite copied'); } catch { toast('Couldn’t copy. Long-press the message to copy it.'); } return; }
 
   if (act==='delEvent') {
@@ -903,7 +1150,10 @@ $app.addEventListener('change', async e => {
   if (act==='setRole') {
     const user_id = el.value || null, role_id = +el.dataset.role;
     S.eventRoles = S.eventRoles.filter(r=>r.role_id!==role_id).concat({ event_id:S.eventId, role_id, user_id }); render();
-    const { error } = await sb.from('event_roles').upsert({ event_id:S.eventId, role_id, user_id }); return fail(error);
+    const { error } = await sb.from('event_roles').upsert({ event_id:S.eventId, role_id, user_id });
+    if (fail(error)) return;
+    if (user_id && user_id !== S.me.id) notify({ type:'assign', event_id:S.eventId, role_id });
+    return;
   }
   if (act==='ttField') {
     let v = el.type==='checkbox' ? el.checked : el.value.trim();
@@ -922,6 +1172,14 @@ $app.addEventListener('change', async e => {
   }
   if (act==='roleName') { const v = el.value.trim(); if (!v) return render(); if (await saveRow('roles', +id, {name:v})) { S.roles.find(r=>r.id===+id).name = v; toast('Saved'); } return; }
   if (act==='inviteCode') { S.inviteCode = el.value; return render(); }
+  if (act==='pref') { const patch = { [f]: el.checked }; const { error } = await sb.from('profiles').update(patch).eq('id', S.me.id); if (!fail(error)) { Object.assign(S.me, patch); toast('Saved'); } return; }
+  if (act==='rule') {
+    const r = rulesNow();
+    if (f==='key') { const set = new Set(r.key_people); el.checked ? set.add(id) : set.delete(id); r.key_people = [...set]; } else r[f] = el.checked;
+    const { error } = await sb.from('settings').upsert({ key:'notify_rules', value: JSON.stringify(r) });
+    if (!fail(error)) { S.settings.notify_rules = JSON.stringify(r); toast('Saved'); render(); }
+    return;
+  }
   if (act==='inviteName') { S.inviteName = el.value; return; } // live preview handled on input; re-rendering here would swallow the next tap
   if (act==='codeActive') { const { error } = await sb.from('invite_codes').update({ active: el.checked }).eq('code', id); if (!fail(error)) { S.codes.find(c=>c.code===id).active = el.checked; render(); } return; }
   if (act==='inviteTpl') { const value = el.value; const { error } = await sb.from('settings').upsert({ key:'invite_message', value }); if (!fail(error)) { S.settings.invite_message = value; toast('Invite message saved'); render(); } return; }
@@ -943,8 +1201,23 @@ $app.addEventListener('submit', async e => {
     btn.disabled = false;
     if (fail(error, 'Couldn’t create service')) return;
     const { data: evs } = await sb.from('events').select('*').order('event_date', {ascending:false}).limit(40);
-    S.events = evs || S.events; S.eventId = data; S.tab = 'team'; S.sub = null; toast('Service created. Check the roles.');
+    S.events = evs || S.events; S.eventId = data; S.tab = 'more'; S.sub = 'team'; toast('Service created. Check the roles.');
     return loadEvent();
+  }
+  if (e.target.id === 'tplAdd') {
+    const name = fd.get('name').trim(), src = +fd.get('src') || null, kind = fd.get('kind'); if (!name) return;
+    btn.disabled = true;
+    let newId, error;
+    if (src) ({ data: newId, error } = await sb.rpc('duplicate_template', { p_src: src, p_name: name, p_kind: kind }));
+    else {
+      const r = await sb.from('templates').insert({ name, kind, sort: S.templates.length + 1 }).select().single();
+      error = r.error; newId = r.data?.id;
+      if (!error) { const s2 = await sb.from('template_sections').insert({ template_id: newId, name: 'Tasks', sort: 1 }); error = s2.error; }
+    }
+    btn.disabled = false;
+    if (error) return toast(/duplicate key|unique/i.test(error.message) ? 'A template with that name already exists.' : `Couldn’t create template: ${error.message}`);
+    S.newTpl = false; S.tplId = newId; S.tplSec = null; S.editTT = null;
+    toast(`“${name}” created`); return ensureTemplates(true);
   }
   if (e.target.id === 'roleAdd') {
     const name = fd.get('name').trim(); if (!name) return;
