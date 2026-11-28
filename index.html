@@ -916,10 +916,12 @@ async function refreshPushState(){
   }
   if (S.tab==='more' || S.tab==='chat') render();
 }
-async function saveSubscription(sub){
-  if (!sub) return;
+async function saveSubscription(sub, loud){
+  if (!sub) return false;
   const j = sub.toJSON();
-  await sb.rpc('save_push_subscription', { p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_ua:navigator.userAgent.slice(0,200) });
+  const { error } = await sb.rpc('save_push_subscription', { p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_ua:navigator.userAgent.slice(0,200) });
+  if (error) { console.error(error); if (loud) toast(`Couldn’t save this device: ${error.message}`); return false; }
+  return true;
 }
 async function enablePush(){
   const key = S.settings.vapid_public_key;
@@ -931,7 +933,7 @@ async function enablePush(){
     const old = await reg.pushManager.getSubscription();
     if (old) await old.unsubscribe();
     const sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToU8(key) });
-    await saveSubscription(sub);
+    if (!await saveSubscription(sub, true)) return;
     await refreshPushState(); toast('Notifications on for this device');
   } catch (e) { console.error(e); toast(`Couldn’t turn on notifications: ${e.message}`); }
 }
@@ -1067,7 +1069,19 @@ $app.addEventListener('click', async e => {
   if (act==='delMsg') { if (!confirm('Delete this message for everyone?')) return; const { error } = await sb.from('chat_messages').delete().eq('id', id); if (!fail(error, 'Couldn’t delete')) { S.messages = S.messages.filter(x=>x.id!==id); render(); } return; }
   if (act==='pushOn') return enablePush();
   if (act==='pushOff') return disablePush();
-  if (act==='pushTest') { const r = await notify({ type:'test' }, true); if (r) toast(r.sent ? 'Test sent. It should pop up in a few seconds.' : 'No device registered yet. Turn notifications on first.'); return; }
+  if (act==='pushTest') {
+    const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+    if (!sub) { await refreshPushState(); return toast('This device isn’t subscribed. Tap Turn on notifications.'); }
+    if (sub.options?.applicationServerKey && u8ToB64(new Uint8Array(sub.options.applicationServerKey)) !== S.settings.vapid_public_key) return toast('This device used old keys. Tap Turn off, then Turn on again.');
+    if (!await saveSubscription(sub, true)) return;
+    const r = await notify({ type:'test' }, true); if (!r) return;
+    if (r.sent) return toast('Test sent. It should pop up in a few seconds.');
+    if (!r.devices) return toast('The server can’t see this device. Check upgrade-all.sql ran, then turn notifications off and on.');
+    const f = (r.failed || [])[0];
+    if (f && (f.status === 401 || f.status === 403)) return toast(`Push rejected (${f.status}): the keys don’t match. VAPID_PUBLIC_KEY in Supabase must be the same as the key saved in the app.`);
+    if (r.expired) return toast('This device’s subscription expired. Tap Turn off, then Turn on again.');
+    return toast(f ? `Push failed (${f.status}): ${f.error}` : 'Push wasn’t delivered. Try turning notifications off and on.');
+  }
   if (act==='genKeys') { if (S.settings.vapid_public_key && !confirm('Make new keys? Everyone will need to turn notifications on again.')) return; S.vapidGen = await genVapid(); return render(); }
   if (act==='saveKey') { const { error } = await sb.from('settings').upsert({ key:'vapid_public_key', value:S.vapidGen.pub }); if (!fail(error)) { S.settings.vapid_public_key = S.vapidGen.pub; toast('Public key saved to the app'); render(); } return; }
   if (act==='copyKey') { try { await navigator.clipboard.writeText(S.vapidGen[el.dataset.k]); toast('Copied'); } catch { toast('Long-press the key to copy it'); } return; }
