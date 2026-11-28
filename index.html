@@ -166,8 +166,8 @@ textarea{min-height:70px;resize:vertical}
 <div id="app"></div>
 <script>
 /* ===== Config: paste from Supabase > Project Settings > API ===== */
-const SUPABASE_URL = 'https://fxethdfevavoacijooie.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_wb5Ovaetfi5RCMAZqh92NA_Ckm12h3e';
+const SUPABASE_URL = 'PASTE_PROJECT_URL';
+const SUPABASE_ANON_KEY = 'PASTE_ANON_KEY';
 /* ================================================================ */
 
 const $app = document.getElementById('app');
@@ -277,7 +277,7 @@ function renderLogin(mode = JOIN.code ? 'join' : 'in', msg=''){
     if (!email) return out.textContent = 'Type your email above first.';
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
     out.className = error ? 'err' : 'err ok';
-    out.textContent = error ? 'Couldn’t send a reset email. Ask an admin to reset your password.' : 'Reset link sent. Check your inbox.';
+    out.textContent = error ? `Couldn’t send a reset email (${error.message}). Ask an admin to reset your password.` : 'Reset link sent. Check your inbox.';
   };
 }
 
