@@ -30,6 +30,15 @@
   }
 }
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{overflow-x:clip}
+body{max-width:100%}
+img,svg,video{max-width:100%}
+.seg{flex-wrap:wrap;max-width:100%}
+.kv>*,.row>*,.rds-row>*,.mini-row>*,.item>*{min-width:0}
+.title,.ti,.note,.pic,.small,.bubble,.tgmsg,.lib-body,b{overflow-wrap:anywhere}
+/* iPhones zoom in on any text box under 16px and stay zoomed, so keep inputs at 16px on touch screens */
+@media (pointer:coarse){input,textarea,select{font-size:16px!important}}
 :root{padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
@@ -343,7 +352,7 @@ const S = window.S = {
   tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
   templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null, newTpl:false,
   library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
-  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'tasks', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
+  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'rds', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, tutorial:null, taskScope:'mine', histGuard:false, ignorePop:false, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
 };
 
 /* ---------- Helpers ---------- */
@@ -625,7 +634,7 @@ function render(){
   const left = S.me ? myLeft() : 0;
   const showHeader = (['mine','sheet','chat'].includes(S.tab) || (S.tab==='more' && S.sub==='team')) && S.events.length;
   const unread = ev ? unreadCount() : 0;
-  const tabs = [['home','Home',ICON.home],['mine','My tasks',ICON.mine],['sheet','Run sheet',ICON.sheet],['chat','Chat',ICON.chat],['more','More',ICON.more]];
+  const tabs = [['home','Home',ICON.home],['mine','Tasks',ICON.mine],['sheet','RDS',ICON.sheet],['chat','Chat',ICON.chat],['more','More',ICON.more]];
   const chatOpen = S.tab==='chat' && !!ev;
   const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 120;
   $app.innerHTML = `
@@ -636,9 +645,10 @@ function render(){
       <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="progress" style="flex:1"><span style="width:${real.length?done/real.length*100:0}%"></span></div><span class="sub">${done}/${real.length}</span></div>
     </div></header>` : ''}
     <main class="wrap" id="main">${view(ev)}</main>
-    ${S.picker ? pickerHTML() : ''}
+    ${S.picker ? pickerHTML() : ''}${S.tutorial ? tutorialHTML() : ''}
     <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}${k==='chat'&&unread&&!chatOpen?`<span class="badge">${unread>99?'99+':unread}</span>`:''}</button>`).join('')}</div></nav>`;
   document.getElementById('composer').hidden = !chatOpen;
+  syncHistory();
   if (chatOpen && (S.chatStick || atBottom)) { scrollTo(0, document.documentElement.scrollHeight); S.chatStick = false; markRead(); }
   else scrollTo(0, y);
   loadVisiblePhotos();
@@ -731,7 +741,7 @@ function taskHTML(t, mineView){
       <button class="check" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Mark not done':'Mark done'}" aria-pressed="${t.done}">${ICON.check}</button>
       <div class="body" data-act="open" data-id="${t.id}">
         <div class="title">${t.time_label?`<span class="time">${esc(t.time_label)}</span>`:''}${esc(t.title)}</div>
-        ${(who || t.done || t.needs_photo || t.note) ? `<div class="meta">${t.done ? `<span class="chip doneby">✓ ${t.done_by===S.me.id ? 'You' : esc(profName(t.done_by))}${t.done_at ? `, ${esc(doneWhen(t.done_at))}` : ''}</span>` : ''}${t.done ? '' : who}${t.needs_photo ? `<span title="Photo needed">${ICON.cam}${t.photo_path?'✓':''}</span>` : ''}${t.note ? `<span title="Has a note">${ICON.note}</span>` : ''}</div>` : ''}
+        ${(who || t.done || t.needs_photo || t.note || t.library_id) ? `<div class="meta">${t.library_id ? `<button class="chip howto" data-act="tutorial" data-id="${t.library_id}" style="background:var(--shadow-soft);border-color:var(--shadow);color:var(--shadow);font-weight:650;cursor:pointer">📘 How to</button>` : ''}${t.done ? `<span class="chip doneby">✓ ${t.done_by===S.me.id ? 'You' : esc(profName(t.done_by))}${t.done_at ? `, ${esc(doneWhen(t.done_at))}` : ''}</span>` : ''}${t.done ? '' : who}${t.needs_photo ? `<span title="Photo needed">${ICON.cam}${t.photo_path?'✓':''}</span>` : ''}${t.note ? `<span title="Has a note">${ICON.note}</span>` : ''}</div>` : ''}
       </div>
     </div>
     ${open ? detailHTML(t) : ''}
@@ -760,16 +770,17 @@ function detailHTML(t){
 
 const hideDoneToggle = () => `<div class="seg"><button data-act="hideDone" data-v="0" aria-pressed="${!S.hideDone}">All</button><button data-act="hideDone" data-v="1" aria-pressed="${S.hideDone}">To do</button></div>`;
 function viewMine(){
-  const mine = myTasks();
-  if (!mine.length) return `<div class="empty"><strong>Nothing assigned to you</strong>Your PM Head sets roles in Team.</div>`;
+  const mine = myTasks(), all = S.taskScope === 'all';
+  const seg = `<div class="bar"><div class="seg"><button data-act="taskScope" data-k="mine" aria-pressed="${!all}">My tasks${mine.length ? ` (${mine.filter(t=>!t.done).length})` : ''}</button><button data-act="taskScope" data-k="all" aria-pressed="${all}">All tasks</button></div><span style="flex:1"></span>${hideDoneToggle()}</div>`;
+  if (all) return seg + sectionsHTML(S.tasks);
+  if (!mine.length) return seg + `<div class="empty"><strong>Nothing assigned to you</strong>Your PM Head sets roles in Team & roles. Tap All tasks to see the full list.</div>`;
   const l = mine.filter(t=>!t.done).length;
-  return `<div class="bar"><span style="flex:1;font-weight:650">${l ? `${l} to go` : 'All done 🎉'}</span>${hideDoneToggle()}</div>${sectionsHTML(mine, {mineView:true})}`;
+  return seg + `<div class="small" style="margin-top:10px;font-weight:650;color:var(--ink)">${l ? `${l} to go` : 'All done 🎉'}</div>${sectionsHTML(mine, {mineView:true})}`;
 }
 function viewSheet(){
-  const seg = `<div class="bar"><div class="seg">${[['tasks','Checklist'],['rds','RDS'],['lineup','Line-up']].map(([k,l]) => `<button data-act="sheetView" data-k="${k}" aria-pressed="${S.sheetView===k}">${l}</button>`).join('')}</div><span style="flex:1"></span>${S.sheetView==='tasks' ? hideDoneToggle() : ''}</div>`;
-  if (S.sheetView === 'rds') return seg + viewRds();
-  if (S.sheetView === 'lineup') return seg + viewLineup();
-  return seg + sectionsHTML(S.tasks);
+  if (!['rds','lineup'].includes(S.sheetView)) S.sheetView = 'rds';
+  const seg = `<div class="bar"><div class="seg">${[['rds','Run-down (RDS)'],['lineup','Telegram line-up']].map(([k,l]) => `<button data-act="sheetView" data-k="${k}" aria-pressed="${S.sheetView===k}">${l}</button>`).join('')}</div></div>`;
+  return seg + (S.sheetView === 'lineup' ? viewLineup() : viewRds());
 }
 
 function viewTeam(){
@@ -821,14 +832,16 @@ function pageLibrary(){
   if (S.libEdit) return pageHead('Library') + `<div class="bar">${editBtn}</div>` + S.library.map(l => `<div class="card" style="display:grid;gap:8px">
       <input type="text" value="${esc(l.title)}" data-act="libField" data-id="${l.id}" data-f="title" style="font-weight:700">
       <textarea data-act="libField" data-id="${l.id}" data-f="body" rows="4">${esc(l.body)}</textarea>
-      <input type="text" value="${esc(l.url)}" placeholder="Link (optional)" data-act="libField" data-id="${l.id}" data-f="url">
+      <input type="text" value="${esc(l.url)}" placeholder="Link, e.g. a video (optional)" data-act="libField" data-id="${l.id}" data-f="url">
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-act="libField" data-id="${l.id}" data-f="is_tutorial" ${l.is_tutorial?'checked':''}> Tutorial (can be linked to tasks in Templates)</label>
       <div><button class="btn danger sm" data-act="libDel" data-id="${l.id}">Delete</button></div></div>`).join('') + `<div class="bar"><button class="btn ghost" data-act="libAdd">Add item</button></div>`;
-  return pageHead('Library') + `<div class="bar">${editBtn}</div>` + (S.library.map(l => `<div class="card"><div class="linkrow" data-act="libOpen" data-id="${l.id}"><div>${esc(l.title)}</div><span>${S.libOpen===l.id?'▾':'›'}</span></div>
+  return pageHead('Library') + `<div class="bar">${editBtn}</div>` + (S.library.map(l => `<div class="card"><div class="linkrow" data-act="libOpen" data-id="${l.id}"><div>${l.is_tutorial?'📘 ':''}${esc(l.title)}</div><span>${S.libOpen===l.id?'▾':'›'}</span></div>
     ${S.libOpen===l.id ? `<div class="lib-body" style="margin-top:8px">${linkify(l.body)}</div>${l.url?`<p><a class="btn ghost sm" href="${esc(l.url)}" target="_blank" rel="noopener">Open link</a></p>`:''}` : ''}</div>`).join('') || '<div class="empty">Nothing here yet.</div>');
 }
 async function loadLibrary(){ const { data, error } = await sb.from('library').select('*').order('sort'); if (!fail(error,'Couldn’t load')) { S.library = data; render(); } }
 
 async function ensureTemplates(force){
+  if (!S.library) loadLibrary();
   if (S.templates.length && !force) return;
   const [t, s, k] = await Promise.all([
     sb.from('templates').select('*').order('sort'),
@@ -895,6 +908,7 @@ function pageTemplates(){
                 <label>Secondary PIC<select class="field" data-act="ttField" data-id="${t.id}" data-f="backup_role_id">${roleOptions(t.backup_role_id,'None')}</select></label>
               </div>
               <label>Time label (optional)<input type="text" value="${esc(t.time_label)}" placeholder="e.g. 3:00pm or Sat Afternoon" data-act="ttField" data-id="${t.id}" data-f="time_label"></label>
+              <label>Tutorial (shows a “How to” button on this task)<select class="field" data-act="ttField" data-id="${t.id}" data-f="library_id"><option value="">None</option>${(S.library||[]).map(l => `<option value="${l.id}" ${t.library_id===l.id?'selected':''}>${l.is_tutorial?'📘 ':''}${esc(l.title)}</option>`).join('')}</select></label>
               <div class="toggles">
                 <label><input type="checkbox" data-act="ttField" data-id="${t.id}" data-f="needs_photo" ${t.needs_photo?'checked':''}> Needs photo proof</label>
                 <label><input type="checkbox" data-act="ttField" data-id="${t.id}" data-f="is_info" ${t.is_info?'checked':''}> Info note (no tick)</label>
@@ -913,9 +927,10 @@ function pageTemplates(){
 }
 
 function pageRoles(){
-  return pageHead('Roles') + `<p class="small">Add shadow roles here (e.g. “Shadow Stage PM 1”), then pick them as the Secondary PIC on tasks in Templates. Shadows see those tasks in their own list.</p>
+  return pageHead('Roles') + `<p class="small">Add shadow roles here (e.g. “Shadow Stage PM 1”), then pick them as the Secondary PIC on tasks in Templates. Shadows see those tasks in their own list. Tick <b>RDS</b> for roles that can edit the RDS and line-up (admins always can).</p>
     <div class="card list">${S.roles.map((r,i) => `<div class="item">
       <input type="text" value="${esc(r.name)}" data-act="roleName" data-id="${r.id}" style="flex:1">
+      <label class="small" style="display:flex;gap:4px;align-items:center;white-space:nowrap" title="People in this role can edit the RDS and line-up"><input type="checkbox" data-act="roleRds" data-id="${r.id}" ${r.can_edit_rds?'checked':''}> RDS</label>
       <button class="btn ghost sm" data-act="roleMove" data-id="${r.id}" data-d="-1" ${i===0?'disabled':''} aria-label="Move up">↑</button>
       <button class="btn ghost sm" data-act="roleMove" data-id="${r.id}" data-d="1" ${i===S.roles.length-1?'disabled':''} aria-label="Move down">↓</button>
       <button class="btn danger sm" data-act="roleDel" data-id="${r.id}" aria-label="Delete role">✕</button></div>`).join('')}</div>
@@ -1212,6 +1227,7 @@ document.getElementById('app').addEventListener('click', async e => {
 });
 
 /* ---------- RDS ---------- */
+const canEditRds = () => isAdmin() || S.eventRoles.some(er => er.user_id === S.me.id && S.roles.find(r => r.id === er.role_id)?.can_edit_rds);
 const toMin = t => { const m = String(t||'').trim().match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i); if (!m) return null; let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12; return h*60 + +m[2]; };
 const fromMin = n => { n = ((n % 1440) + 1440) % 1440; const h = Math.floor(n/60), mm = n % 60; return `${h%12||12}:${String(mm).padStart(2,'0')}${h<12?'AM':'PM'}`; };
 const longDate = d => new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
@@ -1243,10 +1259,12 @@ function applyTeamToDoc(doc){
 function viewRds(){
   const ev = S.events.find(e => e.id === S.eventId);
   if (!S.rdsLoaded) return '<div class="empty">Loading…</div>';
+  if (!S.rds && !canEditRds()) return `<div class="empty"><strong>No RDS yet</strong>The PM Head will publish it here.</div>`;
   if (!S.rds) return `<div class="card"><h3>No RDS yet for this service</h3><p class="small" style="margin-top:-4px">Start from last week’s, then edit what changed. Times, roles and PMs carry over, and PMs fill in from Team & roles.</p>
     <div style="display:grid;gap:8px"><button class="btn go" data-act="rdsCreate" data-src="last">Start from last week’s RDS</button>
     <button class="btn ghost" data-act="rdsCreate" data-src="template">Start from the template</button>
     <button class="btn ghost" data-act="rdsCreate" data-src="blank">Start blank</button></div></div>`;
+  if (S.rdsEdit && !canEditRds()) S.rdsEdit = false;
   const d = S.rds.doc, edit = S.rdsEdit;
   const today = ev && ev.event_date === todayISO(), nowM = new Date().getHours()*60 + new Date().getMinutes();
   let nowKey = null;
@@ -1254,7 +1272,7 @@ function viewRds(){
   const head = `<div class="card"><div class="rds-head"><div>${edit ? `<input type="text" value="${esc(d.title)}" data-act="rdsField" data-path="title" style="font-weight:800;margin-bottom:6px">` : `<h3>${esc(d.title)}</h3>`}
       <div class="small" style="font-weight:700;color:var(--ink)">${ev ? esc(longDate(ev.event_date).toUpperCase()) : ''}</div>
       ${edit ? `<input type="text" value="${esc(d.venue)}" data-act="rdsField" data-path="venue" style="margin-top:6px">` : `<div class="small">${esc(d.venue)}</div>`}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ${edit?'go':'ghost'} sm" data-act="rdsEdit">${edit ? 'Done' : 'Edit'}</button><button class="btn ghost sm" data-act="rdsPrint">PDF</button></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${canEditRds() ? `<button class="btn ${edit?'go':'ghost'} sm" data-act="rdsEdit">${edit ? 'Done' : 'Edit'}</button>` : ''}<button class="btn ghost sm" data-act="rdsPrint">PDF</button></div></div>
     ${S.rdsStale ? '<div class="notice" style="margin-top:10px"><b>Someone else changed the RDS.</b><button class="btn sm" data-act="rdsReload">Load theirs</button></div>' : ''}
     ${edit ? `<div class="bar"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-act="ripple" ${S.ripple?'checked':''}> Changing a time moves the rows after it too</label>
       <button class="btn ghost sm" data-act="rdsFillPMs">Fill PMs from Team</button>${isAdmin() ? '<button class="btn ghost sm" data-act="rdsSaveDefault">Save as template</button>' : ''}</div>
@@ -1317,6 +1335,33 @@ function printRds(){
     <div class="pg"></div><h4>ROLES</h4><table><tbody>${L.map((r,i) => `<tr><td class="b">${esc(r.role)}</td><td>${esc(r.names)}</td><td class="b">${esc(R[i]?.role||'')}</td><td>${esc(R[i]?.names||'')}</td></tr>`).join('')}</tbody></table>`;
   const old = document.title; document.title = `${ev.event_date.replaceAll('-','')} - LGS - RDS`;
   window.print(); setTimeout(() => document.title = old, 1000);
+}
+
+/* ---------- Back button / swipe back ----------
+   Anywhere other than Home keeps one extra history entry. Going back pops it, and the app steps back
+   (close a sheet, leave a sub-page, or return to Home). On Home there's no extra entry, so back closes the app. */
+function atHome(){ return S.tab === 'home' && !S.sub && !S.picker && !S.tutorial && !S.onboard; }
+function syncHistory(){
+  if (!S.me) return;
+  if (!atHome() && !S.histGuard) { history.pushState({ lgpm: 1 }, ''); S.histGuard = true; }
+  else if (atHome() && S.histGuard) { S.histGuard = false; S.ignorePop = true; history.back(); }
+}
+addEventListener('popstate', () => {
+  if (S.ignorePop) { S.ignorePop = false; return; }
+  S.histGuard = false;
+  if (!S.me || S.onboard) return;
+  if (S.picker) S.picker = null;
+  else if (S.tutorial) S.tutorial = null;
+  else if (S.sub) { S.sub = null; S.vapidGen = null; }
+  else if (S.tab !== 'home') { S.tab = 'home'; S.open = null; refreshStats(); }
+  scrollTo(0, 0); render();
+});
+
+/* ---------- Tutorials ---------- */
+function tutorialHTML(){
+  const l = (S.library||[]).find(x => x.id === S.tutorial);
+  return `<div class="sheet-bg" data-act="tutClose"></div><div class="sheet"><div class="sheet-head"><b>${l ? `📘 ${esc(l.title)}` : 'Loading…'}</b><button class="btn ghost sm" data-act="tutClose">Close</button></div>
+    ${l ? `<div class="lib-body" style="overflow-y:auto">${linkify(l.body || '')}</div>${l.url ? `<div class="bar"><a class="btn go" href="${esc(l.url)}" target="_blank" rel="noopener">Open tutorial</a></div>` : ''}` : ''}</div>`;
 }
 
 /* ---------- People picker ---------- */
@@ -1421,10 +1466,10 @@ function viewLineup(){
       <p class="small" style="margin-bottom:0">Names turn into @tags automatically. Paste into the group and Telegram notifies each tagged person.</p></div>
     ${miss.length ? `<div class="card"><h3>No Telegram username yet</h3><p class="small" style="margin-top:-4px">These names stay as plain text. Add a username to tag them.</p>
       ${isAdmin() ? miss.map(n => `<div class="mini-row two"><b style="font-size:14px">${esc(n)}</b><input type="text" placeholder="@username" data-act="addHandle" data-name="${esc(n)}" autocapitalize="off"><span></span></div>`).join('') : `<p class="small" style="margin:0">${esc(miss.join(', '))}. Ask an admin to add them in the People directory.</p>`}</div>` : ''}
-    <div class="card"><h3>Edit the line-up</h3>
+    ${canEditRds() ? `<div class="card"><h3>Edit the line-up</h3>
       <label class="small" style="display:grid;gap:4px">Intro ({date} fills in automatically)<textarea data-act="rdsField" data-path="lineup.intro" rows="3">${esc(lu.intro)}</textarea></label>
       ${lu.lines.map((l,i) => `<div class="role-edit"><div class="top"><input type="text" value="${esc(l.label)}" data-act="rdsField" data-path="lineup.lines.${i}.label" style="font-weight:700;font-size:13.5px;padding:7px 9px"><label class="small" style="display:flex;gap:4px;align-items:center;white-space:nowrap" title="Blank line before"><input type="checkbox" data-act="rdsField" data-path="lineup.lines.${i}.gap" ${l.gap?'checked':''}>Gap</label><button class="btn danger sm" data-act="rdsListDel" data-list="lineup.lines" data-i="${i}" aria-label="Delete line">✕</button></div>${chipsHTML(`lineup.lines.${i}.names`, l.names)}</div>`).join('')}
-      <div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="lineup.lines">+ Add line</button><button class="btn ghost sm" data-act="lineupFill">Fill from RDS roles</button></div></div>`;
+      <div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="lineup.lines">+ Add line</button><button class="btn ghost sm" data-act="lineupFill">Fill from RDS roles</button></div></div>` : ''}`;
 }
 const appAccountFor = c => S.profiles.find(p => (c.telegram && p.telegram && p.telegram.toLowerCase() === c.telegram.toLowerCase()) || p.name.toLowerCase() === c.name.toLowerCase() || p.name.toLowerCase().split(' ')[0] === c.name.toLowerCase());
 function dirFiltered(){
@@ -1546,6 +1591,9 @@ $app.addEventListener('click', async e => {
   if (act==='tplSec') { S.tplSec = S.tplSec===+id ? null : +id; S.editTT = null; return render(); }
   if (act==='editTT') { S.editTT = S.editTT===+id ? null : +id; return render(); }
   if (act==='newTpl') { S.newTpl = !S.newTpl; return render(); }
+  if (act==='taskScope') { S.taskScope = el.dataset.k; return render(); }
+  if (act==='tutorial') { e.stopPropagation(); S.tutorial = +id; if (!S.library) loadLibrary(); return render(); }
+  if (act==='tutClose') { S.tutorial = null; return render(); }
   if (act==='sheetView') { S.sheetView = el.dataset.k; S.tab = 'sheet'; scrollTo(0,0); return render(); }
   if (act==='rdsCreate') { el.disabled = true; return createRds(el.dataset.src); }
   if (act==='rdsEdit') { if (S.rdsEdit) { clearTimeout(S.rdsTimer); await saveRds(); } S.rdsEdit = !S.rdsEdit; S.rdsStale = false; return render(); }
@@ -1699,7 +1747,7 @@ $app.addEventListener('change', async e => {
   }
   if (act==='ttField') {
     let v = el.type==='checkbox' ? el.checked : el.value.trim();
-    if (f==='role_id' || f==='backup_role_id') v = v ? +v : null; else if (v==='' ) v = null;
+    if (f==='role_id' || f==='backup_role_id' || f==='library_id') v = v ? +v : null; else if (v==='' ) v = null;
     if (f==='title' && !v) { toast('Task needs a title'); return render(); }
     const row = S.ttasks.find(x=>x.id===+id), old = row[f];
     row[f] = v;
@@ -1708,10 +1756,11 @@ $app.addEventListener('change', async e => {
     return;
   }
   if (act==='libField') {
-    let v = el.value.trim(); if (v==='' && f!=='body') v = null;
+    let v = el.type==='checkbox' ? el.checked : el.value.trim(); if (v==='' && f!=='body') v = null;
     if (await saveRow('library', +id, { [f]: v })) { S.library.find(x=>x.id===+id)[f] = v; toast('Saved'); }
     return;
   }
+  if (act==='roleRds') { if (await saveRow('roles', +id, { can_edit_rds: el.checked })) { S.roles.find(r=>r.id===+id).can_edit_rds = el.checked; toast(el.checked ? 'This role can now edit the RDS' : 'This role can no longer edit the RDS'); render(); } else render(); return; }
   if (act==='roleName') { const v = el.value.trim(); if (!v) return render(); if (await saveRow('roles', +id, {name:v})) { S.roles.find(r=>r.id===+id).name = v; toast('Saved'); } return; }
   if (act==='inviteCode') { S.inviteCode = el.value; return render(); }
   if (act==='rdsField') {
