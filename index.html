@@ -260,6 +260,13 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 .pick-item .h{color:#2AABEE;font-size:13px;white-space:nowrap}
 .pick-item .t{display:block;font-size:12px;color:var(--muted)}
 .pick-item.new{color:var(--go);font-weight:700}
+.libimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.libimgs .im{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.libimgs img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.libimgs .del{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain}
+.lightbox .close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px}
 #print{display:none}
 @media print{
   html,body{background:#fff!important;color:#000;padding:0!important}
@@ -352,7 +359,7 @@ const S = window.S = {
   tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
   templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null, newTpl:false,
   library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
-  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'rds', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, tutorial:null, taskScope:'mine', histGuard:false, ignorePop:false, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
+  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'rds', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, tutorial:null, lightbox:null, taskScope:'mine', histGuard:false, ignorePop:false, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
 };
 
 /* ---------- Helpers ---------- */
@@ -624,6 +631,7 @@ function levelInfo(){
 
 /* ---------- Render ---------- */
 function render(){
+  syncHistory();
   if (S.onboard) { $app.innerHTML = viewOnboard(); document.getElementById('composer').hidden = true; return; }
   const a = document.activeElement;
   if (a && $app.contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName) && !['checkbox','file','button'].includes(a.type)) { S.pendingRender = true; return; }
@@ -645,10 +653,9 @@ function render(){
       <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="progress" style="flex:1"><span style="width:${real.length?done/real.length*100:0}%"></span></div><span class="sub">${done}/${real.length}</span></div>
     </div></header>` : ''}
     <main class="wrap" id="main">${view(ev)}</main>
-    ${S.picker ? pickerHTML() : ''}${S.tutorial ? tutorialHTML() : ''}
+    ${S.picker ? pickerHTML() : ''}${S.tutorial ? tutorialHTML() : ''}${S.lightbox ? lightboxHTML() : ''}
     <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}${k==='chat'&&unread&&!chatOpen?`<span class="badge">${unread>99?'99+':unread}</span>`:''}</button>`).join('')}</div></nav>`;
   document.getElementById('composer').hidden = !chatOpen;
-  syncHistory();
   if (chatOpen && (S.chatStick || atBottom)) { scrollTo(0, document.documentElement.scrollHeight); S.chatStick = false; markRead(); }
   else scrollTo(0, y);
   loadVisiblePhotos();
@@ -834,9 +841,10 @@ function pageLibrary(){
       <textarea data-act="libField" data-id="${l.id}" data-f="body" rows="4">${esc(l.body)}</textarea>
       <input type="text" value="${esc(l.url)}" placeholder="Link, e.g. a video (optional)" data-act="libField" data-id="${l.id}" data-f="url">
       <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-act="libField" data-id="${l.id}" data-f="is_tutorial" ${l.is_tutorial?'checked':''}> Tutorial (can be linked to tasks in Templates)</label>
+      ${libGallery(l, true)}
       <div><button class="btn danger sm" data-act="libDel" data-id="${l.id}">Delete</button></div></div>`).join('') + `<div class="bar"><button class="btn ghost" data-act="libAdd">Add item</button></div>`;
-  return pageHead('Library') + `<div class="bar">${editBtn}</div>` + (S.library.map(l => `<div class="card"><div class="linkrow" data-act="libOpen" data-id="${l.id}"><div>${l.is_tutorial?'📘 ':''}${esc(l.title)}</div><span>${S.libOpen===l.id?'▾':'›'}</span></div>
-    ${S.libOpen===l.id ? `<div class="lib-body" style="margin-top:8px">${linkify(l.body)}</div>${l.url?`<p><a class="btn ghost sm" href="${esc(l.url)}" target="_blank" rel="noopener">Open link</a></p>`:''}` : ''}</div>`).join('') || '<div class="empty">Nothing here yet.</div>');
+  return pageHead('Library') + `<div class="bar">${editBtn}</div>` + (S.library.map(l => `<div class="card"><div class="linkrow" data-act="libOpen" data-id="${l.id}"><div>${l.is_tutorial?'📘 ':''}${esc(l.title)}${(l.images||[]).length ? ` <span class="small">🖼️ ${(l.images||[]).length}</span>` : ''}</div><span>${S.libOpen===l.id?'▾':'›'}</span></div>
+    ${S.libOpen===l.id ? `<div class="lib-body" style="margin-top:8px">${linkify(l.body)}</div>${libGallery(l, false)}${l.url?`<p><a class="btn ghost sm" href="${esc(l.url)}" target="_blank" rel="noopener">Open link</a></p>`:''}` : ''}</div>`).join('') || '<div class="empty">Nothing here yet.</div>');
 }
 async function loadLibrary(){ const { data, error } = await sb.from('library').select('*').order('sort'); if (!fail(error,'Couldn’t load')) { S.library = data; render(); } }
 
@@ -1340,7 +1348,7 @@ function printRds(){
 /* ---------- Back button / swipe back ----------
    Anywhere other than Home keeps one extra history entry. Going back pops it, and the app steps back
    (close a sheet, leave a sub-page, or return to Home). On Home there's no extra entry, so back closes the app. */
-function atHome(){ return S.tab === 'home' && !S.sub && !S.picker && !S.tutorial && !S.onboard; }
+function atHome(){ return S.tab === 'home' && !S.sub && !S.picker && !S.tutorial && !S.lightbox && !S.onboard; }
 function syncHistory(){
   if (!S.me) return;
   if (!atHome() && !S.histGuard) { history.pushState({ lgpm: 1 }, ''); S.histGuard = true; }
@@ -1350,6 +1358,9 @@ addEventListener('popstate', () => {
   if (S.ignorePop) { S.ignorePop = false; return; }
   S.histGuard = false;
   if (!S.me || S.onboard) return;
+  const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur();
+  S.pendingRender = false;
+  if (S.lightbox) { S.lightbox = null; render(); return; }
   if (S.picker) S.picker = null;
   else if (S.tutorial) S.tutorial = null;
   else if (S.sub) { S.sub = null; S.vapidGen = null; }
@@ -1357,11 +1368,20 @@ addEventListener('popstate', () => {
   scrollTo(0, 0); render();
 });
 
+/* ---------- Library images ---------- */
+function libGallery(l, editable){
+  const imgs = l.images || [];
+  if (!imgs.length && !editable) return '';
+  return `<div class="libimgs">${imgs.map(path => `<div class="im"><img data-libimg="${esc(path)}" data-act="lightbox" data-path="${esc(path)}" alt="Image for ${esc(l.title)}">${editable ? `<button class="del" data-act="libImgDel" data-id="${l.id}" data-path="${esc(path)}" aria-label="Remove image">✕</button>` : ''}</div>`).join('')}</div>
+    ${editable ? `<label class="btn ghost sm" style="display:inline-flex;margin-top:8px;justify-self:start">🖼️ Add images<input type="file" accept="image/*" multiple data-act="libImgAdd" data-id="${l.id}" hidden></label>` : ''}`;
+}
+const lightboxHTML = () => `<div class="lightbox" data-act="lbClose"><img data-libimg="${esc(S.lightbox)}" alt=""><button class="btn sm close" data-act="lbClose">Close</button></div>`;
+
 /* ---------- Tutorials ---------- */
 function tutorialHTML(){
   const l = (S.library||[]).find(x => x.id === S.tutorial);
   return `<div class="sheet-bg" data-act="tutClose"></div><div class="sheet"><div class="sheet-head"><b>${l ? `📘 ${esc(l.title)}` : 'Loading…'}</b><button class="btn ghost sm" data-act="tutClose">Close</button></div>
-    ${l ? `<div class="lib-body" style="overflow-y:auto">${linkify(l.body || '')}</div>${l.url ? `<div class="bar"><a class="btn go" href="${esc(l.url)}" target="_blank" rel="noopener">Open tutorial</a></div>` : ''}` : ''}</div>`;
+    ${l ? `<div style="overflow-y:auto"><div class="lib-body">${linkify(l.body || '')}</div>${libGallery(l, false)}</div>${l.url ? `<div class="bar"><a class="btn go" href="${esc(l.url)}" target="_blank" rel="noopener">Open tutorial</a></div>` : ''}` : ''}</div>`;
 }
 
 /* ---------- People picker ---------- */
@@ -1520,19 +1540,24 @@ function pageContacts(){
 
 /* ---------- Photos ---------- */
 async function loadVisiblePhotos(){
+  for (const img of $app.querySelectorAll('img[data-libimg]')) {
+    const path = img.dataset.libimg, key = 'lib:' + path;
+    if (!S.photoUrls[key]) { const { data } = await sb.storage.from('library').createSignedUrl(path, 3600); if (data) S.photoUrls[key] = data.signedUrl; }
+    if (S.photoUrls[key]) img.src = S.photoUrls[key];
+  }
   for (const img of $app.querySelectorAll('img[data-photo]')) {
     const path = img.dataset.photo;
     if (!S.photoUrls[path]) { const { data } = await sb.storage.from('proof').createSignedUrl(path, 3600); if (data) S.photoUrls[path] = data.signedUrl; }
     if (S.photoUrls[path]) img.src = S.photoUrls[path];
   }
 }
-function compress(file){
+function compress(file, maxSide = 1280, quality = 0.7){
   return new Promise((res, rej) => {
     const img = new Image(); img.onload = () => {
-      const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const k = Math.min(1, maxSide / Math.max(img.width, img.height));
       const c = document.createElement('canvas'); c.width = img.width*k; c.height = img.height*k;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob(b => b ? res(b) : rej(new Error('Couldn’t read photo')), 'image/jpeg', 0.7);
+      c.toBlob(b => b ? res(b) : rej(new Error('Couldn’t read photo')), 'image/jpeg', quality);
       URL.revokeObjectURL(img.src);
     }; img.onerror = () => rej(new Error('Couldn’t read photo')); img.src = URL.createObjectURL(file);
   });
@@ -1593,6 +1618,14 @@ $app.addEventListener('click', async e => {
   if (act==='newTpl') { S.newTpl = !S.newTpl; return render(); }
   if (act==='taskScope') { S.taskScope = el.dataset.k; return render(); }
   if (act==='tutorial') { e.stopPropagation(); S.tutorial = +id; if (!S.library) loadLibrary(); return render(); }
+  if (act==='lightbox') { e.stopPropagation(); S.lightbox = el.dataset.path; return render(); }
+  if (act==='lbClose') { S.lightbox = null; return render(); }
+  if (act==='libImgDel') {
+    e.stopPropagation(); if (!confirm('Remove this image?')) return;
+    const l = S.library.find(x => x.id === +id), path = el.dataset.path, images = (l.images||[]).filter(x => x !== path);
+    if (await saveRow('library', l.id, { images })) { l.images = images; sb.storage.from('library').remove([path]); render(); }
+    return;
+  }
   if (act==='tutClose') { S.tutorial = null; return render(); }
   if (act==='sheetView') { S.sheetView = el.dataset.k; S.tab = 'sheet'; scrollTo(0,0); return render(); }
   if (act==='rdsCreate') { el.disabled = true; return createRds(el.dataset.src); }
@@ -1753,6 +1786,22 @@ $app.addEventListener('change', async e => {
     row[f] = v;
     if (await saveRow('template_tasks', +id, { [f]: v })) { toast('Saved. Upcoming services updated.'); render(); }
     else { row[f] = old; render(); }
+    return;
+  }
+  if (act==='libImgAdd') {
+    const files = [...el.files]; if (!files.length) return;
+    const l = S.library.find(x => x.id === +id); toast(`Uploading ${files.length} image${files.length===1?'':'s'}…`);
+    const added = [];
+    for (const [i, f] of files.entries()) {
+      try {
+        const blob = await compress(f, 2000, 0.85), path = `${l.id}/${Date.now()}-${i}.jpg`;
+        const { error } = await sb.storage.from('library').upload(path, blob, { contentType:'image/jpeg' });
+        if (!fail(error, 'Upload failed')) added.push(path);
+      } catch (err) { toast(err.message); }
+    }
+    if (!added.length) return;
+    const images = [...(l.images||[]), ...added];
+    if (await saveRow('library', l.id, { images })) { l.images = images; toast('Images added'); render(); }
     return;
   }
   if (act==='libField') {
