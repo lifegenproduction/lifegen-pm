@@ -189,6 +189,11 @@ textarea{min-height:70px;resize:vertical}
 #composer textarea{flex:1;min-height:42px;max-height:140px;resize:none;border-radius:21px;padding:10px 14px;line-height:1.35}
 #composer button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--go);color:#fff;cursor:pointer;display:grid;place-items:center}
 #composer button:disabled{opacity:.4}
+#chatPhoto{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--muted);cursor:pointer;border:1px solid var(--line)}
+#chatPhoto svg{width:22px;height:22px}
+.bubble .cimg{display:block;max-width:100%;width:240px;max-height:320px;object-fit:cover;border-radius:12px;margin:2px 0 4px;cursor:zoom-in;background:var(--bg);min-height:120px}
+.bubble.photo-only{padding:4px}
+.bubble.photo-only .t{padding:0 6px 2px}
 #composer svg{width:20px;height:20px}
 .notice{display:flex;gap:10px;align-items:center;background:var(--shadow-soft);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
 .notice b{flex:1;font-weight:600}
@@ -296,7 +301,7 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 <body>
 <div id="app"></div>
 <div id="print"></div>
-<div id="composer" hidden><div class="wrap"><textarea id="chatInput" rows="1" placeholder="Message the crew" maxlength="2000"></textarea><button id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.3 1l.9 5.7c.1.5.5.9 1 .9l9 .8-9 .8c-.5.1-.9.4-1 .9l-.9 5.7c-.1.7.6 1.3 1.3 1z"/></svg></button></div></div>
+<div id="composer" hidden><div class="wrap"><label id="chatPhoto" aria-label="Send a photo" title="Send a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><input type="file" accept="image/*" id="chatPhotoInput" hidden></label><textarea id="chatInput" rows="1" placeholder="Message the crew" maxlength="2000"></textarea><button id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.3 1l.9 5.7c.1.5.5.9 1 .9l9 .8-9 .8c-.5.1-.9.4-1 .9l-.9 5.7c-.1.7.6 1.3 1.3 1z"/></svg></button></div></div>
 <script>
 /* ===== Config: paste from Supabase > Project Settings > API ===== */
 const SUPABASE_URL = 'https://fxethdfevavoacijooie.supabase.co';
@@ -316,6 +321,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
+const APP_VERSION = 'v12 (29 Nov 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -359,7 +365,7 @@ const S = window.S = {
   tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
   templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null, newTpl:false,
   library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
-  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'rds', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, tutorial:null, lightbox:null, taskScope:'mine', histDepth:0, ignorePop:0, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
+  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'rds', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, tutorial:null, lightbox:null, taskScope:'mine', histStack:[], ignorePop:0, relabel:null, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
 };
 
 /* ---------- Helpers ---------- */
@@ -829,7 +835,8 @@ function viewMore(){
     <div class="card"><h3>Your account</h3>
       <label class="small" style="display:grid;gap:4px">Your name<input type="text" value="${esc(S.me.name)}" data-act="profName" data-id="${S.me.id}"></label>
       <label class="small" style="display:grid;gap:4px;margin-top:10px">Your Telegram username (so the line-up can tag you)<input type="text" value="${esc(S.me.telegram ? '@'+S.me.telegram : '')}" placeholder="@username" data-act="myTelegram" autocapitalize="off"></label>
-      <div class="bar"><button class="btn ghost" data-act="signout">Sign out</button></div></div>`;
+      <div class="bar"><button class="btn ghost" data-act="signout">Sign out</button></div></div>
+    <p class="small" style="text-align:center;margin:18px 0 6px">LifeGen PM ${APP_VERSION}</p>`;
 }
 const pageHead = title => `<div class="pagehead"><button class="back" data-act="sub" data-k="">‹ Back</button></div><div class="pagehead" style="margin-top:0"><h2>${title}</h2></div>`;
 
@@ -984,7 +991,7 @@ async function loadCodes(){ const { data, error } = await sb.from('invite_codes'
 
 /* ---------- Chat ---------- */
 const unreadCount = () => S.messages.filter(m => m.user_id !== S.me?.id && (!S.lastRead || m.created_at > S.lastRead)).length;
-const lastMsgPreview = () => { const m = [...S.messages].reverse().find(x => x.user_id !== S.me.id); return m ? `${profName(m.user_id)}: ${m.body.slice(0, 60)}` : ''; };
+const lastMsgPreview = () => { const m = [...S.messages].reverse().find(x => x.user_id !== S.me.id); return m ? `${profName(m.user_id)}: ${m.body ? m.body.slice(0, 60) : '📷 Photo'}` : ''; };
 function markRead(){
   const last = S.messages[S.messages.length-1]; if (!last || !S.eventId) return;
   if (S.lastRead && S.lastRead >= last.created_at) return;
@@ -1009,7 +1016,7 @@ function viewChat(){
     if (day !== lastDay) { html += `<div class="day">${day}</div>`; lastDay = day; lastUser = null; }
     const showWho = !mine && (m.user_id !== lastUser || t - lastTime > 5*60e3);
     html += `<div class="msg ${mine?'mine':''} ${m.pending?'pending':''}">${showWho ? `<div class="who">${esc(profName(m.user_id))}</div>` : ''}
-      <div class="bubble" ${mine && !m.pending ? `data-act="delMsg" data-id="${m.id}" title="Tap to delete"` : ''}>${linkify(m.body)}<span class="t">${fmtTime(m.created_at)}</span></div></div>`;
+      <div class="bubble ${m.image_path && !m.body ? 'photo-only' : ''}" ${mine && !m.pending ? `data-act="delMsg" data-id="${m.id}" title="Tap to delete"` : ''}>${m.image_path || m.localUrl ? `<img class="cimg" ${m.localUrl ? `src="${esc(m.localUrl)}"` : `data-img="${esc(m.image_path)}" data-bucket="chat"`} data-act="lightbox" data-path="${esc(m.image_path||'')}" data-bucket="chat" ${m.localUrl ? `data-src="${esc(m.localUrl)}"` : ''} alt="Photo from ${esc(profName(m.user_id))}">` : ''}${m.body ? linkify(m.body) : ''}<span class="t">${fmtTime(m.created_at)}</span></div></div>`;
     lastUser = m.user_id; lastTime = t;
   });
   return pushHint + `<div class="chat">${html}</div>`;
@@ -1018,6 +1025,28 @@ const $input = document.getElementById('chatInput'), $send = document.getElement
 $input.addEventListener('input', () => { $send.disabled = !$input.value.trim(); $input.style.height = 'auto'; $input.style.height = Math.min($input.scrollHeight, 140) + 'px'; });
 $input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); sendMessage(); } });
 $send.addEventListener('click', () => { sendMessage(); $input.focus(); });
+document.getElementById('chatPhotoInput').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file || !S.eventId) return;
+  const caption = $input.value.trim(); $input.value = ''; $input.style.height = 'auto'; $send.disabled = true;
+  const localUrl = URL.createObjectURL(file);
+  const temp = { id:'tmp-'+Date.now(), event_id:S.eventId, user_id:S.me.id, body:caption, created_at:new Date().toISOString(), pending:true, localUrl };
+  S.messages.push(temp); S.chatStick = true; render();
+  try {
+    const blob = await compress(file, 1600, 0.8), path = `${S.eventId}/${S.me.id}-${Date.now()}.jpg`;
+    const up = await sb.storage.from('chat').upload(path, blob, { contentType:'image/jpeg' });
+    if (up.error) throw up.error;
+    const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body:caption, image_path:path }).select().single();
+    if (error) throw error;
+    S.messages = S.messages.filter(x => x.id !== temp.id);
+    if (!S.messages.some(x => x.id === data.id)) S.messages.push(data);
+    S.photoUrls['chat:' + path] = localUrl;   // show instantly without re-downloading
+    S.chatStick = true; render();
+    notify({ type:'chat', message_id:data.id });
+  } catch (err) {
+    S.messages = S.messages.filter(x => x.id !== temp.id); $input.value = caption;
+    toast(`Photo not sent: ${err.message || 'check your connection'}`); render();
+  }
+});
 async function sendMessage(){
   const body = $input.value.trim(); if (!body || !S.eventId) return;
   $input.value = ''; $input.style.height = 'auto'; $send.disabled = true;
@@ -1346,24 +1375,31 @@ function printRds(){
 }
 
 /* ---------- Back button / swipe back ----------
-   Each level you open adds one history entry at the moment you tap (Chrome on Android ignores entries
-   added without a tap). Back then pops one level at a time: sheet → page → tab → Home → close the app.
-   Levels: Home 0, any other tab 1, a page inside More 2, a sheet or photo on top +1. */
+   Back reverses one step: sheet/photo → page → tab → Home → close the app.
+   Depth: Home 0, another tab 1, a page inside More 2, a sheet or photo on top +1.
+   One history entry is added per tap that goes deeper (Chrome on Android skips entries added without a tap),
+   and none are ever added while handling a back press. S.histStack mirrors the entries we added. */
 function depthOf(){
   if (!S.me || S.onboard) return 0;
-  let d = S.tab === 'home' ? 0 : (S.sub ? 2 : 1);
+  let d = S.tab === 'home' ? 0 : (S.tab === 'more' && S.sub ? 2 : 1);
   if (S.picker || S.tutorial || S.lightbox) d += 1;
   return d;
 }
+const histTop = () => S.histStack.length ? S.histStack[S.histStack.length - 1] : 0;
 function syncHistory(){
-  if (!S.me) return;
+  if (!S.me || S.onboard) return;
   const want = depthOf();
-  if (want > S.histDepth) {
-    for (let i = S.histDepth + 1; i <= want; i++) history.pushState({ lgpm: i }, '');
-    S.histDepth = want;
-  } else if (want < S.histDepth) {
-    S.ignorePop++; history.go(want - S.histDepth); S.histDepth = want;   // in-app back (‹ Back, Home tab): drop the extra entries
+  if (want > histTop()) { history.pushState({ lgpm: want }, ''); S.histStack.push(want); return; }
+  if (want === histTop()) return;
+  // Going back in the app (‹ Back, Close, a tab): drop entries above where we are now
+  let pops = 0;
+  while (S.histStack.length && histTop() > want) {
+    const below = S.histStack.length > 1 ? S.histStack[S.histStack.length - 2] : 0;
+    if (below >= want) { S.histStack.pop(); pops++; }
+    else { S.histStack[S.histStack.length - 1] = want; break; }   // relabel instead of adding an entry
   }
+  if (pops) { S.ignorePop++; S.relabel = histTop() === want && S.histStack.length ? want : null; history.go(-pops); }
+  else if (S.histStack.length) history.replaceState({ lgpm: want }, '');
 }
 function stepBack(){
   if (S.lightbox) S.lightbox = null;
@@ -1373,13 +1409,17 @@ function stepBack(){
   else if (S.tab !== 'home') { S.tab = 'home'; S.open = null; refreshStats(); }
 }
 addEventListener('popstate', e => {
-  if (S.ignorePop > 0) { S.ignorePop--; return; }
+  if (S.ignorePop > 0) {
+    S.ignorePop--;
+    if (S.relabel != null) { history.replaceState({ lgpm: S.relabel }, ''); S.relabel = null; }
+    return;
+  }
   if (!S.me || S.onboard) return;
+  const target = Math.max(0, (e.state && e.state.lgpm) || 0);
+  while (S.histStack.length && histTop() > target) S.histStack.pop();
   const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur();
   S.pendingRender = false;
-  const target = Math.max(0, (e.state && e.state.lgpm) || 0);
-  let guard = 5; while (depthOf() > target && guard--) stepBack();
-  S.histDepth = depthOf();
+  let guard = 6; while (depthOf() > target && guard--) stepBack();
   scrollTo(0, 0); render();
 });
 
@@ -1387,10 +1427,10 @@ addEventListener('popstate', e => {
 function libGallery(l, editable){
   const imgs = l.images || [];
   if (!imgs.length && !editable) return '';
-  return `<div class="libimgs">${imgs.map(path => `<div class="im"><img data-libimg="${esc(path)}" data-act="lightbox" data-path="${esc(path)}" alt="Image for ${esc(l.title)}">${editable ? `<button class="del" data-act="libImgDel" data-id="${l.id}" data-path="${esc(path)}" aria-label="Remove image">✕</button>` : ''}</div>`).join('')}</div>
+  return `<div class="libimgs">${imgs.map(path => `<div class="im"><img data-img="${esc(path)}" data-bucket="library" data-act="lightbox" data-path="${esc(path)}" alt="Image for ${esc(l.title)}">${editable ? `<button class="del" data-act="libImgDel" data-id="${l.id}" data-path="${esc(path)}" aria-label="Remove image">✕</button>` : ''}</div>`).join('')}</div>
     ${editable ? `<label class="btn ghost sm" style="display:inline-flex;margin-top:8px;justify-self:start">🖼️ Add images<input type="file" accept="image/*" multiple data-act="libImgAdd" data-id="${l.id}" hidden></label>` : ''}`;
 }
-const lightboxHTML = () => `<div class="lightbox" data-act="lbClose"><img data-libimg="${esc(S.lightbox)}" alt=""><button class="btn sm close" data-act="lbClose">Close</button></div>`;
+const lightboxHTML = () => `<div class="lightbox" data-act="lbClose"><img data-img="${esc(S.lightbox.path)}" data-bucket="${esc(S.lightbox.bucket)}" ${S.lightbox.src ? `src="${esc(S.lightbox.src)}"` : ''} alt=""><button class="btn sm close" data-act="lbClose">Close</button></div>`;
 
 /* ---------- Tutorials ---------- */
 function tutorialHTML(){
@@ -1555,9 +1595,9 @@ function pageContacts(){
 
 /* ---------- Photos ---------- */
 async function loadVisiblePhotos(){
-  for (const img of $app.querySelectorAll('img[data-libimg]')) {
-    const path = img.dataset.libimg, key = 'lib:' + path;
-    if (!S.photoUrls[key]) { const { data } = await sb.storage.from('library').createSignedUrl(path, 3600); if (data) S.photoUrls[key] = data.signedUrl; }
+  for (const img of $app.querySelectorAll('img[data-img]')) {
+    const path = img.dataset.img, bucket = img.dataset.bucket || 'library', key = bucket + ':' + path;
+    if (!S.photoUrls[key]) { const { data } = await sb.storage.from(bucket).createSignedUrl(path, 3600); if (data) S.photoUrls[key] = data.signedUrl; }
     if (S.photoUrls[key]) img.src = S.photoUrls[key];
   }
   for (const img of $app.querySelectorAll('img[data-photo]')) {
@@ -1618,7 +1658,7 @@ $app.addEventListener('click', async e => {
   if (ae && ae !== el && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) { ae.blur(); S.pendingRender = false; }
   const { act, id } = el.dataset;
   if (act==='signout') return sb.auth.signOut();
-  if (act==='tab') { S.tab = el.dataset.k; if (S.tab==='more') { S.sub = null; S.vapidGen = null; } S.open = null; if (S.tab==='home') refreshStats(); if (S.tab==='chat') S.chatStick = true; scrollTo(0,0); return render(); }
+  if (act==='tab') { S.tab = el.dataset.k; S.sub = null; S.vapidGen = null; S.open = null; if (S.tab==='home') refreshStats(); if (S.tab==='chat') S.chatStick = true; scrollTo(0,0); return render(); }
   if (act==='sub') { S.sub = el.dataset.k || null; if (S.sub !== 'rules') S.vapidGen = null; if (S.sub === 'notify') refreshPushState(); scrollTo(0,0); return render(); }
   if (act==='toggle') return toggleTask(id, el);
   if (act==='skip') { S.skip.add(id); return render(); }
@@ -1633,7 +1673,7 @@ $app.addEventListener('click', async e => {
   if (act==='newTpl') { S.newTpl = !S.newTpl; return render(); }
   if (act==='taskScope') { S.taskScope = el.dataset.k; return render(); }
   if (act==='tutorial') { e.stopPropagation(); S.tutorial = +id; if (!S.library) loadLibrary(); return render(); }
-  if (act==='lightbox') { e.stopPropagation(); S.lightbox = el.dataset.path; return render(); }
+  if (act==='lightbox') { e.stopPropagation(); S.lightbox = { path: el.dataset.path, bucket: el.dataset.bucket || 'library', src: el.dataset.src || '' }; return render(); }
   if (act==='lbClose') { S.lightbox = null; return render(); }
   if (act==='libImgDel') {
     e.stopPropagation(); if (!confirm('Remove this image?')) return;
