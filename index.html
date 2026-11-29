@@ -359,7 +359,7 @@ const S = window.S = {
   tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
   templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null, newTpl:false,
   library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
-  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'rds', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, tutorial:null, lightbox:null, taskScope:'mine', histGuard:false, ignorePop:false, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
+  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'rds', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, tutorial:null, lightbox:null, taskScope:'mine', histDepth:0, ignorePop:0, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
 };
 
 /* ---------- Helpers ---------- */
@@ -1346,25 +1346,40 @@ function printRds(){
 }
 
 /* ---------- Back button / swipe back ----------
-   Anywhere other than Home keeps one extra history entry. Going back pops it, and the app steps back
-   (close a sheet, leave a sub-page, or return to Home). On Home there's no extra entry, so back closes the app. */
-function atHome(){ return S.tab === 'home' && !S.sub && !S.picker && !S.tutorial && !S.lightbox && !S.onboard; }
+   Each level you open adds one history entry at the moment you tap (Chrome on Android ignores entries
+   added without a tap). Back then pops one level at a time: sheet → page → tab → Home → close the app.
+   Levels: Home 0, any other tab 1, a page inside More 2, a sheet or photo on top +1. */
+function depthOf(){
+  if (!S.me || S.onboard) return 0;
+  let d = S.tab === 'home' ? 0 : (S.sub ? 2 : 1);
+  if (S.picker || S.tutorial || S.lightbox) d += 1;
+  return d;
+}
 function syncHistory(){
   if (!S.me) return;
-  if (!atHome() && !S.histGuard) { history.pushState({ lgpm: 1 }, ''); S.histGuard = true; }
-  else if (atHome() && S.histGuard) { S.histGuard = false; S.ignorePop = true; history.back(); }
+  const want = depthOf();
+  if (want > S.histDepth) {
+    for (let i = S.histDepth + 1; i <= want; i++) history.pushState({ lgpm: i }, '');
+    S.histDepth = want;
+  } else if (want < S.histDepth) {
+    S.ignorePop++; history.go(want - S.histDepth); S.histDepth = want;   // in-app back (‹ Back, Home tab): drop the extra entries
+  }
 }
-addEventListener('popstate', () => {
-  if (S.ignorePop) { S.ignorePop = false; return; }
-  S.histGuard = false;
-  if (!S.me || S.onboard) return;
-  const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur();
-  S.pendingRender = false;
-  if (S.lightbox) { S.lightbox = null; render(); return; }
-  if (S.picker) S.picker = null;
+function stepBack(){
+  if (S.lightbox) S.lightbox = null;
+  else if (S.picker) S.picker = null;
   else if (S.tutorial) S.tutorial = null;
   else if (S.sub) { S.sub = null; S.vapidGen = null; }
   else if (S.tab !== 'home') { S.tab = 'home'; S.open = null; refreshStats(); }
+}
+addEventListener('popstate', e => {
+  if (S.ignorePop > 0) { S.ignorePop--; return; }
+  if (!S.me || S.onboard) return;
+  const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur();
+  S.pendingRender = false;
+  const target = Math.max(0, (e.state && e.state.lgpm) || 0);
+  let guard = 5; while (depthOf() > target && guard--) stepBack();
+  S.histDepth = depthOf();
   scrollTo(0, 0); render();
 });
 
