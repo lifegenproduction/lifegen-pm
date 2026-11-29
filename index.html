@@ -189,11 +189,76 @@ textarea{min-height:70px;resize:vertical}
 code.key{display:block;background:var(--bg);border-radius:8px;padding:8px;font-size:12px;overflow-wrap:anywhere;user-select:all}
 .lib-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
 .lib-body a{color:var(--cue)}
+/* Onboarding */
+.ob{min-height:100vh;max-width:460px;margin:0 auto;padding:32px 22px 40px;display:flex;flex-direction:column;gap:14px}
+.ob img.appicon{width:76px;height:76px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.ob h1{font-size:27px;font-weight:800;font-stretch:112%;margin:6px 0 0}
+.ob p{margin:0;color:var(--muted)}
+.ob .dots{display:flex;gap:6px}.ob .dots i{width:22px;height:4px;border-radius:2px;background:var(--line)}.ob .dots i.on{background:var(--cue)}
+ol.steps{list-style:none;margin:6px 0;padding:0;display:grid;gap:10px}
+ol.steps li{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15.5px}
+ol.steps .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--cue);color:#1a1300;font-weight:800;display:grid;place-items:center;font-size:14px}
+ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
+.ob .grow{flex:1}
+.ob .bigbtn{flex:none}
+/* RDS */
+.rds-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rds-head h3{margin:0;font-size:17px}
+.rds-sec{margin-top:18px;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.rds-row{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.rds-row:first-child{border-top:0}
+.rds-row.band{background:var(--shadow-soft)}
+.rds-row.now{box-shadow:inset 4px 0 0 var(--cue);background:var(--cue-soft)}
+.rds-row .tm{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.rds-row .du{font-size:12px;color:var(--muted)}
+.rds-row .ti{font-size:15px}
+.rds-row .ti.key{font-weight:750}
+.note{font-size:13.5px;color:var(--ink);opacity:.85;margin-top:2px;overflow-wrap:anywhere}
+.note.red{color:var(--warn);opacity:1}
+.note.hl{background:#FFE86A;color:#1a1600;opacity:1;display:inline-block;padding:0 4px;border-radius:3px;font-style:italic}
+.pic{font-size:12.5px;color:var(--muted);margin-top:4px}
+.nowpill{display:inline-block;background:var(--cue);color:#1a1300;font-size:11px;font-weight:800;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
+.rds-edit{display:grid;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.rds-edit:first-child{border-top:0}
+.rds-edit .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rds-edit input,.rds-edit textarea{padding:8px 10px;font-size:14.5px}
+.rds-edit textarea{min-height:54px}
+.mini-row{display:grid;grid-template-columns:84px 1fr 1.4fr 34px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.mini-row.two{grid-template-columns:1fr 1.6fr 34px}
+.mini-row input{padding:7px 8px;font-size:14px}
+.kvrds{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kvrds b{font-size:12px;letter-spacing:.03em}
+.tgmsg{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:14px;font-size:14.5px;overflow-wrap:anywhere}
+.tgmsg .tag{color:#2AABEE;font-weight:600}
+#print{display:none}
+@media print{
+  html,body{background:#fff!important;color:#000;padding:0!important}
+  :root{padding:0!important}
+  body::before{display:none}
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:10.5pt}
+  #print .logo{float:right;background:#000;color:#fff;font-weight:800;letter-spacing:.35em;font-size:8pt;line-height:1.25;padding:5px 7px 5px 9px}
+  #print table{width:100%;border-collapse:collapse;margin-bottom:10px}
+  #print td,#print th{border:1px solid #000;padding:4px 6px;vertical-align:middle}
+  #print th{background:#000;color:#fff;font-weight:700}
+  #print .ph td{font-weight:800;font-size:14pt}
+  #print .ph .d{background:#000;color:#fff;text-align:center;width:42%}
+  #print h4{margin:16px 0 6px;font-size:10.5pt;clear:both}
+  #print .tm{font-weight:700;text-align:center;white-space:nowrap;width:12%}
+  #print .c{text-align:center}
+  #print .b{font-weight:700}
+  #print .band td{background:#C9D9F5}
+  #print .red{color:#E00000}
+  #print .hl{background:#FFF200;font-style:italic}
+  #print .pg{page-break-before:always}
+  #print tr{page-break-inside:avoid}
+}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="print"></div>
 <div id="composer" hidden><div class="wrap"><textarea id="chatInput" rows="1" placeholder="Message the crew" maxlength="2000"></textarea><button id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.3 1l.9 5.7c.1.5.5.9 1 .9l9 .8-9 .8c-.5.1-.9.4-1 .9l-.9 5.7c-.1.7.6 1.3 1.3 1z"/></svg></button></div></div>
 <script>
 /* ===== Config: paste from Supabase > Project Settings > API ===== */
@@ -224,6 +289,26 @@ const HASH = new URLSearchParams(location.hash.slice(1));
 const RECOVERY = HASH.get('type') === 'recovery';
 const LINK_ERROR = HASH.get('error_code') === 'otp_expired' ? 'That reset link has expired or was already used. Tap Forgot password to get a new one.' : (HASH.get('error_description') || '').replace(/\+/g, ' ');
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const UA = navigator.userAgent;
+const IS_IOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_ANDROID = /android/i.test(UA);
+const IS_MOBILE = IS_IOS || IS_ANDROID;
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const IOS_BROWSER = /CriOS/.test(UA) ? 'Chrome' : /FxiOS/.test(UA) ? 'Firefox' : /EdgiOS/.test(UA) ? 'Edge' : 'Safari';
+const SAMSUNG_BROWSER = /SamsungBrowser/.test(UA);
+let installPrompt = null, BRAND = '';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (window.S && S.onboard) render(); });
+addEventListener('appinstalled', () => { localStorage.setItem('pm.ob.install', 'done'); if (window.S && S.onboard === 'install') { S.onboard = 'installed'; render(); } });
+// Android phone brand (Chrome hides it from the user agent, so ask for the model)
+(async () => {
+  let model = (UA.match(/Android [^;]+; ([^;)]+)/) || [])[1] || '';
+  try { if (navigator.userAgentData?.getHighEntropyValues) model = (await navigator.userAgentData.getHighEntropyValues(['model'])).model || model; } catch {}
+  const m = model.trim();
+  BRAND = /xiaomi|redmi|poco|^mi |^2\d{3}[A-Z0-9]{4,}$/i.test(m) || /xiaomi|redmi|poco|miui/i.test(UA) ? 'Xiaomi' :
+          /^SM-|samsung/i.test(m) || /samsung/i.test(UA) ? 'Samsung' :
+          /^CPH|^RMX|oppo|oneplus|realme/i.test(m) ? 'Oppo' : /^V\d{4}|vivo/i.test(m) ? 'Vivo' :
+          /huawei|honor|^[A-Z]{3}-[A-Z]{1,2}\d{2}/i.test(m) ? 'Huawei' : '';
+})();
 
 // Invite link params (?join=CODE&name=Name)
 const params = new URLSearchParams(location.search);
@@ -231,12 +316,13 @@ const JOIN = { code: params.get('join') || '', name: params.get('name') || '' };
 const OPEN = { event: params.get('event') || '', tab: params.get('tab') || '' };
 if (JOIN.code || OPEN.event || OPEN.tab) history.replaceState(null, '', location.pathname);
 
-const S = {
+window.S = null;
+const S = window.S = {
   user:null, me:null, profiles:[], roles:[], events:[], eventId:null, tasks:[], eventRoles:[],
   tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
   templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null, newTpl:false,
   library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
-  stats:null, channel:null, live:null, hiddenAt:0, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
+  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'tasks', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
 };
 
 /* ---------- Helpers ---------- */
@@ -335,16 +421,18 @@ async function boot(){
   if (S.recovery) return renderLogin('recovery');
   S.user = session.user;
   $app.innerHTML = '<div class="empty" style="margin-top:30vh">Loading…</div>';
-  const [p, r, e, st, se] = await Promise.all([
+  const [p, r, e, st, se, ct] = await Promise.all([
     sb.from('profiles').select('*').order('name'),
     sb.from('roles').select('*').order('sort'),
     sb.from('events').select('*').order('event_date', {ascending:false}).limit(40),
     sb.rpc('my_stats'),
-    sb.from('settings').select('*')
+    sb.from('settings').select('*'),
+    sb.from('contacts').select('*').order('name')
   ]);
   if (fail(p.error||r.error||e.error, 'Couldn’t load')) return;
   S.profiles = p.data; S.roles = r.data; S.events = e.data; S.stats = st.data || null;
   S.settings = Object.fromEntries((se.data||[]).map(x => [x.key, x.value]));
+  S.contacts = ct.data || [];
   S.me = S.profiles.find(x => x.id === S.user.id);
   if (!S.me) return renderLogin('in', 'Your account has no profile. Ask an admin to check Supabase.');
   if (!S.me.name.trim()) return renderNamePrompt();
@@ -355,7 +443,7 @@ async function boot(){
   if (OPEN.event && S.events.some(x=>x.id===OPEN.event)) S.eventId = OPEN.event;
   if (['home','mine','sheet','chat'].includes(OPEN.tab)) S.tab = OPEN.tab;
   OPEN.event = OPEN.tab = '';
-  setupPush();
+  setupPush().then(() => { S.onboard = onboardingStep(); if (S.onboard) render(); });
   await loadEvent();
 }
 
@@ -372,19 +460,21 @@ function renderNamePrompt(){
 }
 
 async function loadEvent(){
-  S.tasks=[]; S.eventRoles=[]; S.open=null; S.skip=new Set(); S.manual={}; S.messages=[]; S.lastRead=null; S.chatStick=true;
+  S.tasks=[]; S.eventRoles=[]; S.open=null; S.skip=new Set(); S.manual={}; S.messages=[]; S.lastRead=null; S.chatStick=true; S.rds=null; S.rdsLoaded=false; S.rdsEdit=false; S.rdsStale=false;
   if (S.channel) { sb.removeChannel(S.channel); S.channel=null; }
   if (S.eventId) {
     localStorage.setItem('pm.event', S.eventId);
-    const [t, r, m, rd] = await Promise.all([
+    const [t, r, m, rd, rs] = await Promise.all([
       sb.from('event_tasks').select('*').eq('event_id', S.eventId),
       sb.from('event_roles').select('*').eq('event_id', S.eventId),
       sb.from('chat_messages').select('*').eq('event_id', S.eventId).order('created_at', {ascending:false}).limit(300),
-      sb.from('chat_reads').select('last_read_at').eq('event_id', S.eventId).maybeSingle()
+      sb.from('chat_reads').select('last_read_at').eq('event_id', S.eventId).maybeSingle(),
+      sb.from('rds').select('*').eq('event_id', S.eventId).maybeSingle()
     ]);
     if (fail(t.error||r.error, 'Couldn’t load service')) return;
     S.tasks = t.data; S.eventRoles = r.data;
     S.messages = (m.data || []).sort((a,b) => a.created_at.localeCompare(b.created_at)); S.lastRead = rd.data?.last_read_at || null;
+    S.rds = rs.data || null; S.rdsLoaded = true;
     subscribe(S.eventId);
   }
   render();
@@ -410,6 +500,12 @@ function subscribe(id){
       else if (p.eventType === 'INSERT') { if (!S.messages.some(x => x.id === p.new.id)) S.messages.push(p.new); }
       else upsertBy(S.messages, p.new);
       render();
+    })
+    .on('postgres_changes', {event:'*', schema:'public', table:'rds', filter:'event_id=eq.'+id}, p => {
+      if (p.eventType === 'DELETE') { S.rds = null; return render(); }
+      if (p.new.updated_by === S.me.id && S.rdsEdit) return;   // our own save echoing back
+      if (S.rdsEdit) { S.rdsStale = true; return render(); }
+      S.rds = p.new; render();
     })
     .subscribe();
 }
@@ -458,6 +554,7 @@ function subscribeLive(){
     }))
     .on('postgres_changes', ...liveChange('roles', 'id', () => S.roles, () => S.roles.sort((a,b) => a.sort - b.sort)))
     .on('postgres_changes', ...liveChange('invite_codes', 'code', () => S.codes))
+    .on('postgres_changes', ...liveChange('contacts', 'id', () => S.contacts, () => S.contacts.sort((a,b) => a.name.localeCompare(b.name))))
     .on('postgres_changes', ...liveChange('library', 'id', () => S.library, () => S.library.sort((a,b) => a.sort - b.sort)))
     .on('postgres_changes', ...liveChange('templates', 'id', () => S.templates.length ? S.templates : null))
     .on('postgres_changes', ...liveChange('template_sections', 'id', () => S.templates.length ? S.tsections : null))
@@ -497,6 +594,7 @@ function levelInfo(){
 
 /* ---------- Render ---------- */
 function render(){
+  if (S.onboard) { $app.innerHTML = viewOnboard(); document.getElementById('composer').hidden = true; return; }
   const a = document.activeElement;
   if (a && $app.contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName) && !['checkbox','file','button'].includes(a.type)) { S.pendingRender = true; return; }
   S.pendingRender = false;
@@ -645,7 +743,12 @@ function viewMine(){
   const l = mine.filter(t=>!t.done).length;
   return `<div class="bar"><span style="flex:1;font-weight:650">${l ? `${l} to go` : 'All done 🎉'}</span>${hideDoneToggle()}</div>${sectionsHTML(mine, {mineView:true})}`;
 }
-function viewSheet(){ return `<div class="bar"><span style="flex:1"></span>${hideDoneToggle()}</div>${sectionsHTML(S.tasks)}`; }
+function viewSheet(){
+  const seg = `<div class="bar"><div class="seg">${[['tasks','Checklist'],['rds','RDS'],['lineup','Line-up']].map(([k,l]) => `<button data-act="sheetView" data-k="${k}" aria-pressed="${S.sheetView===k}">${l}</button>`).join('')}</div><span style="flex:1"></span>${S.sheetView==='tasks' ? hideDoneToggle() : ''}</div>`;
+  if (S.sheetView === 'rds') return seg + viewRds();
+  if (S.sheetView === 'lineup') return seg + viewLineup();
+  return seg + sectionsHTML(S.tasks);
+}
 
 function viewTeam(){
   const rows = S.roles.map(r => {
@@ -668,6 +771,7 @@ function viewTeam(){
 function viewMore(){
   if (S.sub==='team') { const ev = S.events.find(e=>e.id===S.eventId); return pageHead('Team & roles') + (ev ? viewTeam() : '<div class="empty">No service set up yet.</div>'); }
   if (S.sub==='notify') return pageNotify();
+  if (S.sub==='contacts') return pageContacts();
   if (S.sub==='rules') return pageRules();
   if (S.sub==='library') return pageLibrary();
   if (S.sub==='services') return pageServices();
@@ -675,7 +779,7 @@ function viewMore(){
   if (S.sub==='roles') return pageRoles();
   if (S.sub==='people') return pagePeople();
   const link = (k, label, hint) => `<div class="linkrow" data-act="sub" data-k="${k}"><div>${label}<div class="small" style="font-weight:400">${hint}</div></div><span>›</span></div>`;
-  return `<div class="card menu">${link('team','Team & roles','Who’s on this service')}${link('notify','Notifications', S.push.state==='on' ? 'On for this device' : 'Turn on alerts for this device')}${link('library','Library','Floor plan, RDS templates, SOPs')}</div>
+  return `<div class="card menu">${link('team','Team & roles','Who’s on this service')}${link('notify','Notifications', S.push.state==='on' ? 'On for this device' : 'Turn on alerts for this device')}${link('library','Library','Floor plan, RDS templates, SOPs')}${link('contacts','Telegram usernames','Used to tag people in the line-up')}</div>
     ${isAdmin() ? `<div class="card menu"><h3>Admin</h3>
       ${link('services','Services','Create and delete services')}
       ${link('people','People & invites','Invite PMs, referral codes, admins')}
@@ -684,6 +788,7 @@ function viewMore(){
       ${link('rules','Notification rules','Who gets chat alerts, setup keys')}</div>` : ''}
     <div class="card"><h3>Your account</h3>
       <label class="small" style="display:grid;gap:4px">Your name<input type="text" value="${esc(S.me.name)}" data-act="profName" data-id="${S.me.id}"></label>
+      <label class="small" style="display:grid;gap:4px;margin-top:10px">Your Telegram username (so the line-up can tag you)<input type="text" value="${esc(S.me.telegram ? '@'+S.me.telegram : '')}" placeholder="@username" data-act="myTelegram" autocapitalize="off"></label>
       <div class="bar"><button class="btn ghost" data-act="signout">Sign out</button></div></div>`;
 }
 const pageHead = title => `<div class="pagehead"><button class="back" data-act="sub" data-k="">‹ Back</button></div><div class="pagehead" style="margin-top:0"><h2>${title}</h2></div>`;
@@ -851,7 +956,7 @@ function dayLabel(ts){
 }
 function viewChat(){
   const pushHint = S.push.state !== 'on' && S.push.state !== 'unsupported' && S.settings.vapid_public_key
-    ? `<div class="notice"><b>${S.push.state==='ios-install' ? 'Add this app to your Home Screen to get chat alerts.' : 'Get a notification when the crew messages.'}</b><button class="btn sm" data-act="goNotify">Set up</button></div>` : '';
+    ? `<div class="notice"><b>${S.push.state==='ios-install' ? 'Add this app to your Home Screen to get chat alerts.' : IS_ANDROID && !STANDALONE ? 'Open LifeGen PM from your home screen to get chat alerts.' : 'Get a notification when the crew messages.'}</b><button class="btn sm" data-act="goNotify">Set up</button></div>` : '';
   if (!S.messages.length) return pushHint + `<div class="empty"><strong>No messages yet</strong>Chat with everyone on this service. ${S.settings.vapid_public_key ? 'Crew on this service get a notification.' : ''}</div><div class="chat"></div>`;
   let html = '', lastDay = '', lastUser = null, lastTime = 0;
   S.messages.forEach(m => {
@@ -889,8 +994,8 @@ async function notify(body, loud){
     return data;
   } catch (e) { if (loud) toast('Notifications aren’t set up yet. See More, then Notification rules.'); return null; }
 }
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = IS_IOS;
+const isStandalone = STANDALONE;
 const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 const u8ToB64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function setupPush(){
@@ -957,6 +1062,15 @@ function pageNotify(){
     'ios-install': 'On iPhone, add the app to your Home Screen first: tap Share, then “Add to Home Screen”, then open LifeGen PM from your Home Screen.',
     unsupported: 'This browser can’t show notifications. Try Chrome on Android, or Safari on iPhone after adding to Home Screen.', unknown: 'Checking…'
   }[st];
+  if (IS_ANDROID && !STANDALONE && st !== 'on') return pageHead('Notifications') + `
+    <div class="card"><h3>Turn on from the app</h3>
+      <p style="margin:0 0 12px">On Android, notifications need to be turned on inside the installed <b>LifeGen PM</b> app, not the browser.</p>
+      <ol class="steps">
+        <li><span class="n">1</span><div>${installPrompt ? 'Install the app with the button below' : `Not installed yet? Tap the ${SAMSUNG_BROWSER ? '≡ menu › <b>Add page to › Home screen</b>' : `menu ${IC.dots} › <b>Install app</b>`}`}</div></li>
+        <li><span class="n">2</span><div>Open <b>LifeGen PM</b> from your home screen</div></li>
+        <li><span class="n">3</span><div>Go to <b>More › Notifications</b> and tap <b>Turn on</b></div></li>
+      </ol>
+      ${installPrompt ? '<button class="btn go" data-act="installApp">Install app</button>' : ''}</div>`;
   return pageHead('Notifications') + `
     <div class="card"><h3>This device</h3><p style="margin:0 0 12px">${status}</p>
       ${!ready ? '<p class="small">An admin needs to finish setup in More, then Notification rules.</p>'
@@ -988,6 +1102,245 @@ function pageRules(){
         <p class="small" style="margin-bottom:0">Copy both into Supabase first. The private key disappears when you leave this page.</p>`
       : `<button class="btn ${ready?'ghost':''}" data-act="genKeys">${ready ? 'Make new keys' : 'Generate keys'}</button>`}
     </div>`;
+}
+
+/* ---------- Onboarding ---------- */
+const IC = {
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>',
+  add:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>'
+};
+function onboardingStep(){
+  if (IS_MOBILE && !STANDALONE && !localStorage.getItem('pm.ob.install')) return 'install';
+  if ((STANDALONE || !IS_MOBILE) && S.settings.vapid_public_key && S.push.state === 'off' && !localStorage.getItem('pm.ob.notify')) return 'notify';
+  return null;
+}
+function batteryTips(){
+  const tips = {
+    Xiaomi: ['Open <b>Settings › Apps › Manage apps › Chrome</b>', 'Turn on <b>Autostart</b>', 'Battery saver: <b>No restrictions</b>', 'Open recent apps and tap the 🔒 on Chrome so it isn’t cleared'],
+    Samsung: ['Open <b>Settings › Apps › Chrome › Battery</b>', 'Choose <b>Unrestricted</b>', 'In <b>Settings › Battery › Background usage limits</b>, make sure Chrome isn’t a sleeping app'],
+    Oppo: ['Open <b>Settings › Apps › App management › Chrome</b>', 'Battery usage: allow <b>background activity</b> and <b>auto launch</b>'],
+    Vivo: ['Open <b>Settings › Battery › Background power consumption</b>', 'Set Chrome to <b>Allow</b>', 'In i Manager › App manager › Autostart, turn Chrome <b>on</b>'],
+    Huawei: ['Open <b>Settings › Battery › App launch › Chrome</b>', 'Choose <b>Manage manually</b> and turn all three switches on'],
+    '': ['Open <b>Settings › Apps › Chrome › Battery</b>', 'Choose <b>Unrestricted</b> (or turn off battery optimisation)']
+  };
+  return tips[BRAND] || tips[''];
+}
+function viewOnboard(){
+  const step = S.onboard, dots = n => `<div class="dots">${[1,2].map(i => `<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+  const head = `<img class="appicon" src="icon-192.png" alt="">`;
+  if (step === 'install' && IS_IOS) return `<div class="ob">${dots(1)}${head}
+    <h1>Add LifeGen PM to your Home Screen</h1>
+    <p>It opens like a normal app, and it’s the only way an iPhone can send you notifications.</p>
+    <ol class="steps">
+      <li><span class="n">1</span><div>Tap <b>Share</b> ${IC.share} ${IOS_BROWSER==='Safari' ? 'at the bottom of Safari' : `next to the address bar in ${IOS_BROWSER}`}</div></li>
+      <li><span class="n">2</span><div>Scroll down and tap <b>Add to Home Screen</b> ${IC.add}</div></li>
+      <li><span class="n">3</span><div>Tap <b>Add</b> at the top right</div></li>
+      <li><span class="n">4</span><div>Open <b>LifeGen PM</b> from your Home Screen and sign in once more</div></li>
+    </ol>
+    ${IOS_BROWSER !== 'Safari' ? '<p class="small">Don’t see Add to Home Screen? Copy the link and open it in Safari.</p>' : ''}
+    <div class="grow"></div><button class="btn ghost" data-ob="later">Maybe later</button></div>`;
+  if (step === 'install') return `<div class="ob">${dots(1)}${head}
+    <h1>Install LifeGen PM</h1>
+    <p>Get it on your home screen so it opens like a normal app and can send you notifications.</p>
+    ${installPrompt ? `<button class="bigbtn" data-ob="install">Install app</button>` : `<ol class="steps">
+      <li><span class="n">1</span><div>Tap the ${SAMSUNG_BROWSER ? '<b>≡ menu</b> at the bottom' : `<b>menu</b> ${IC.dots} at the top right`}</div></li>
+      <li><span class="n">2</span><div>Tap ${SAMSUNG_BROWSER ? '<b>Add page to › Home screen</b>' : '<b>Install app</b> or <b>Add to Home screen</b>'}</div></li>
+      <li><span class="n">3</span><div>Tap <b>Install</b>, then open <b>LifeGen PM</b> from your home screen</div></li>
+    </ol>`}
+    <div class="grow"></div><button class="btn ghost" data-ob="later">Maybe later</button></div>`;
+  if (step === 'installed') return `<div class="ob">${dots(1)}${head}
+    <h1>Installed 🎉</h1>
+    <p>Now open <b>LifeGen PM</b> from your home screen. You’ll turn on notifications there, so they come from the app itself.</p>
+    <ol class="steps">
+      <li><span class="n">1</span><div>Go to your <b>home screen</b> or app drawer</div></li>
+      <li><span class="n">2</span><div>Tap the <b>LifeGen PM</b> icon <img src="icon-192.png" alt="" style="width:22px;height:22px;border-radius:5px;vertical-align:-6px"></div></li>
+    </ol>
+    <div class="grow"></div><button class="btn ghost" data-ob="done">Keep using the browser for now</button></div>`;
+  if (step === 'notify') return `<div class="ob">${dots(2)}${head}
+    <h1>Turn on notifications</h1>
+    <p>Get a ping when you’re put on a service and when the crew messages. Only for services you’re on, so no spam.</p>
+    <div class="grow"></div>
+    <button class="bigbtn" data-ob="pushOn">Turn on notifications</button>
+    <button class="btn ghost" data-ob="notNow">Not now</button></div>`;
+  if (step === 'battery') return `<div class="ob">${dots(2)}${head}
+    <h1>One more thing${BRAND ? ` for ${BRAND} phones` : ''}</h1>
+    <p>${BRAND ? `${BRAND} phones` : 'Many Android phones'} pause apps to save battery, which silently blocks notifications. Takes 30 seconds:</p>
+    <ol class="steps">${batteryTips().map((t,i) => `<li><span class="n">${i+1}</span><div>${t}</div></li>`).join('')}</ol>
+    <div class="grow"></div><button class="bigbtn" data-ob="done">Done</button></div>`;
+  return '';
+}
+document.getElementById('app').addEventListener('click', async e => {
+  const b = e.target.closest('[data-ob]'); if (!b) return;
+  const a = b.dataset.ob;
+  if (a === 'later') { localStorage.setItem('pm.ob.install', 'later'); S.onboard = onboardingStep(); return render(); }
+  if (a === 'install' && installPrompt) {
+    installPrompt.prompt(); const c = await installPrompt.userChoice; installPrompt = null;
+    if (c.outcome === 'accepted') { localStorage.setItem('pm.ob.install', 'done'); S.onboard = 'installed'; }
+    return render();
+  }
+  if (a === 'toNotify') { S.onboard = onboardingStep() || null; return render(); }
+  if (a === 'notNow') { localStorage.setItem('pm.ob.notify', 'later'); S.onboard = null; return render(); }
+  if (a === 'pushOn') {
+    await enablePush();
+    if (S.push.state === 'on') { localStorage.setItem('pm.ob.notify', 'done'); S.onboard = IS_ANDROID ? 'battery' : null; }
+    return render();
+  }
+  if (a === 'done') { S.onboard = null; return render(); }
+});
+
+/* ---------- RDS ---------- */
+const toMin = t => { const m = String(t||'').trim().match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i); if (!m) return null; let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12; return h*60 + +m[2]; };
+const fromMin = n => { n = ((n % 1440) + 1440) % 1440; const h = Math.floor(n/60), mm = n % 60; return `${h%12||12}:${String(mm).padStart(2,'0')}${h<12?'AM':'PM'}`; };
+const longDate = d => new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+const ordinalDate = d => { const x = new Date(d+'T00:00:00'), n = x.getDate(), suf = (n%100>=11&&n%100<=13) ? 'th' : ({1:'st',2:'nd',3:'rd'}[n%10]||'th'); return `${n}${suf} ${x.toLocaleDateString('en-GB',{month:'long'})} ${x.getFullYear()}`; };
+function notesHTML(notes){
+  return (notes||'').split('\n').filter(l => l.trim()).map(l => {
+    let t = l, cls = '';
+    if (t.startsWith('!')) { cls = 'red'; t = t.slice(1); } else if (/\bTBC\b/.test(t)) cls = 'red';
+    const hl = /\blights?\b[^\n]*(%|\bcue\b)/i.test(t);
+    return `<div class="note ${cls}">${hl ? `<span class="note hl">${linkify(t)}</span>` : linkify(t)}</div>`;
+  }).join('');
+}
+const blankDoc = () => ({ title:'LIFEGEN SERVICE – RDS', venue:'SUNDAY, SMCC', sections:[{name:'PRE-SERVICE', rows:[]},{name:'SERVICE', rows:[]}], calltimes:[], roles:[], lineup:{ intro:'Hi everyone! Here’s our amazing serving team line up for LifeGen Service this Sunday, {date}. Looking forward to serve with y’all!', lines:[] } });
+function pmsFromTeam(){
+  const head = S.roles.find(r => /pm head/i.test(r.name)), heads = [], assists = [];
+  S.eventRoles.forEach(er => { if (!er.user_id) return; (er.role_id === head?.id ? heads : assists).push(profName(er.user_id)); });
+  const H = [...new Set(heads)]; return { heads: H, assists: [...new Set(assists)].filter(n => !H.includes(n)) };
+}
+function applyTeamToDoc(doc){
+  const { heads, assists } = pmsFromTeam(); if (!heads.length && !assists.length) return false;
+  const setRole = (name, val) => { const r = doc.roles.find(x => x.role.toUpperCase() === name); if (r) r.names = val; else doc.roles.push({ role:name, names:val }); };
+  if (heads.length) setRole('PROGRAM MANAGER', heads.join(', '));
+  if (assists.length) setRole('PM ASSIST', assists.join(', '));
+  const sd = (doc.roles.find(x => x.role.toUpperCase() === 'SHOW DIRECTOR')?.names || '').split(',').map(x=>x.trim()).filter(Boolean);
+  const ct = doc.calltimes.find(c => /\bPMs?\b/i.test(c.group)); if (ct) ct.names = [...sd, ...heads, ...assists].join(', ');
+  const ln = doc.lineup?.lines?.find(l => /program manager/i.test(l.label)); if (ln) ln.names = [...heads, ...assists].join(', ');
+  return true;
+}
+function viewRds(){
+  const ev = S.events.find(e => e.id === S.eventId);
+  if (!S.rdsLoaded) return '<div class="empty">Loading…</div>';
+  if (!S.rds) return `<div class="card"><h3>No RDS yet for this service</h3><p class="small" style="margin-top:-4px">Start from last week’s, then edit what changed. Times, roles and PMs carry over, and PMs fill in from Team & roles.</p>
+    <div style="display:grid;gap:8px"><button class="btn go" data-act="rdsCreate" data-src="last">Start from last week’s RDS</button>
+    <button class="btn ghost" data-act="rdsCreate" data-src="template">Start from the template</button>
+    <button class="btn ghost" data-act="rdsCreate" data-src="blank">Start blank</button></div></div>`;
+  const d = S.rds.doc, edit = S.rdsEdit;
+  const today = ev && ev.event_date === todayISO(), nowM = new Date().getHours()*60 + new Date().getMinutes();
+  let nowKey = null;
+  if (today && !edit) d.sections.forEach((sec, si) => sec.rows.forEach((r, ri) => { const t = toMin(r.time); if (t !== null && t <= nowM) nowKey = `${si}.${ri}`; }));
+  const head = `<div class="card"><div class="rds-head"><div>${edit ? `<input type="text" value="${esc(d.title)}" data-act="rdsField" data-path="title" style="font-weight:800;margin-bottom:6px">` : `<h3>${esc(d.title)}</h3>`}
+      <div class="small" style="font-weight:700;color:var(--ink)">${ev ? esc(longDate(ev.event_date).toUpperCase()) : ''}</div>
+      ${edit ? `<input type="text" value="${esc(d.venue)}" data-act="rdsField" data-path="venue" style="margin-top:6px">` : `<div class="small">${esc(d.venue)}</div>`}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ${edit?'go':'ghost'} sm" data-act="rdsEdit">${edit ? 'Done' : 'Edit'}</button><button class="btn ghost sm" data-act="rdsPrint">PDF</button></div></div>
+    ${S.rdsStale ? '<div class="notice" style="margin-top:10px"><b>Someone else changed the RDS.</b><button class="btn sm" data-act="rdsReload">Load theirs</button></div>' : ''}
+    ${edit ? `<div class="bar"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-act="ripple" ${S.ripple?'checked':''}> Changing a time moves the rows after it too</label>
+      <button class="btn ghost sm" data-act="rdsFillPMs">Fill PMs from Team</button>${isAdmin() ? '<button class="btn ghost sm" data-act="rdsSaveDefault">Save as template</button>' : ''}</div>
+      <p class="small" style="margin-bottom:0">Start a note line with ! to make it red. Lines mentioning lights with % or cue are highlighted automatically.</p>`
+      : `<div class="small" style="margin-top:8px">Updated by ${esc(profName(S.rds.updated_by))}, ${esc(doneWhen(S.rds.updated_at))}</div>`}</div>`;
+  const secs = d.sections.map((sec, si) => `<div class="rds-sec">${edit ? `<div style="display:flex;gap:6px"><input type="text" value="${esc(sec.name)}" data-act="rdsField" data-path="sections.${si}.name"><button class="btn danger sm" data-act="rdsSecDel" data-i="${si}" aria-label="Delete section">✕</button></div>` : esc(sec.name)}</div>
+    <div class="card" style="padding:0;margin-top:8px;overflow:hidden">${sec.rows.map((r, ri) => edit ? `<div class="rds-edit">
+        <div class="two"><input type="text" value="${esc(r.time)}" placeholder="1:30PM" data-act="rdsField" data-path="sections.${si}.rows.${ri}.time"><input type="text" value="${esc(r.dur)}" placeholder="Duration e.g. 10m" data-act="rdsField" data-path="sections.${si}.rows.${ri}.dur"></div>
+        <input type="text" value="${esc(r.title)}" placeholder="Program" data-act="rdsField" data-path="sections.${si}.rows.${ri}.title" style="font-weight:650">
+        <textarea placeholder="Notes, one per line" data-act="rdsField" data-path="sections.${si}.rows.${ri}.notes">${esc(r.notes)}</textarea>
+        <input type="text" value="${esc(r.pic)}" placeholder="PIC" data-act="rdsField" data-path="sections.${si}.rows.${ri}.pic">
+        <div class="toggles"><label><input type="checkbox" data-act="rdsField" data-path="sections.${si}.rows.${ri}.key" ${r.key?'checked':''}> Bold</label><label><input type="checkbox" data-act="rdsField" data-path="sections.${si}.rows.${ri}.band" ${r.band?'checked':''}> Blue (call time)</label></div>
+        <div class="bar" style="margin-top:0"><button class="btn ghost sm" data-act="rdsRow" data-op="up" data-i="${si}.${ri}" ${ri===0?'disabled':''}>↑</button><button class="btn ghost sm" data-act="rdsRow" data-op="down" data-i="${si}.${ri}" ${ri===sec.rows.length-1?'disabled':''}>↓</button><button class="btn ghost sm" data-act="rdsRow" data-op="add" data-i="${si}.${ri}">+ Row below</button><button class="btn danger sm" data-act="rdsRow" data-op="del" data-i="${si}.${ri}">Delete</button></div>
+      </div>` : `<div class="rds-row ${r.band?'band':''} ${nowKey===`${si}.${ri}`?'now':''}">
+        <div><div class="tm">${esc(r.time)}</div>${r.dur ? `<div class="du">${esc(r.dur)}</div>` : ''}</div>
+        <div><div class="ti ${r.key?'key':''}">${esc(r.title)}${nowKey===`${si}.${ri}`?'<span class="nowpill">NOW</span>':''}</div>${notesHTML(r.notes)}${r.pic ? `<div class="pic">👤 ${esc(r.pic)}</div>` : ''}</div>
+      </div>`).join('') || '<div class="rds-row small">No rows yet.</div>'}
+      ${edit ? `<div style="padding:10px 12px"><button class="btn ghost sm" data-act="rdsRow" data-op="add" data-i="${si}.${sec.rows.length-1}">+ Add row</button></div>` : ''}</div>`).join('');
+  const calls = `<div class="rds-sec">CALL TIME</div><div class="card" style="margin-top:8px">${edit
+    ? d.calltimes.map((c,i) => `<div class="mini-row"><input type="text" value="${esc(c.time)}" data-act="rdsField" data-path="calltimes.${i}.time"><input type="text" value="${esc(c.group)}" data-act="rdsField" data-path="calltimes.${i}.group"><input type="text" value="${esc(c.names)}" data-act="rdsField" data-path="calltimes.${i}.names"><button class="btn danger sm" data-act="rdsListDel" data-list="calltimes" data-i="${i}" aria-label="Delete">✕</button></div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="calltimes">+ Add call time</button></div>'
+    : `<div class="kvrds">${d.calltimes.map(c => `<b>${esc(c.time)}</b><div><span style="font-weight:650">${esc(c.group)}</span><div class="small">${esc(c.names)}</div></div>`).join('')}</div>`}</div>`;
+  const roles = `<div class="rds-sec">ROLES</div><div class="card" style="margin-top:8px">${edit
+    ? d.roles.map((r,i) => `<div class="mini-row two"><input type="text" value="${esc(r.role)}" data-act="rdsField" data-path="roles.${i}.role"><input type="text" value="${esc(r.names)}" data-act="rdsField" data-path="roles.${i}.names"><button class="btn danger sm" data-act="rdsListDel" data-list="roles" data-i="${i}" aria-label="Delete">✕</button></div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="roles">+ Add role</button></div>'
+    : `<div class="kvrds">${d.roles.map(r => `<b>${esc(r.role)}</b><div>${esc(r.names)}</div>`).join('')}</div>`}</div>`;
+  return head + secs + (edit ? '<div class="bar"><button class="btn ghost sm" data-act="rdsSecAdd">+ Add section</button></div>' : '') + calls + roles;
+}
+function getPath(obj, path){ return path.split('.').reduce((o,k) => o?.[k], obj); }
+function setPath(obj, path, val){ const ks = path.split('.'), last = ks.pop(); const o = ks.reduce((o,k) => o[k], obj); o[last] = val; }
+function saveRdsSoon(){ clearTimeout(S.rdsTimer); S.rdsTimer = setTimeout(saveRds, 600); }
+async function saveRds(){
+  if (!S.rds) return;
+  const row = { event_id:S.eventId, doc:S.rds.doc, updated_by:S.me.id, updated_at:new Date().toISOString() };
+  const { error } = await sb.from('rds').upsert(row);
+  if (!fail(error, 'RDS not saved')) Object.assign(S.rds, row);
+}
+async function createRds(src){
+  const ev = S.events.find(e => e.id === S.eventId); let doc = null;
+  if (src === 'last') {
+    const earlier = S.events.filter(e => e.event_date < ev.event_date || (e.event_date === ev.event_date && e.id !== ev.id)).sort((a,b) => b.event_date.localeCompare(a.event_date));
+    const same = earlier.filter(e => e.template_id === ev.template_id), ids = (same.length ? same : earlier).map(e => e.id).slice(0, 20);
+    if (ids.length) { const { data } = await sb.from('rds').select('event_id, doc').in('event_id', ids); const best = ids.map(id => (data||[]).find(r => r.event_id === id)).find(Boolean); if (best) doc = best.doc; }
+    if (!doc) toast('No earlier RDS found, using the template.');
+  }
+  if (!doc && src !== 'blank' && ev.template_id) { const { data } = await sb.from('templates').select('rds').eq('id', ev.template_id).maybeSingle(); doc = data?.rds || null; }
+  doc = JSON.parse(JSON.stringify(doc || blankDoc()));
+  doc.lineup = doc.lineup || blankDoc().lineup;
+  const filled = applyTeamToDoc(doc);
+  S.rds = { event_id:S.eventId, doc, updated_by:S.me.id, updated_at:new Date().toISOString() }; S.rdsEdit = true;
+  await saveRds(); toast(filled ? 'RDS created. PMs filled in from Team & roles.' : 'RDS created. Edit what changed this week.'); render();
+}
+function printRds(){
+  const ev = S.events.find(e => e.id === S.eventId), d = S.rds.doc;
+  const notes = n => (n||'').split('\n').filter(l => l.trim()).map(l => { let t = l, red = l.startsWith('!') || /\bTBC\b/.test(l); if (l.startsWith('!')) t = l.slice(1); const hl = /\blights?\b[^\n]*(%|\bcue\b)/i.test(t); return `<div class="${red?'red':''}">${hl ? `<span class="hl">${esc(t)}</span>` : esc(t)}</div>`; }).join('');
+  const sec = (s, i) => `<h4 class="${i===1?'':''}">${esc(s.name)}</h4><table><thead><tr><th>TIME</th><th>DUR.</th><th>PROGRAM</th><th>PIC</th></tr></thead><tbody>${s.rows.map(r => `<tr class="${r.band?'band':''}"><td class="tm">${esc(r.time)}</td><td class="c">${esc(r.dur||'-')}</td><td><div class="${r.key?'b':''}">${esc(r.title)}</div>${notes(r.notes)}</td><td class="c">${esc(r.pic||'-')}</td></tr>`).join('')}</tbody></table>`;
+  const half = Math.ceil(d.roles.length/2), L = d.roles.slice(0, half), R = d.roles.slice(half);
+  document.getElementById('print').innerHTML = `<div class="logo">L I F E<br>G E N</div><div style="clear:both;height:8px"></div>
+    <table class="ph"><tr><td>${esc(d.title)}</td><td class="d">${esc(longDate(ev.event_date).toUpperCase())}<br>${esc(d.venue)}</td></tr></table>
+    ${d.sections.map((s,i) => (i>0 ? '<div class="pg"></div>' : '') + sec(s,i)).join('')}
+    <div class="pg"></div><h4>CALL TIME</h4><table><thead><tr><th>TIME</th><th>PROGRAM</th><th>PIC</th></tr></thead><tbody>${d.calltimes.map(c => `<tr><td class="tm">${esc(c.time)}</td><td class="b">${esc(c.group)}</td><td class="c">${esc(c.names)}</td></tr>`).join('')}</tbody></table>
+    <div class="pg"></div><h4>ROLES</h4><table><tbody>${L.map((r,i) => `<tr><td class="b">${esc(r.role)}</td><td>${esc(r.names)}</td><td class="b">${esc(R[i]?.role||'')}</td><td>${esc(R[i]?.names||'')}</td></tr>`).join('')}</tbody></table>`;
+  const old = document.title; document.title = `${ev.event_date.replaceAll('-','')} - LGS - RDS`;
+  window.print(); setTimeout(() => document.title = old, 1000);
+}
+
+/* ---------- Telegram line-up ---------- */
+function handleFor(name){
+  const n = name.trim().toLowerCase(); if (!n) return null;
+  const all = [...S.contacts.map(c => ({ name:c.name, tg:c.telegram })), ...S.profiles.map(p => ({ name:p.name, tg:p.telegram }))].filter(x => x.tg);
+  let m = all.find(x => x.name.toLowerCase() === n);
+  if (!m && !n.includes(' ')) { const c = all.filter(x => x.name.toLowerCase().split(' ')[0] === n); if (new Set(c.map(x => x.tg.toLowerCase())).size === 1) m = c[0]; }
+  if (!m && n.includes(' ')) { const c = all.filter(x => x.name.toLowerCase() === n.split(' ')[0]); if (new Set(c.map(x => x.tg.toLowerCase())).size === 1) m = c[0]; }  // "Kenzy Wong" matches a "Kenzy" entry
+  return m ? m.tg.replace(/^@/, '') : null;
+}
+function tagNames(str, missing){
+  return String(str||'').split(/(\s*,\s*|\s+&\s+|\s+and\s+)/).map((part, i) => {
+    if (i % 2 === 1) return /&/.test(part) ? ' & ' : / and /.test(part) ? ' and ' : ' ';
+    const t = part.trim(); if (!t) return '';
+    if (t.startsWith('@')) return t;
+    const h = handleFor(t); if (!h) { missing.add(t); return t; } return '@' + h;
+  }).join('');
+}
+function lineupText(missing = new Set()){
+  const ev = S.events.find(e => e.id === S.eventId), lu = S.rds?.doc?.lineup; if (!lu) return '';
+  const lines = lu.lines.map(l => `${l.gap ? '\n' : ''}${l.label}: ${tagNames(l.names, missing)}`);
+  return `${lu.intro.replaceAll('{date}', ev ? ordinalDate(ev.event_date) : '')}\n\n${lines.join('\n')}`;
+}
+function viewLineup(){
+  if (!S.rdsLoaded) return '<div class="empty">Loading…</div>';
+  if (!S.rds) return `<div class="empty"><strong>Create the RDS first</strong>The line-up is built from the RDS.<div class="bar" style="justify-content:center"><button class="btn" data-act="sheetView" data-k="rds">Go to RDS</button></div></div>`;
+  const missing = new Set(), text = lineupText(missing), lu = S.rds.doc.lineup;
+  const preview = esc(text).replace(/@[A-Za-z0-9_]{3,}/g, m => `<span class="tag">${m}</span>`);
+  const miss = [...missing].filter(n => !/^(pr|ps|pastor|lg)\b/i.test(n));
+  return `<div class="card"><h3>Telegram line-up message</h3>
+      <div class="tgmsg">${preview}</div>
+      <div class="bar"><button class="btn go" data-act="tgCopy">Copy</button>${navigator.share ? '<button class="btn ghost" data-act="tgShare">Share</button>' : ''}<a class="btn ghost" href="tg://msg?text=${encodeURIComponent(text)}">Open Telegram</a></div>
+      <p class="small" style="margin-bottom:0">Names turn into @tags automatically. Paste into the group and Telegram notifies each tagged person.</p></div>
+    ${miss.length ? `<div class="card"><h3>No Telegram username yet</h3><p class="small" style="margin-top:-4px">These names stay as plain text. Add a username to tag them.</p>
+      ${miss.map(n => `<div class="mini-row two"><b style="font-size:14px">${esc(n)}</b><input type="text" placeholder="@username" data-act="addHandle" data-name="${esc(n)}" autocapitalize="off"><span></span></div>`).join('')}</div>` : ''}
+    <div class="card"><h3>Edit the line-up</h3>
+      <label class="small" style="display:grid;gap:4px">Intro ({date} fills in automatically)<textarea data-act="rdsField" data-path="lineup.intro" rows="3">${esc(lu.intro)}</textarea></label>
+      ${lu.lines.map((l,i) => `<div class="mini-row two" style="grid-template-columns:1fr 1.6fr auto 34px"><input type="text" value="${esc(l.label)}" data-act="rdsField" data-path="lineup.lines.${i}.label"><input type="text" value="${esc(l.names)}" data-act="rdsField" data-path="lineup.lines.${i}.names"><label class="small" style="display:flex;gap:4px;align-items:center" title="Blank line before"><input type="checkbox" data-act="rdsField" data-path="lineup.lines.${i}.gap" ${l.gap?'checked':''}>Gap</label><button class="btn danger sm" data-act="rdsListDel" data-list="lineup.lines" data-i="${i}" aria-label="Delete">✕</button></div>`).join('')}
+      <div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="lineup.lines">+ Add line</button><button class="btn ghost sm" data-act="lineupFill">Fill from RDS roles</button></div></div>`;
+}
+function pageContacts(){
+  return pageHead('Telegram usernames') + `<p class="small">Used to turn names in the line-up into @tags. People can also add their own under More, then Your account.</p>
+    <div class="card"><form id="contactAdd" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px"><input type="text" name="name" placeholder="Name as in the RDS" required><input type="text" name="tg" placeholder="@username" autocapitalize="off" required><button class="btn">Add</button></form></div>
+    <div class="card list">${S.contacts.map(c => `<div class="item"><span style="flex:1;font-weight:650">${esc(c.name)}</span><input type="text" value="${esc(c.telegram ? '@'+c.telegram : '')}" data-act="contactTg" data-id="${c.id}" style="flex:1" autocapitalize="off"><button class="btn danger sm" data-act="contactDel" data-id="${c.id}" aria-label="Delete">✕</button></div>`).join('') || '<span class="small">None yet.</span>'}
+      ${S.profiles.filter(p => p.telegram).map(p => `<div class="item"><span style="flex:1;font-weight:650">${esc(p.name)}</span><span class="small" style="flex:1">@${esc(p.telegram)} (from their account)</span></div>`).join('')}</div>`;
 }
 
 /* ---------- Photos ---------- */
@@ -1063,11 +1416,40 @@ $app.addEventListener('click', async e => {
   if (act==='tplSec') { S.tplSec = S.tplSec===+id ? null : +id; S.editTT = null; return render(); }
   if (act==='editTT') { S.editTT = S.editTT===+id ? null : +id; return render(); }
   if (act==='newTpl') { S.newTpl = !S.newTpl; return render(); }
+  if (act==='sheetView') { S.sheetView = el.dataset.k; S.tab = 'sheet'; scrollTo(0,0); return render(); }
+  if (act==='rdsCreate') { el.disabled = true; return createRds(el.dataset.src); }
+  if (act==='rdsEdit') { if (S.rdsEdit) { clearTimeout(S.rdsTimer); await saveRds(); } S.rdsEdit = !S.rdsEdit; S.rdsStale = false; return render(); }
+  if (act==='rdsReload') { const { data } = await sb.from('rds').select('*').eq('event_id', S.eventId).maybeSingle(); S.rds = data; S.rdsStale = false; return render(); }
+  if (act==='rdsPrint') return printRds();
+  if (act==='rdsFillPMs') { if (applyTeamToDoc(S.rds.doc)) { saveRdsSoon(); toast('PMs filled in from Team & roles'); } else toast('Set roles in Team & roles first'); return render(); }
+  if (act==='rdsSaveDefault') { const ev = S.events.find(e => e.id === S.eventId); if (!ev?.template_id) return; if (!confirm('Use this RDS as the starting point for new services from this template?')) return; if (await saveRow('templates', ev.template_id, { rds: S.rds.doc })) toast('Saved as the template RDS'); return; }
+  if (act==='rdsRow') {
+    const [si, ri] = el.dataset.i.split('.').map(Number), rows = S.rds.doc.sections[si].rows, op = el.dataset.op;
+    if (op === 'up' && ri > 0) [rows[ri-1], rows[ri]] = [rows[ri], rows[ri-1]];
+    if (op === 'down' && ri < rows.length-1) [rows[ri+1], rows[ri]] = [rows[ri], rows[ri+1]];
+    if (op === 'add') rows.splice(ri+1, 0, { time: rows[ri]?.time || '', dur:'', title:'', notes:'', pic:'', key:false, band:false });
+    if (op === 'del') { if (!confirm('Delete this row?')) return; rows.splice(ri, 1); }
+    saveRdsSoon(); return render();
+  }
+  if (act==='rdsSecAdd') { const name = prompt('Section name'); if (!name) return; S.rds.doc.sections.push({ name:name.trim().toUpperCase(), rows:[] }); saveRdsSoon(); return render(); }
+  if (act==='rdsSecDel') { if (!confirm('Delete this section and its rows?')) return; S.rds.doc.sections.splice(+el.dataset.i, 1); saveRdsSoon(); return render(); }
+  if (act==='rdsListAdd') { const list = getPath(S.rds.doc, el.dataset.list); list.push(el.dataset.list==='calltimes' ? { time:'', group:'', names:'' } : el.dataset.list==='roles' ? { role:'', names:'' } : { label:'', names:'', gap:false }); saveRdsSoon(); return render(); }
+  if (act==='rdsListDel') { getPath(S.rds.doc, el.dataset.list).splice(+el.dataset.i, 1); saveRdsSoon(); return render(); }
+  if (act==='lineupFill') {
+    const d = S.rds.doc, get = k => d.roles.filter(r => k.includes(r.role.toUpperCase())).map(r => r.names).filter(Boolean).join(', ');
+    const map = { 'speaker':['SPEAKER'], 'service director':['SERVICE DIRECTOR'], 'prayer leader':['PRAYER LEADER'], 'show director':['SHOW DIRECTOR'], 'program manager':['PROGRAM MANAGER','PM ASSIST'], 'worship leader':['WORSHIP LEADER'] };
+    d.lineup.lines.forEach(l => { const k = map[l.label.trim().toLowerCase()]; if (k) { const v = get(k); if (v) l.names = v; } });
+    saveRdsSoon(); toast('Filled from the RDS roles'); return render();
+  }
+  if (act==='tgCopy') { try { await navigator.clipboard.writeText(lineupText()); toast('Copied. Paste it into the Telegram group.'); } catch { toast('Couldn’t copy. Long-press the message to copy it.'); } return; }
+  if (act==='tgShare') { try { await navigator.share({ text: lineupText() }); } catch {} return; }
+  if (act==='contactDel') { if (!confirm('Remove this username?')) return; const { error } = await sb.from('contacts').delete().eq('id', +id); if (!fail(error)) { S.contacts = S.contacts.filter(c => c.id !== +id); render(); } return; }
   if (act==='goNotify') { S.tab = 'more'; S.sub = 'notify'; refreshPushState(); scrollTo(0,0); return render(); }
   if (act==='goTeam') { S.tab = 'more'; S.sub = 'team'; scrollTo(0,0); return render(); }
   if (act==='alertAll') { const r = await notify({ type:'assign', event_id:S.eventId }, true); if (r) toast(r.sent ? `Reminder sent to ${r.people} ${r.people===1?'person':'people'}` : 'Nobody to notify yet. People need to turn on notifications first.'); return; }
   if (act==='delMsg') { if (!confirm('Delete this message for everyone?')) return; const { error } = await sb.from('chat_messages').delete().eq('id', id); if (!fail(error, 'Couldn’t delete')) { S.messages = S.messages.filter(x=>x.id!==id); render(); } return; }
   if (act==='pushOn') return enablePush();
+  if (act==='installApp' && installPrompt) { installPrompt.prompt(); const c = await installPrompt.userChoice; installPrompt = null; if (c.outcome === 'accepted') { localStorage.setItem('pm.ob.install','done'); toast('Installed. Open LifeGen PM from your home screen.'); } return render(); }
   if (act==='pushOff') return disablePush();
   if (act==='pushTest') {
     const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
@@ -1186,6 +1568,35 @@ $app.addEventListener('change', async e => {
   }
   if (act==='roleName') { const v = el.value.trim(); if (!v) return render(); if (await saveRow('roles', +id, {name:v})) { S.roles.find(r=>r.id===+id).name = v; toast('Saved'); } return; }
   if (act==='inviteCode') { S.inviteCode = el.value; return render(); }
+  if (act==='rdsField') {
+    const path = el.dataset.path, val = el.type === 'checkbox' ? el.checked : el.value;
+    const old = getPath(S.rds.doc, path);
+    setPath(S.rds.doc, path, val);
+    const tm = path.match(/^sections\.(\d+)\.rows\.(\d+)\.time$/);
+    if (tm && S.ripple) {
+      const a = toMin(old), b = toMin(val);
+      if (a !== null && b !== null && a !== b) {
+        const fixed = toMin(val) === null ? val : fromMin(b); setPath(S.rds.doc, path, fixed);
+        let after = false; S.rds.doc.sections.forEach((sec, si) => sec.rows.forEach((r, ri) => {
+          if (si === +tm[1] && ri === +tm[2]) { after = true; return; }
+          if (after) { const t = toMin(r.time); if (t !== null) r.time = fromMin(t + (b - a)); }
+        }));
+        toast(`Later rows moved ${b > a ? 'later' : 'earlier'} by ${Math.abs(b - a)} min`);
+        saveRdsSoon(); S.pendingRender = true; return;
+      }
+    }
+    saveRdsSoon();
+    if (path.startsWith('lineup')) { if (el.type === 'checkbox') render(); else S.pendingRender = true; }
+    return;
+  }
+  if (act==='ripple') { S.ripple = el.checked; return; }
+  if (act==='myTelegram') { const v = el.value.trim().replace(/^@/, '') || null; const { error } = await sb.from('profiles').update({ telegram:v }).eq('id', S.me.id); if (!fail(error)) { S.me.telegram = v; toast('Saved'); } return; }
+  if (act==='addHandle' || act==='contactTg') {
+    const v = el.value.trim().replace(/^@/, ''); if (!v) return;
+    const q = act==='addHandle' ? sb.from('contacts').upsert({ name: el.dataset.name, telegram: v }, { onConflict:'name' }).select().single() : sb.from('contacts').update({ telegram: v }).eq('id', +id).select().single();
+    const { data, error } = await q; if (!fail(error)) { upsertBy(S.contacts, data); toast(`Saved @${v}`); render(); }
+    return;
+  }
   if (act==='pref') { const patch = { [f]: el.checked }; const { error } = await sb.from('profiles').update(patch).eq('id', S.me.id); if (!fail(error)) { Object.assign(S.me, patch); toast('Saved'); } return; }
   if (act==='rule') {
     const r = rulesNow();
@@ -1217,6 +1628,12 @@ $app.addEventListener('submit', async e => {
     const { data: evs } = await sb.from('events').select('*').order('event_date', {ascending:false}).limit(40);
     S.events = evs || S.events; S.eventId = data; S.tab = 'more'; S.sub = 'team'; toast('Service created. Check the roles.');
     return loadEvent();
+  }
+  if (e.target.id === 'contactAdd') {
+    const name = fd.get('name').trim(), tg = fd.get('tg').trim().replace(/^@/, ''); if (!name || !tg) return;
+    const { data, error } = await sb.from('contacts').upsert({ name, telegram: tg }, { onConflict:'name' }).select().single();
+    if (!fail(error)) { upsertBy(S.contacts, data); S.contacts.sort((a,b) => a.name.localeCompare(b.name)); e.target.reset(); render(); }
+    return;
   }
   if (e.target.id === 'tplAdd') {
     const name = fd.get('name').trim(), src = +fd.get('src') || null, kind = fd.get('kind'); if (!name) return;
