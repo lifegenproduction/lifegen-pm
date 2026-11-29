@@ -230,6 +230,27 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 .kvrds b{font-size:12px;letter-spacing:.03em}
 .tgmsg{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:14px;font-size:14.5px;overflow-wrap:anywhere}
 .tgmsg .tag{color:#2AABEE;font-weight:600}
+/* People picker */
+.pchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 4px 4px 11px;font-size:14px;cursor:pointer}
+.pchip .h{font-size:12px;color:#2AABEE}
+.pchip.unreg{border:1px dashed var(--cue);color:var(--cue)}
+.pchip .x{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.pchip .x:hover{background:var(--line)}
+.padd{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.role-edit{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:8px}
+.role-edit:first-of-type{border-top:0}
+.role-edit .top{display:flex;gap:6px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:20px 20px 0 0;max-height:82vh;display:flex;flex-direction:column;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sheet-head b{font-size:17px}
+#pickList{overflow-y:auto;margin-top:8px;display:grid}
+.pick-item{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 2px;cursor:pointer;font-size:15px}
+.pick-item:first-child{border-top:0}
+.pick-item .h{color:#2AABEE;font-size:13px;white-space:nowrap}
+.pick-item .t{display:block;font-size:12px;color:var(--muted)}
+.pick-item.new{color:var(--go);font-weight:700}
 #print{display:none}
 @media print{
   html,body{background:#fff!important;color:#000;padding:0!important}
@@ -322,7 +343,7 @@ const S = window.S = {
   tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
   templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null, newTpl:false,
   library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
-  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'tasks', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
+  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'tasks', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
 };
 
 /* ---------- Helpers ---------- */
@@ -615,6 +636,7 @@ function render(){
       <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="progress" style="flex:1"><span style="width:${real.length?done/real.length*100:0}%"></span></div><span class="sub">${done}/${real.length}</span></div>
     </div></header>` : ''}
     <main class="wrap" id="main">${view(ev)}</main>
+    ${S.picker ? pickerHTML() : ''}
     <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}${k==='chat'&&unread&&!chatOpen?`<span class="badge">${unread>99?'99+':unread}</span>`:''}</button>`).join('')}</div></nav>`;
   document.getElementById('composer').hidden = !chatOpen;
   if (chatOpen && (S.chatStick || atBottom)) { scrollTo(0, document.documentElement.scrollHeight); S.chatStick = false; markRead(); }
@@ -779,7 +801,7 @@ function viewMore(){
   if (S.sub==='roles') return pageRoles();
   if (S.sub==='people') return pagePeople();
   const link = (k, label, hint) => `<div class="linkrow" data-act="sub" data-k="${k}"><div>${label}<div class="small" style="font-weight:400">${hint}</div></div><span>›</span></div>`;
-  return `<div class="card menu">${link('team','Team & roles','Who’s on this service')}${link('notify','Notifications', S.push.state==='on' ? 'On for this device' : 'Turn on alerts for this device')}${link('library','Library','Floor plan, RDS templates, SOPs')}${link('contacts','Telegram usernames','Used to tag people in the line-up')}</div>
+  return `<div class="card menu">${link('team','Team & roles','Who’s on this service')}${link('notify','Notifications', S.push.state==='on' ? 'On for this device' : 'Turn on alerts for this device')}${link('library','Library','Floor plan, RDS templates, SOPs')}${link('contacts','People directory', isAdmin() ? 'Names, Telegram usernames and teams' : 'Find someone’s Telegram username')}</div>
     ${isAdmin() ? `<div class="card menu"><h3>Admin</h3>
       ${link('services','Services','Create and delete services')}
       ${link('people','People & invites','Invite PMs, referral codes, admins')}
@@ -1254,10 +1276,10 @@ function viewRds(){
   const calls = `<div class="rds-sec">CALL TIME</div><div class="card" style="margin-top:8px">${edit
     ? d.calltimes.map((c,i) => `<div class="mini-row"><input type="text" value="${esc(c.time)}" data-act="rdsField" data-path="calltimes.${i}.time"><input type="text" value="${esc(c.group)}" data-act="rdsField" data-path="calltimes.${i}.group"><input type="text" value="${esc(c.names)}" data-act="rdsField" data-path="calltimes.${i}.names"><button class="btn danger sm" data-act="rdsListDel" data-list="calltimes" data-i="${i}" aria-label="Delete">✕</button></div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="calltimes">+ Add call time</button></div>'
     : `<div class="kvrds">${d.calltimes.map(c => `<b>${esc(c.time)}</b><div><span style="font-weight:650">${esc(c.group)}</span><div class="small">${esc(c.names)}</div></div>`).join('')}</div>`}</div>`;
-  const roles = `<div class="rds-sec">ROLES</div><div class="card" style="margin-top:8px">${edit
-    ? d.roles.map((r,i) => `<div class="mini-row two"><input type="text" value="${esc(r.role)}" data-act="rdsField" data-path="roles.${i}.role"><input type="text" value="${esc(r.names)}" data-act="rdsField" data-path="roles.${i}.names"><button class="btn danger sm" data-act="rdsListDel" data-list="roles" data-i="${i}" aria-label="Delete">✕</button></div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="roles">+ Add role</button></div>'
+  const roles = `<div class="rds-sec">ROLES${edit ? ' <span style="font-weight:600;letter-spacing:0;text-transform:none">(start here)</span>' : ''}</div><div class="card" style="margin-top:8px${edit ? ';border-color:var(--cue)' : ''}">${edit ? '<p class="small" style="margin-top:0">Update this week’s people here first. When you replace a name, it’s replaced in the PIC column, call times, notes and the Telegram line-up too.</p>' : ''}${edit
+    ? d.roles.map((r,i) => `<div class="role-edit"><div class="top"><input type="text" value="${esc(r.role)}" data-act="rdsField" data-path="roles.${i}.role" style="font-weight:700;font-size:13.5px;padding:7px 9px"><button class="btn danger sm" data-act="rdsListDel" data-list="roles" data-i="${i}" aria-label="Delete role">✕</button></div>${chipsHTML(`roles.${i}.names`, r.names)}</div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="roles">+ Add role</button></div>'
     : `<div class="kvrds">${d.roles.map(r => `<b>${esc(r.role)}</b><div>${esc(r.names)}</div>`).join('')}</div>`}</div>`;
-  return head + secs + (edit ? '<div class="bar"><button class="btn ghost sm" data-act="rdsSecAdd">+ Add section</button></div>' : '') + calls + roles;
+  return head + roles + secs + (edit ? '<div class="bar"><button class="btn ghost sm" data-act="rdsSecAdd">+ Add section</button></div>' : '') + calls;
 }
 function getPath(obj, path){ return path.split('.').reduce((o,k) => o?.[k], obj); }
 function setPath(obj, path, val){ const ks = path.split('.'), last = ks.pop(); const o = ks.reduce((o,k) => o[k], obj); o[last] = val; }
@@ -1297,10 +1319,78 @@ function printRds(){
   window.print(); setTimeout(() => document.title = old, 1000);
 }
 
+/* ---------- People picker ---------- */
+const splitNames = v => String(v||'').split(',').map(x => x.trim()).filter(Boolean);
+function findPerson(name){
+  const n = name.trim().toLowerCase().replace(/^@/, '');
+  return S.contacts.find(c => c.name.toLowerCase() === n || (c.telegram && c.telegram.toLowerCase() === n) || (c.aliases||'').split(',').some(a => a.trim().toLowerCase() === n)) || null;
+}
+function chipsHTML(path, value){
+  const names = splitNames(value);
+  return `<div class="pchips">${names.map((n, i) => {
+    const c = findPerson(n), tg = c?.telegram || (n.startsWith('@') ? n.slice(1) : null);
+    return `<span class="pchip ${c || n.startsWith('@') ? '' : 'unreg'}" data-act="pickSwap" data-path="${path}" data-i="${i}" title="${c ? 'Tap to swap' : 'Not in the directory yet. Tap to register or swap'}">${esc(c ? c.name : n)}${tg ? `<span class="h">@${esc(tg)}</span>` : c ? '' : '<span class="h" style="color:inherit">register</span>'}<span class="x" data-act="pickRemove" data-path="${path}" data-i="${i}" aria-label="Remove ${esc(n)}">✕</span></span>`;
+  }).join('')}<button class="padd" data-act="pickAdd" data-path="${path}">+ Add person</button></div>`;
+}
+function pickerMatches(q){
+  q = q.trim().toLowerCase().replace(/^@/, '');
+  const list = S.contacts.filter(c => !q || [c.name, c.telegram, c.aliases, c.teams].some(v => (v||'').toLowerCase().includes(q)));
+  return list.sort((a,b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name)).slice(0, 40);
+}
+function pickListHTML(){
+  const P = S.picker, q = P.q.trim(), list = pickerMatches(q), exact = q && findPerson(q);
+  return list.map(c => `<button class="pick-item" data-act="pickChoose" data-name="${esc(c.name)}"><span>${esc(c.name)}<span class="t">${esc(c.teams || '')}</span></span><span class="h">${c.telegram ? '@'+esc(c.telegram) : '<span class="small">no username</span>'}</span></button>`).join('')
+    + (!exact ? `<button class="pick-item new" data-act="pickNew">+ Register ${q ? `“${esc(q)}”` : 'a new person'}</button>` : '')
+    + (!list.length && !q ? '<div class="small" style="padding:10px 0">The directory is empty.</div>' : '');
+}
+function pickerHTML(){
+  const P = S.picker, title = P.mode === 'swap' ? `Swap ${esc(P.current)} for…` : P.mode === 'register' ? `Register ${esc(P.current)}` : 'Add a person';
+  if (P.newForm) return `<div class="sheet-bg" data-act="pickClose"></div><div class="sheet"><div class="sheet-head"><b>Register a new person</b><button class="btn ghost sm" data-act="pickBack">Back</button></div>
+    <form id="pickRegister" style="display:grid;gap:10px">
+      <label class="small" style="display:grid;gap:4px">Name, as it should appear in the RDS<input type="text" name="name" value="${esc(P.q.replace(/^@/,''))}" required></label>
+      <label class="small" style="display:grid;gap:4px">Telegram username<input type="text" name="tg" placeholder="@username" autocapitalize="off" autocomplete="off" ${P.noTg ? 'disabled' : ''}></label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-act="pickNoTg" ${P.noTg?'checked':''}> They don’t have a Telegram username</label>
+      <label class="small" style="display:grid;gap:4px">Team (optional)<input type="text" name="teams" placeholder="e.g. Worship"></label>
+      <div class="err" id="pickErr"></div>
+      <button class="btn go">Register and add</button>
+      <span class="small">The username lets the line-up @tag them in Telegram. Find it in their Telegram profile.</span>
+    </form></div>`;
+  return `<div class="sheet-bg" data-act="pickClose"></div><div class="sheet"><div class="sheet-head"><b>${title}</b><button class="btn ghost sm" data-act="pickClose">Cancel</button></div>
+    <input type="text" id="pickQ" placeholder="Search name, @username or team" value="${esc(P.q)}" data-act="pickQ" autocapitalize="off" autocomplete="off">
+    <div id="pickList">${pickListHTML()}</div></div>`;
+}
+// Apply a new names list; for Roles, swapped people are replaced across the whole RDS
+function setNames(path, newVal){
+  const old = getPath(S.rds.doc, path); setPath(S.rds.doc, path, newVal);
+  if (/^roles\.\d+\.names$/.test(path)) {
+    const before = splitNames(old), after = splitNames(newVal);
+    const gone = before.filter(n => !after.includes(n)), added = after.filter(n => !before.includes(n));
+    const pairs = gone.slice(0, added.length).map((n, i) => [n, added[i]]);
+    if (pairs.length) {
+      const d = S.rds.doc; let count = 0;
+      const swap = str => pairs.reduce((acc, [a, b]) => acc.replace(new RegExp(`(?<![\\w])${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w])`, 'g'), () => { count++; return b; }), String(str||''));
+      d.sections.forEach(sec => sec.rows.forEach(r => { r.pic = swap(r.pic); r.notes = swap(r.notes); }));
+      d.calltimes.forEach(c => { c.names = swap(c.names); });
+      (d.lineup?.lines || []).forEach(l => { l.names = swap(l.names); });
+      d.roles.forEach((r, i) => { if (`roles.${i}.names` !== path) r.names = swap(r.names); });
+      if (count) toast(`${pairs.map(([a,b]) => `${a} → ${b}`).join(', ')}: updated in ${count} place${count===1?'':'s'}`);
+    }
+  }
+  saveRdsSoon();
+}
+function choosePerson(name){
+  const P = S.picker; if (!P) return;
+  const names = splitNames(getPath(S.rds.doc, P.path));
+  if (P.mode === 'add') { if (!names.includes(name)) names.push(name); }
+  else names[P.index] = name;
+  S.picker = null;
+  setNames(P.path, [...new Set(names)].join(', ')); render();
+}
+
 /* ---------- Telegram line-up ---------- */
 function handleFor(name){
   const n = name.trim().toLowerCase(); if (!n) return null;
-  const all = [...S.contacts.map(c => ({ name:c.name, tg:c.telegram })), ...S.profiles.map(p => ({ name:p.name, tg:p.telegram }))].filter(x => x.tg);
+  const all = [...S.contacts.flatMap(c => [c.name, ...(c.aliases||'').split(',')].map(a => a.trim()).filter(Boolean).map(a => ({ name:a, tg:c.telegram }))), ...S.profiles.map(p => ({ name:p.name, tg:p.telegram }))].filter(x => x.tg);
   let m = all.find(x => x.name.toLowerCase() === n);
   if (!m && !n.includes(' ')) { const c = all.filter(x => x.name.toLowerCase().split(' ')[0] === n); if (new Set(c.map(x => x.tg.toLowerCase())).size === 1) m = c[0]; }
   if (!m && n.includes(' ')) { const c = all.filter(x => x.name.toLowerCase() === n.split(' ')[0]); if (new Set(c.map(x => x.tg.toLowerCase())).size === 1) m = c[0]; }  // "Kenzy Wong" matches a "Kenzy" entry
@@ -1330,17 +1420,57 @@ function viewLineup(){
       <div class="bar"><button class="btn go" data-act="tgCopy">Copy</button>${navigator.share ? '<button class="btn ghost" data-act="tgShare">Share</button>' : ''}<a class="btn ghost" href="tg://msg?text=${encodeURIComponent(text)}">Open Telegram</a></div>
       <p class="small" style="margin-bottom:0">Names turn into @tags automatically. Paste into the group and Telegram notifies each tagged person.</p></div>
     ${miss.length ? `<div class="card"><h3>No Telegram username yet</h3><p class="small" style="margin-top:-4px">These names stay as plain text. Add a username to tag them.</p>
-      ${miss.map(n => `<div class="mini-row two"><b style="font-size:14px">${esc(n)}</b><input type="text" placeholder="@username" data-act="addHandle" data-name="${esc(n)}" autocapitalize="off"><span></span></div>`).join('')}</div>` : ''}
+      ${isAdmin() ? miss.map(n => `<div class="mini-row two"><b style="font-size:14px">${esc(n)}</b><input type="text" placeholder="@username" data-act="addHandle" data-name="${esc(n)}" autocapitalize="off"><span></span></div>`).join('') : `<p class="small" style="margin:0">${esc(miss.join(', '))}. Ask an admin to add them in the People directory.</p>`}</div>` : ''}
     <div class="card"><h3>Edit the line-up</h3>
       <label class="small" style="display:grid;gap:4px">Intro ({date} fills in automatically)<textarea data-act="rdsField" data-path="lineup.intro" rows="3">${esc(lu.intro)}</textarea></label>
-      ${lu.lines.map((l,i) => `<div class="mini-row two" style="grid-template-columns:1fr 1.6fr auto 34px"><input type="text" value="${esc(l.label)}" data-act="rdsField" data-path="lineup.lines.${i}.label"><input type="text" value="${esc(l.names)}" data-act="rdsField" data-path="lineup.lines.${i}.names"><label class="small" style="display:flex;gap:4px;align-items:center" title="Blank line before"><input type="checkbox" data-act="rdsField" data-path="lineup.lines.${i}.gap" ${l.gap?'checked':''}>Gap</label><button class="btn danger sm" data-act="rdsListDel" data-list="lineup.lines" data-i="${i}" aria-label="Delete">✕</button></div>`).join('')}
+      ${lu.lines.map((l,i) => `<div class="role-edit"><div class="top"><input type="text" value="${esc(l.label)}" data-act="rdsField" data-path="lineup.lines.${i}.label" style="font-weight:700;font-size:13.5px;padding:7px 9px"><label class="small" style="display:flex;gap:4px;align-items:center;white-space:nowrap" title="Blank line before"><input type="checkbox" data-act="rdsField" data-path="lineup.lines.${i}.gap" ${l.gap?'checked':''}>Gap</label><button class="btn danger sm" data-act="rdsListDel" data-list="lineup.lines" data-i="${i}" aria-label="Delete line">✕</button></div>${chipsHTML(`lineup.lines.${i}.names`, l.names)}</div>`).join('')}
       <div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="lineup.lines">+ Add line</button><button class="btn ghost sm" data-act="lineupFill">Fill from RDS roles</button></div></div>`;
 }
+const appAccountFor = c => S.profiles.find(p => (c.telegram && p.telegram && p.telegram.toLowerCase() === c.telegram.toLowerCase()) || p.name.toLowerCase() === c.name.toLowerCase() || p.name.toLowerCase().split(' ')[0] === c.name.toLowerCase());
+function dirFiltered(){
+  const q = S.dirQ.trim().toLowerCase();
+  return S.contacts.filter(c => (!S.dirTeam || (c.teams||'').split(',').map(t => t.trim()).includes(S.dirTeam))
+    && (!q || [c.name, c.telegram, c.teams, c.aliases].some(v => (v||'').toLowerCase().includes(q.replace(/^@/,'')))));
+}
+function dirListHTML(){
+  const list = dirFiltered(), admin = isAdmin();
+  if (!list.length) return '<div class="small" style="padding:10px 0">Nobody matches.</div>';
+  return list.map(c => {
+    const acct = appAccountFor(c), open = S.dirOpen === c.id && admin;
+    return `<div class="item" style="flex-wrap:wrap;${admin?'cursor:pointer':''}" ${admin ? `data-act="dirOpen" data-id="${c.id}"` : ''}>
+      <div style="flex:1;min-width:0"><b>${esc(c.name)}</b>${acct ? ' <span class="chip role" style="font-size:11px;padding:0 6px">App</span>' : ''}
+        <div class="small">${esc(c.teams || 'No team')}${c.aliases ? `, also “${esc(c.aliases)}”` : ''}</div></div>
+      ${c.telegram ? `<a href="https://t.me/${esc(c.telegram)}" target="_blank" rel="noopener" style="color:#2AABEE;font-weight:600;text-decoration:none" onclick="event.stopPropagation()">@${esc(c.telegram)}</a>` : '<span class="small">No username</span>'}
+    </div>
+    ${open ? `<div class="tteditor" style="border-radius:12px;margin:4px 0 10px">
+      <div class="two"><label>Name<input type="text" value="${esc(c.name)}" data-act="dirField" data-id="${c.id}" data-f="name"></label>
+        <label>Telegram username<input type="text" value="${esc(c.telegram ? '@'+c.telegram : '')}" placeholder="@username" data-act="dirField" data-id="${c.id}" data-f="telegram" autocapitalize="off"></label></div>
+      <label>Teams (comma separated)<input type="text" value="${esc(c.teams||'')}" placeholder="e.g. PM, Worship" data-act="dirField" data-id="${c.id}" data-f="teams"></label>
+      <label>Also known as (comma separated)<input type="text" value="${esc(c.aliases||'')}" placeholder="Other names used in the RDS or chats" data-act="dirField" data-id="${c.id}" data-f="aliases"></label>
+      <label>Notes<input type="text" value="${esc(c.notes||'')}" data-act="dirField" data-id="${c.id}" data-f="notes"></label>
+      <div class="bar" style="margin-top:0"><button class="btn danger sm" data-act="contactDel" data-id="${c.id}">Delete</button><span style="flex:1"></span><button class="btn sm" data-act="dirOpen" data-id="${c.id}">Done</button></div>
+    </div>` : ''}`;
+  }).join('');
+}
 function pageContacts(){
-  return pageHead('Telegram usernames') + `<p class="small">Used to turn names in the line-up into @tags. People can also add their own under More, then Your account.</p>
-    <div class="card"><form id="contactAdd" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px"><input type="text" name="name" placeholder="Name as in the RDS" required><input type="text" name="tg" placeholder="@username" autocapitalize="off" required><button class="btn">Add</button></form></div>
-    <div class="card list">${S.contacts.map(c => `<div class="item"><span style="flex:1;font-weight:650">${esc(c.name)}</span><input type="text" value="${esc(c.telegram ? '@'+c.telegram : '')}" data-act="contactTg" data-id="${c.id}" style="flex:1" autocapitalize="off"><button class="btn danger sm" data-act="contactDel" data-id="${c.id}" aria-label="Delete">✕</button></div>`).join('') || '<span class="small">None yet.</span>'}
-      ${S.profiles.filter(p => p.telegram).map(p => `<div class="item"><span style="flex:1;font-weight:650">${esc(p.name)}</span><span class="small" style="flex:1">@${esc(p.telegram)} (from their account)</span></div>`).join('')}</div>`;
+  const teams = [...new Set(S.contacts.flatMap(c => (c.teams||'').split(',').map(t => t.trim()).filter(Boolean)))].sort();
+  const withTg = S.contacts.filter(c => c.telegram).length, admin = isAdmin();
+  return pageHead('People directory') + `
+    <p class="small">${S.contacts.length} people, ${withTg} with a Telegram username. ${admin ? 'Tap anyone to edit. Usernames turn names into @tags in the line-up.' : 'Only admins can edit this list. Add your own username under More, then Your account.'}</p>
+    <div class="card" style="display:grid;gap:10px">
+      <input type="text" placeholder="Search name, @username or team" value="${esc(S.dirQ)}" data-act="dirQ" autocapitalize="off">
+      <div class="seg" style="flex-wrap:wrap;justify-self:start"><button data-act="dirTeam" data-k="" aria-pressed="${!S.dirTeam}">All</button>${teams.map(t => `<button data-act="dirTeam" data-k="${esc(t)}" aria-pressed="${S.dirTeam===t}">${esc(t)}</button>`).join('')}</div>
+    </div>
+    <div class="card list" id="dirList">${dirListHTML()}</div>
+    ${admin ? `<div class="card"><h3>Add a person</h3><form id="contactAdd" style="display:grid;gap:8px">
+        <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" name="name" placeholder="Name as in the RDS" required><input type="text" name="tg" placeholder="@username (optional)" autocapitalize="off"></div>
+        <input type="text" name="teams" placeholder="Teams, e.g. PM, Worship"><button class="btn">Add</button></form></div>
+      <div class="card"><div class="linkrow" data-act="dirImportToggle"><div>Import a list<div class="small" style="font-weight:400">Paste names and usernames, one person per line</div></div><span>${S.dirImport?'▾':'›'}</span></div>
+        ${S.dirImport ? `<form id="dirImport" style="display:grid;gap:8px;margin-top:10px">
+          <textarea name="list" rows="7" placeholder="Josiah @josiah_soon&#10;Jia Yiing - @Jia_Yiing&#10;Esther Lee, @esther_l"></textarea>
+          <input type="text" name="teams" placeholder="Team for everyone in this list (optional)">
+          <button class="btn">Import</button>
+          <span class="small">Existing names get their username updated. New names are added.</span></form>` : ''}</div>` : ''}`;
 }
 
 /* ---------- Photos ---------- */
@@ -1443,6 +1573,20 @@ $app.addEventListener('click', async e => {
   }
   if (act==='tgCopy') { try { await navigator.clipboard.writeText(lineupText()); toast('Copied. Paste it into the Telegram group.'); } catch { toast('Couldn’t copy. Long-press the message to copy it.'); } return; }
   if (act==='tgShare') { try { await navigator.share({ text: lineupText() }); } catch {} return; }
+  if (act==='pickRemove') { e.stopPropagation(); const names = splitNames(getPath(S.rds.doc, el.dataset.path)); names.splice(+el.dataset.i, 1); setNames(el.dataset.path, names.join(', ')); return render(); }
+  if (act==='pickAdd') { S.picker = { path: el.dataset.path, mode:'add', q:'', newForm:false, noTg:false }; render(); setTimeout(() => document.getElementById('pickQ')?.focus(), 50); return; }
+  if (act==='pickSwap') {
+    const n = splitNames(getPath(S.rds.doc, el.dataset.path))[+el.dataset.i], known = findPerson(n);
+    S.picker = { path: el.dataset.path, mode: known ? 'swap' : 'register', index: +el.dataset.i, current: n, q: known ? '' : n.replace(/^@/,''), newForm:false, noTg:false };
+    render(); setTimeout(() => document.getElementById('pickQ')?.focus(), 50); return;
+  }
+  if (act==='pickChoose') return choosePerson(el.dataset.name);
+  if (act==='pickNew') { S.picker.newForm = true; render(); setTimeout(() => document.querySelector('#pickRegister [name=tg]')?.focus(), 50); return; }
+  if (act==='pickBack') { S.picker.newForm = false; return render(); }
+  if (act==='pickClose') { S.picker = null; return render(); }
+  if (act==='dirOpen') { S.dirOpen = S.dirOpen === +id ? null : +id; return render(); }
+  if (act==='dirTeam') { S.dirTeam = el.dataset.k; return render(); }
+  if (act==='dirImportToggle') { S.dirImport = !S.dirImport; return render(); }
   if (act==='contactDel') { if (!confirm('Remove this username?')) return; const { error } = await sb.from('contacts').delete().eq('id', +id); if (!fail(error)) { S.contacts = S.contacts.filter(c => c.id !== +id); render(); } return; }
   if (act==='goNotify') { S.tab = 'more'; S.sub = 'notify'; refreshPushState(); scrollTo(0,0); return render(); }
   if (act==='goTeam') { S.tab = 'more'; S.sub = 'team'; scrollTo(0,0); return render(); }
@@ -1522,6 +1666,8 @@ $app.addEventListener('click', async e => {
 
 $app.addEventListener('input', e => {
   const el = e.target, { act } = el.dataset;
+  if (act==='dirQ') { S.dirQ = el.value; const box = document.getElementById('dirList'); if (box) box.innerHTML = dirListHTML(); return; }
+  if (act==='pickQ') { S.picker.q = el.value; const box = document.getElementById('pickList'); if (box) box.innerHTML = pickListHTML(); return; }
   if (act==='inviteName') { S.inviteName = el.value; const box = el.parentElement.querySelector('.lib-body'); const m = inviteMessage(); if (box) box.textContent = m.text; el.parentElement.querySelectorAll('a.btn').forEach(a => a.href = a.textContent==='WhatsApp' ? `https://wa.me/?text=${encodeURIComponent(m.text)}` : `mailto:?subject=${encodeURIComponent('You’re invited to the LifeGen PM app')}&body=${encodeURIComponent(m.text)}`); }
 });
 
@@ -1572,6 +1718,22 @@ $app.addEventListener('change', async e => {
     const path = el.dataset.path, val = el.type === 'checkbox' ? el.checked : el.value;
     const old = getPath(S.rds.doc, path);
     setPath(S.rds.doc, path, val);
+    if (/^roles\.\d+\.names$/.test(path) && old !== val) {
+      const split = v => String(v||'').split(',').map(x => x.trim()).filter(Boolean);
+      const before = split(old), after = split(val);
+      const gone = before.filter(n => !after.includes(n)), added = after.filter(n => !before.includes(n));
+      const pairs = gone.slice(0, added.length).map((n, i) => [n, added[i]]);
+      if (pairs.length) {
+        const d = S.rds.doc; let count = 0;
+        const swap = str => pairs.reduce((acc, [a, b]) => acc.replace(new RegExp(`(?<![\\w])${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w])`, 'g'), () => { count++; return b; }), String(str||''));
+        d.sections.forEach(sec => sec.rows.forEach(r => { r.pic = swap(r.pic); r.notes = swap(r.notes); }));
+        d.calltimes.forEach(c => { c.names = swap(c.names); });
+        (d.lineup?.lines || []).forEach(l => { l.names = swap(l.names); });
+        d.roles.forEach((r, i) => { if (`roles.${i}.names` !== path) r.names = swap(r.names); });
+        if (count) { toast(`${pairs.map(([a,b]) => `${a} → ${b}`).join(', ')}: updated in ${count} place${count===1?'':'s'}`); S.pendingRender = true; }
+      }
+      saveRdsSoon(); return;
+    }
     const tm = path.match(/^sections\.(\d+)\.rows\.(\d+)\.time$/);
     if (tm && S.ripple) {
       const a = toMin(old), b = toMin(val);
@@ -1591,6 +1753,17 @@ $app.addEventListener('change', async e => {
   }
   if (act==='ripple') { S.ripple = el.checked; return; }
   if (act==='myTelegram') { const v = el.value.trim().replace(/^@/, '') || null; const { error } = await sb.from('profiles').update({ telegram:v }).eq('id', S.me.id); if (!fail(error)) { S.me.telegram = v; toast('Saved'); } return; }
+  if (act==='dirQ') { S.dirQ = el.value; return; }
+  if (act==='pickQ') return;
+  if (act==='pickNoTg') { S.picker.noTg = el.checked; const f = document.querySelector('#pickRegister [name=tg]'); if (f) { f.disabled = el.checked; if (el.checked) f.value = ''; } return; }
+  if (act==='dirField') {
+    let v = el.value.trim(); if (f === 'telegram') v = v.replace(/^@/, '');
+    if (f === 'name' && !v) return render();
+    const { data, error } = await sb.from('contacts').update({ [f]: v || null, updated_at: new Date().toISOString() }).eq('id', +id).select().single();
+    if (error) return toast(/duplicate|unique/i.test(error.message) ? 'Someone with that name already exists.' : `Couldn’t save: ${error.message}`);
+    if (!data) return toast('Not saved: only admins can edit the directory.');
+    upsertBy(S.contacts, data); S.contacts.sort((a,b) => a.name.localeCompare(b.name)); toast('Saved'); return;
+  }
   if (act==='addHandle' || act==='contactTg') {
     const v = el.value.trim().replace(/^@/, ''); if (!v) return;
     const q = act==='addHandle' ? sb.from('contacts').upsert({ name: el.dataset.name, telegram: v }, { onConflict:'name' }).select().single() : sb.from('contacts').update({ telegram: v }).eq('id', +id).select().single();
@@ -1630,10 +1803,44 @@ $app.addEventListener('submit', async e => {
     return loadEvent();
   }
   if (e.target.id === 'contactAdd') {
-    const name = fd.get('name').trim(), tg = fd.get('tg').trim().replace(/^@/, ''); if (!name || !tg) return;
-    const { data, error } = await sb.from('contacts').upsert({ name, telegram: tg }, { onConflict:'name' }).select().single();
+    const name = fd.get('name').trim(), tg = (fd.get('tg')||'').trim().replace(/^@/, '') || null, teams = (fd.get('teams')||'').trim() || null; if (!name) return;
+    const { data, error } = await sb.from('contacts').upsert({ name, telegram: tg, ...(teams ? { teams } : {}) }, { onConflict:'name' }).select().single();
     if (!fail(error)) { upsertBy(S.contacts, data); S.contacts.sort((a,b) => a.name.localeCompare(b.name)); e.target.reset(); render(); }
     return;
+  }
+  if (e.target.id === 'pickRegister') {
+    const err = document.getElementById('pickErr'), P = S.picker;
+    const name = (fd.get('name')||'').trim().replace(/\s+/g, ' ');
+    let tg = (fd.get('tg')||'').trim().replace(/^https?:\/\/t\.me\//i, '').replace(/^@/, '');
+    if (!name) return err.textContent = 'Enter their name.';
+    if (!P.noTg && !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(tg)) return err.textContent = 'Enter their Telegram username (5 to 32 letters, numbers or _), or tick that they don’t have one.';
+    if (P.noTg) tg = null;
+    const dupName = findPerson(name), dupTg = tg && S.contacts.find(c => (c.telegram||'').toLowerCase() === tg.toLowerCase());
+    if (dupTg) return err.textContent = `@${tg} already belongs to ${dupTg.name}. Pick them from the list instead.`;
+    if (dupName) { if (!confirm(`${dupName.name} is already in the directory. Add them?`)) return; return choosePerson(dupName.name); }
+    btn.disabled = true;
+    const { data, error } = await sb.from('contacts').insert({ name, telegram: tg, teams: (fd.get('teams')||'').trim() || null }).select().single();
+    btn.disabled = false;
+    if (error) return err.textContent = /duplicate|unique/i.test(error.message) ? 'That name or username is already registered.' : error.message;
+    upsertBy(S.contacts, data); S.contacts.sort((a,b) => a.name.localeCompare(b.name));
+    toast(`${name} registered${tg ? ` as @${tg}` : ''}`);
+    return choosePerson(data.name);
+  }
+  if (e.target.id === 'dirImport') {
+    const team = (fd.get('teams')||'').trim() || null, rows = [];
+    String(fd.get('list')||'').split('\n').forEach(line => {
+      const h = (line.match(/@([A-Za-z0-9_]{3,})/) || [])[1] || null;
+      const name = line.replace(/@[A-Za-z0-9_]+/g, '').replace(/[\t|,:;–—-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (name) rows.push({ name, telegram: h });
+    });
+    if (!rows.length) return toast('Nothing to import. Put one person per line.');
+    const merged = rows.map(r => { const ex = S.contacts.find(c => c.name.toLowerCase() === r.name.toLowerCase()); return { name: ex ? ex.name : r.name, telegram: r.telegram || ex?.telegram || null, teams: ex?.teams ? ex.teams : team }; });
+    btn.disabled = true;
+    const { data, error } = await sb.from('contacts').upsert(merged, { onConflict:'name' }).select();
+    btn.disabled = false;
+    if (fail(error, 'Import failed')) return;
+    (data||[]).forEach(d => upsertBy(S.contacts, d)); S.contacts.sort((a,b) => a.name.localeCompare(b.name));
+    S.dirImport = false; toast(`Imported ${data.length} ${data.length===1?'person':'people'}`); return render();
   }
   if (e.target.id === 'tplAdd') {
     const name = fd.get('name').trim(), src = +fd.get('src') || null, kind = fd.get('kind'); if (!name) return;
