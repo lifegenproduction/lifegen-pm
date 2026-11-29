@@ -185,12 +185,17 @@ textarea{min-height:70px;resize:vertical}
 .bubble .t{display:block;font-size:11px;color:var(--muted);margin-top:2px;text-align:right}
 .msg.pending .bubble{opacity:.55}
 #composer{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:8px 0}
-#composer .wrap{display:flex;gap:8px;align-items:flex-end}
+#composer .wrap{display:flex;gap:8px;align-items:flex-end;position:relative}
 #composer textarea{flex:1;min-height:42px;max-height:140px;resize:none;border-radius:21px;padding:10px 14px;line-height:1.35}
 #composer button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--go);color:#fff;cursor:pointer;display:grid;place-items:center}
 #composer button:disabled{opacity:.4}
-#chatPhoto{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--muted);cursor:pointer;border:1px solid var(--line)}
-#chatPhoto svg{width:22px;height:22px}
+#composer #chatPhoto{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--muted);cursor:pointer;border:1px solid var(--line);background:transparent;padding:0}
+#composer #chatPhoto[aria-expanded="true"]{color:var(--cue);border-color:var(--cue)}
+#photoMenu{position:absolute;left:16px;bottom:calc(100% + 8px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden;min-width:220px}
+#photoMenu label{display:flex;gap:12px;align-items:center;padding:14px 16px;font-size:16px;cursor:pointer;border-top:1px solid var(--line)}
+#photoMenu label:first-child{border-top:0}
+#photoMenu svg{width:22px;height:22px;color:var(--cue)}
+#composer #chatPhoto svg{width:22px;height:22px}
 .bubble .cimg{display:block;max-width:100%;width:240px;max-height:320px;object-fit:cover;border-radius:12px;margin:2px 0 4px;cursor:zoom-in;background:var(--bg);min-height:120px}
 .bubble.photo-only{padding:4px}
 .bubble.photo-only .t{padding:0 6px 2px}
@@ -301,7 +306,13 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 <body>
 <div id="app"></div>
 <div id="print"></div>
-<div id="composer" hidden><div class="wrap"><label id="chatPhoto" aria-label="Send a photo" title="Send a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><input type="file" accept="image/*" id="chatPhotoInput" hidden></label><textarea id="chatInput" rows="1" placeholder="Message the crew" maxlength="2000"></textarea><button id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.3 1l.9 5.7c.1.5.5.9 1 .9l9 .8-9 .8c-.5.1-.9.4-1 .9l-.9 5.7c-.1.7.6 1.3 1.3 1z"/></svg></button></div></div>
+<div id="composer" hidden><div class="wrap"><button type="button" id="chatPhoto" aria-label="Send a photo" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<div id="photoMenu" hidden>
+  <label for="chatCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Take photo</label>
+  <label for="chatGallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M5 18l5-5 3 3 2.5-2.5L19 17"/></svg>Choose from gallery</label>
+</div>
+<input type="file" accept="image/*" capture="environment" id="chatCam" hidden>
+<input type="file" accept="image/*" multiple id="chatGallery" hidden><textarea id="chatInput" rows="1" placeholder="Message the crew" maxlength="2000"></textarea><button id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.3 1l.9 5.7c.1.5.5.9 1 .9l9 .8-9 .8c-.5.1-.9.4-1 .9l-.9 5.7c-.1.7.6 1.3 1.3 1z"/></svg></button></div></div>
 <script>
 /* ===== Config: paste from Supabase > Project Settings > API ===== */
 const SUPABASE_URL = 'https://fxethdfevavoacijooie.supabase.co';
@@ -321,7 +332,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v12 (29 Nov 2026)';
+const APP_VERSION = 'v13 (29 Nov 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -662,6 +673,7 @@ function render(){
     ${S.picker ? pickerHTML() : ''}${S.tutorial ? tutorialHTML() : ''}${S.lightbox ? lightboxHTML() : ''}
     <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}${k==='chat'&&unread&&!chatOpen?`<span class="badge">${unread>99?'99+':unread}</span>`:''}</button>`).join('')}</div></nav>`;
   document.getElementById('composer').hidden = !chatOpen;
+  if (!chatOpen) { const pm = document.getElementById('photoMenu'); if (pm && !pm.hidden) { pm.hidden = true; document.getElementById('chatPhoto').setAttribute('aria-expanded','false'); } }
   if (chatOpen && (S.chatStick || atBottom)) { scrollTo(0, document.documentElement.scrollHeight); S.chatStick = false; markRead(); }
   else scrollTo(0, y);
   loadVisiblePhotos();
@@ -1025,14 +1037,23 @@ const $input = document.getElementById('chatInput'), $send = document.getElement
 $input.addEventListener('input', () => { $send.disabled = !$input.value.trim(); $input.style.height = 'auto'; $input.style.height = Math.min($input.scrollHeight, 140) + 'px'; });
 $input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); sendMessage(); } });
 $send.addEventListener('click', () => { sendMessage(); $input.focus(); });
-document.getElementById('chatPhotoInput').addEventListener('change', async e => {
-  const file = e.target.files[0]; e.target.value = ''; if (!file || !S.eventId) return;
+const $photoBtn = document.getElementById('chatPhoto'), $photoMenu = document.getElementById('photoMenu');
+function togglePhotoMenu(open){ $photoMenu.hidden = !open; $photoBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+$photoBtn.addEventListener('click', e => { e.stopPropagation(); togglePhotoMenu($photoMenu.hidden); });
+$photoMenu.addEventListener('click', () => setTimeout(() => togglePhotoMenu(false), 0));
+document.addEventListener('click', e => { if (!$photoMenu.hidden && !$photoMenu.contains(e.target) && e.target !== $photoBtn) togglePhotoMenu(false); });
+['chatCam', 'chatGallery'].forEach(id => document.getElementById(id).addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = ''; togglePhotoMenu(false);
+  if (!files.length || !S.eventId) return;
   const caption = $input.value.trim(); $input.value = ''; $input.style.height = 'auto'; $send.disabled = true;
+  for (const [i, f] of files.entries()) await sendPhoto(f, i === 0 ? caption : '');   // caption goes with the first photo
+}));
+async function sendPhoto(file, caption){
   const localUrl = URL.createObjectURL(file);
-  const temp = { id:'tmp-'+Date.now(), event_id:S.eventId, user_id:S.me.id, body:caption, created_at:new Date().toISOString(), pending:true, localUrl };
+  const temp = { id:'tmp-'+Date.now()+Math.random(), event_id:S.eventId, user_id:S.me.id, body:caption, created_at:new Date().toISOString(), pending:true, localUrl };
   S.messages.push(temp); S.chatStick = true; render();
   try {
-    const blob = await compress(file, 1600, 0.8), path = `${S.eventId}/${S.me.id}-${Date.now()}.jpg`;
+    const blob = await compress(file, 1600, 0.8), path = `${S.eventId}/${S.me.id}-${Date.now()}-${Math.floor(Math.random()*1e4)}.jpg`;
     const up = await sb.storage.from('chat').upload(path, blob, { contentType:'image/jpeg' });
     if (up.error) throw up.error;
     const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body:caption, image_path:path }).select().single();
@@ -1043,10 +1064,10 @@ document.getElementById('chatPhotoInput').addEventListener('change', async e => 
     S.chatStick = true; render();
     notify({ type:'chat', message_id:data.id });
   } catch (err) {
-    S.messages = S.messages.filter(x => x.id !== temp.id); $input.value = caption;
+    S.messages = S.messages.filter(x => x.id !== temp.id); if (caption) $input.value = caption;
     toast(`Photo not sent: ${err.message || 'check your connection'}`); render();
   }
-});
+}
 async function sendMessage(){
   const body = $input.value.trim(); if (!body || !S.eventId) return;
   $input.value = ''; $input.style.height = 'auto'; $send.disabled = true;
