@@ -384,7 +384,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v16 (30 Nov 2026)';
+const APP_VERSION = 'v17 (30 Nov 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -1075,8 +1075,18 @@ function markRead(){
   S.lastRead = last.created_at; S.unreadBy[S.eventId] = 0;
   clearTimeout(S.readTimer);
   const ev = S.eventId;
-  S.readTimer = setTimeout(() => sb.from('chat_reads').upsert({ user_id:S.me.id, event_id:ev, last_read_at:new Date().toISOString() }), 800);
+  S.pendingRead = ev;
+  S.readTimer = setTimeout(saveRead, 800);
 }
+// Save "read up to now" for this service. Supabase only sends a request once it's awaited, so always await it.
+async function saveRead(){
+  const ev = S.pendingRead; if (!ev || !S.me) return;
+  S.pendingRead = null; clearTimeout(S.readTimer);
+  const { error } = await sb.from('chat_reads').upsert({ user_id:S.me.id, event_id:ev, last_read_at:new Date().toISOString() });
+  if (error) { console.warn('chat_reads', error.message); S.pendingRead = ev; }
+}
+addEventListener('pagehide', () => { if (S.pendingRead) saveRead(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.pendingRead) saveRead(); });
 function dayLabel(ts){
   const d = new Date(ts), t = new Date(), y = new Date(Date.now() - 864e5);
   if (d.toDateString() === t.toDateString()) return 'Today';
