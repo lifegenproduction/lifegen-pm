@@ -14,13 +14,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{
   --bg:#F3F4F8; --surface:#FFFFFF; --ink:#151A2D; --muted:#5D6480; --line:#DDE0EA;
   --cue:#C77D00; --cue-soft:#FCEFD6; --go:#1E8F5C; --go-soft:#DDF3E8; --warn:#B4381F; --shadow:#5B5BD6; --shadow-soft:#E8E8FB;
   --nav:#151A2D; --nav-ink:#E9EBF3; color-scheme: light;
+  /* Body: the phone's own system font, same as Telegram (San Francisco on iPhone, Roboto on Android) */
+  --font-body: -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  /* Headers, titles and subtitles */
+  --font-head: "Montserrat", -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -41,16 +45,21 @@ img,svg,video{max-width:100%}
 @media (pointer:coarse){input,textarea,select{font-size:16px!important}}
 :root{padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--cue);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
-h1,h2,h3{font-stretch:110%;line-height:1.2}
+h1,h2,h3,h4{line-height:1.2}
+h1,h2,h3,h4,.hello,.evbtn .evname,.sechead h2,.pagehead h2,.card h3,.svc .name,.svc .when,.next .label,.next .task,.level b,.stat b,
+.ring .num,.rds-sec,.rds-head h3,.sheet-head b,.ob h1,.login h1,.empty strong,.day,.who,.evlist h4,.evrow .cal b,.mem b,.rds-row .tm{font-family:var(--font-head)}
+.hello{letter-spacing:-.01em}
+.menu .linkrow>div,.lib .linkrow>div,.chatbar button,.evrow .nm div{font-family:var(--font-head)}
+.menu .linkrow .small,.lib .linkrow .small{font-family:var(--font-body)}
 
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
 .evsel{display:flex;gap:8px;align-items:center}
-.evsel select{flex:1;min-width:0;background:transparent;border:0;font-stretch:112%;font-weight:750;font-size:20px;padding:0;appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis}
+.evsel select{flex:1;min-width:0;background:transparent;border:0;font-weight:750;font-size:20px;padding:0;appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis}
 .evsel .chev{color:var(--muted);font-size:13px;pointer-events:none}
 .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .progress span{display:block;height:100%;background:var(--go);border-radius:3px;transition:width .4s}
@@ -65,7 +74,7 @@ nav.tabs svg{width:24px;height:24px}
 nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--cue);color:#1a1300;font-size:11px;font-weight:800;border-radius:999px;padding:0 6px;line-height:17px}
 
 /* Home */
-.hello{margin:20px 0 4px;font-size:26px;font-weight:800;font-stretch:115%}
+.hello{margin:20px 0 4px;font-size:26px;font-weight:800;}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
 .card h3{margin:0 0 10px;font-size:16px}
 .svc{display:flex;gap:16px;align-items:center}
@@ -74,7 +83,7 @@ nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--
 .ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
 .ring .num small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
 .svc .when{font-size:13px;font-weight:700;color:var(--cue);text-transform:uppercase;letter-spacing:.04em}
-.svc .name{font-size:19px;font-weight:750;font-stretch:108%;margin:2px 0 6px}
+.svc .name{font-size:19px;font-weight:750;margin:2px 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12.5px;white-space:nowrap;color:var(--muted)}
 .chip.role{border-color:var(--cue);color:var(--cue);font-weight:650}
@@ -84,7 +93,7 @@ nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--
 .next{border:2px solid var(--cue);background:linear-gradient(180deg,var(--cue-soft),var(--surface) 70%)}
 .next .label{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cue)}
 .next .sec{font-size:13px;color:var(--muted);margin-top:8px}
-.next .task{font-size:20px;font-weight:700;font-stretch:104%;margin:4px 0 14px;overflow-wrap:anywhere}
+.next .task{font-size:20px;font-weight:700;margin:4px 0 14px;overflow-wrap:anywhere}
 .next .actions{display:flex;gap:8px}
 .bigbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--go);color:#fff;border:0;border-radius:12px;padding:14px;font-weight:750;font-size:17px;cursor:pointer}
 .bigbtn svg{width:20px;height:20px}
@@ -93,7 +102,7 @@ nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--
 .stat b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .stat span{font-size:12px;color:var(--muted)}
 .level{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-.level b{font-size:17px;font-stretch:108%}
+.level b{font-size:17px;}
 .linkrow{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:650}
 .linkrow span{color:var(--muted)}
 
@@ -116,7 +125,7 @@ li.done .check svg{opacity:1}
 .body{flex:1;min-width:0;cursor:pointer;padding-top:4px}
 .title{font-size:15.5px;overflow-wrap:anywhere}
 li.done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
-.time{display:inline-block;font-stretch:90%;font-weight:700;font-size:12.5px;color:var(--cue);background:var(--cue-soft);border-radius:5px;padding:1px 6px;margin-right:6px;font-variant-numeric:tabular-nums;vertical-align:1px}
+.time{display:inline-block;font-weight:700;font-size:12.5px;color:var(--cue);background:var(--cue-soft);border-radius:5px;padding:1px 6px;margin-right:6px;font-variant-numeric:tabular-nums;vertical-align:1px}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:12.5px;color:var(--muted);align-items:center}
 li.info{background:var(--cue-soft)}
 li.info .note-text{font-size:14px;color:var(--ink);opacity:.85}
@@ -161,7 +170,7 @@ textarea{min-height:70px;resize:vertical}
 /* Login */
 .login{min-height:100vh;display:grid;place-items:center;padding:24px}
 .login form{width:100%;max-width:380px;display:grid;gap:12px}
-.login h1{font-stretch:122%;font-weight:800;font-size:34px;line-height:1;margin:0}
+.login h1{font-weight:800;font-size:34px;line-height:1;margin:0}
 .login p{margin:0 0 6px;color:var(--muted)}
 .err{color:var(--warn);font-size:14px;min-height:1.2em}
 .ok{color:var(--go)}
@@ -212,7 +221,7 @@ code.key{display:block;background:var(--bg);border-radius:8px;padding:8px;font-s
 /* Onboarding */
 .ob{min-height:100vh;max-width:460px;margin:0 auto;padding:32px 22px 40px;display:flex;flex-direction:column;gap:14px}
 .ob img.appicon{width:76px;height:76px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
-.ob h1{font-size:27px;font-weight:800;font-stretch:112%;margin:6px 0 0}
+.ob h1{font-size:27px;font-weight:800;margin:6px 0 0}
 .ob p{margin:0;color:var(--muted)}
 .ob .dots{display:flex;gap:6px}.ob .dots i{width:22px;height:4px;border-radius:2px;background:var(--line)}.ob .dots i.on{background:var(--cue)}
 ol.steps{list-style:none;margin:6px 0;padding:0;display:grid;gap:10px}
@@ -280,7 +289,7 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 .lightbox .close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px}
 /* Service picker */
 .evbtn{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;cursor:pointer;text-align:left}
-.evbtn .evname{flex:1;min-width:0;font-stretch:112%;font-weight:750;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evbtn .evname{flex:1;min-width:0;font-weight:750;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .evbtn .chev{color:var(--muted);font-size:13px}
 .ndot{flex:none;background:var(--warn);color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 7px;line-height:17px}
 .evlist{overflow-y:auto;margin:0 -4px}
@@ -326,7 +335,7 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
   :root{padding:0!important}
   body::before{display:none}
   body>*:not(#print){display:none!important}
-  #print{display:block;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:10.5pt}
+  #print{display:block;font-family:'Montserrat',Arial,Helvetica,sans-serif;color:#000;font-size:10.5pt}
   #print .logo{float:right;background:#000;color:#fff;font-weight:800;letter-spacing:.35em;font-size:8pt;line-height:1.25;padding:5px 7px 5px 9px}
   #print table{width:100%;border-collapse:collapse;margin-bottom:10px}
   #print td,#print th{border:1px solid #000;padding:4px 6px;vertical-align:middle}
@@ -375,7 +384,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v15 (30 Nov 2026)';
+const APP_VERSION = 'v16 (30 Nov 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
