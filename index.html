@@ -198,6 +198,7 @@ textarea{min-height:70px;resize:vertical}
 #composer #chatPhoto svg{width:22px;height:22px}
 .bubble .cimg{display:block;max-width:100%;width:240px;max-height:320px;object-fit:cover;border-radius:12px;margin:2px 0 4px;cursor:zoom-in;background:var(--bg);min-height:120px}
 .bubble.photo-only{padding:4px}
+.bubble .archived{font-size:13px;color:var(--muted);font-style:italic;padding:6px 6px 2px}
 .bubble.photo-only .t{padding:0 6px 2px}
 #composer svg{width:20px;height:20px}
 .notice{display:flex;gap:10px;align-items:center;background:var(--shadow-soft);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
@@ -277,6 +278,48 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 .lightbox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}
 .lightbox img{max-width:100%;max-height:100%;object-fit:contain}
 .lightbox .close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px}
+/* Service picker */
+.evbtn{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.evbtn .evname{flex:1;min-width:0;font-stretch:112%;font-weight:750;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evbtn .chev{color:var(--muted);font-size:13px}
+.ndot{flex:none;background:var(--warn);color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 7px;line-height:17px}
+.evlist{overflow-y:auto;margin:0 -4px}
+.evlist h4{font-size:12px;letter-spacing:.06em;color:var(--muted);margin:14px 4px 4px}
+.evrow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:left}
+.evrow.cur{background:var(--cue-soft)}
+.evrow .cal{flex:none;width:46px;border-radius:10px;border:1px solid var(--line);text-align:center;padding:3px 0;background:var(--bg)}
+.evrow .cal b{display:block;font-size:18px;line-height:1.1}
+.evrow .cal span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.evrow .nm{flex:1;min-width:0}
+.evrow .nm div{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evrow .nm small{color:var(--muted);font-size:12.5px}
+.evrow .tick{color:var(--cue);font-weight:800}
+/* Chat members + replies */
+.chatbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 86px);z-index:3;display:flex;justify-content:center;padding:8px 0 4px;background:linear-gradient(var(--bg) 70%,transparent)}
+.chatbar button{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.gdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--go)}
+.mem{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line)}
+.mem:first-child{border-top:0}
+.mem .av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--cue-soft);color:var(--cue);display:grid;place-items:center;font-weight:800;font-size:13px;position:relative}
+.mem .av .gdot{position:absolute;right:-1px;bottom:-1px;border:2px solid var(--surface);width:11px;height:11px}
+.mem .nm{flex:1;min-width:0}
+.mem small{display:block;color:var(--muted);font-size:12.5px}
+.quote{border-left:3px solid var(--cue);background:rgba(127,127,127,.12);border-radius:6px;padding:4px 8px;margin:2px 0 6px;font-size:13px;cursor:pointer}
+.quote b{display:block;font-size:12px;color:var(--cue)}
+.quote span{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.msg{transition:transform .15s}
+.msg.flash .bubble{box-shadow:0 0 0 3px var(--cue)}
+.swipe-hint{position:absolute;left:-28px;top:50%;transform:translateY(-50%);opacity:0;font-size:18px}
+#replyBar{display:flex;align-items:center;gap:10px;padding:0 0 8px}
+#replyBar[hidden]{display:none}
+#replyBar .q{flex:1;min-width:0;border-left:3px solid var(--cue);padding:2px 8px;font-size:13px}
+#replyBar .q b{display:block;color:var(--cue);font-size:12px}
+#replyBar .q span{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#replyBar button{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
+.msgact{display:grid}
+.msgact button{display:flex;gap:12px;align-items:center;background:none;border:0;border-top:1px solid var(--line);padding:14px 4px;font-size:16px;cursor:pointer;text-align:left}
+.msgact button:first-child{border-top:0}
+.msgact .danger{color:var(--warn)}
 #print{display:none}
 @media print{
   html,body{background:#fff!important;color:#000;padding:0!important}
@@ -306,7 +349,7 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 <body>
 <div id="app"></div>
 <div id="print"></div>
-<div id="composer" hidden><div class="wrap"><button type="button" id="chatPhoto" aria-label="Send a photo" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<div id="composer" hidden><div class="wrap" id="replyWrap" style="display:block"><div id="replyBar" hidden><div class="q"><b id="replyWho"></b><span id="replyText"></span></div><button type="button" id="replyCancel" aria-label="Cancel reply">✕</button></div></div><div class="wrap"><button type="button" id="chatPhoto" aria-label="Send a photo" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
 <div id="photoMenu" hidden>
   <label for="chatCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Take photo</label>
   <label for="chatGallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M5 18l5-5 3 3 2.5-2.5L19 17"/></svg>Choose from gallery</label>
@@ -332,7 +375,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v13 (29 Nov 2026)';
+const APP_VERSION = 'v15 (30 Nov 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -376,7 +419,7 @@ const S = window.S = {
   tab:'home', sub:null, hideDone:false, open:null, manual:{}, skip:new Set(),
   templates:[], tsections:[], ttasks:[], tplId:null, tplSec:null, editTT:null, newTpl:false,
   library:null, libEdit:false, libOpen:null, codes:null, settings:{}, inviteName:'', inviteCode:'',
-  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'rds', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, tutorial:null, lightbox:null, taskScope:'mine', histStack:[], ignorePop:0, relabel:null, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
+  stats:null, channel:null, live:null, hiddenAt:0, onboard:null, sheetView:'rds', rds:null, rdsLoaded:false, rdsEdit:false, rdsStale:false, rdsTimer:null, ripple:true, contacts:[], newContact:'', dirQ:'', dirTeam:'', dirOpen:null, dirImport:false, picker:null, tutorial:null, lightbox:null, evPicker:false, unreadBy:{}, online:new Set(), replyTo:null, msgMenu:null, chatMembers:false, taskScope:'mine', histStack:[], ignorePop:0, relabel:null, messages:[], lastRead:null, chatStick:true, readTimer:null, push:{state:'unknown'}, rules:null, vapidGen:null, photoUrls:{}, pendingRender:false, recovery:RECOVERY
 };
 
 /* ---------- Helpers ---------- */
@@ -475,11 +518,12 @@ async function boot(){
   if (S.recovery) return renderLogin('recovery');
   S.user = session.user;
   $app.innerHTML = '<div class="empty" style="margin-top:30vh">Loading…</div>';
-  const [p, r, e, st, se, ct] = await Promise.all([
+  const [p, r, e, st, un, se, ct] = await Promise.all([
     sb.from('profiles').select('*').order('name'),
     sb.from('roles').select('*').order('sort'),
     sb.from('events').select('*').order('event_date', {ascending:false}).limit(40),
     sb.rpc('my_stats'),
+    sb.rpc('my_unread'),
     sb.from('settings').select('*'),
     sb.from('contacts').select('*').order('name')
   ]);
@@ -487,6 +531,7 @@ async function boot(){
   S.profiles = p.data; S.roles = r.data; S.events = e.data; S.stats = st.data || null;
   S.settings = Object.fromEntries((se.data||[]).map(x => [x.key, x.value]));
   S.contacts = ct.data || [];
+  S.unreadBy = Object.fromEntries((un.data || []).map(x => [x.event_id, x.unread]));
   S.me = S.profiles.find(x => x.id === S.user.id);
   if (!S.me) return renderLogin('in', 'Your account has no profile. Ask an admin to check Supabase.');
   if (!S.me.name.trim()) return renderNamePrompt();
@@ -535,7 +580,8 @@ async function loadEvent(){
 }
 
 function subscribe(id){
-  S.channel = sb.channel('ev-'+id)
+  S.online = new Set();
+  S.channel = sb.channel('ev-'+id, { config: { presence: { key: S.me.id } } })
     .on('postgres_changes', {event:'*', schema:'public', table:'event_tasks', filter:'event_id=eq.'+id}, p => {
       const before = teamLeft();
       if (p.eventType === 'DELETE') S.tasks = S.tasks.filter(t => t.id !== p.old.id);
@@ -555,13 +601,17 @@ function subscribe(id){
       else upsertBy(S.messages, p.new);
       render();
     })
+    .on('presence', { event:'sync' }, () => {
+      try { S.online = new Set(Object.values(S.channel.presenceState()).flat().map(x => x.user_id)); } catch {}
+      if (S.tab === 'chat' || S.chatMembers) render();
+    })
     .on('postgres_changes', {event:'*', schema:'public', table:'rds', filter:'event_id=eq.'+id}, p => {
       if (p.eventType === 'DELETE') { S.rds = null; return render(); }
       if (p.new.updated_by === S.me.id && S.rdsEdit) return;   // our own save echoing back
       if (S.rdsEdit) { S.rdsStale = true; return render(); }
       S.rds = p.new; render();
     })
-    .subscribe();
+    .subscribe(status => { if (status === 'SUBSCRIBED' && S.channel?.track) S.channel.track({ user_id: S.me.id }); });
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { S.hiddenAt = Date.now(); return; }
@@ -577,6 +627,7 @@ async function catchUp(){
   if (!r.error) S.roles = r.data;
   if (!e.error) S.events = e.data;
   if (S.codes) loadCodes();
+  const un = await sb.rpc('my_unread'); if (!un.error) S.unreadBy = Object.fromEntries((un.data || []).map(x => [x.event_id, x.unread]));
   if (S.eventId && !S.events.some(x => x.id === S.eventId)) S.eventId = (S.events[0]||{}).id || null;
   subscribeLive();
   if (S.eventId) loadEvent(); else render();
@@ -606,6 +657,10 @@ function subscribeLive(){
       if (p.eventType === 'DELETE' && p.old.id === S.eventId) { S.eventId = (S.events[0]||{}).id || null; loadEvent(); }
       else if (p.eventType === 'INSERT' && !S.eventId) { S.eventId = p.new.id; loadEvent(); }
     }))
+    .on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_messages' }, p => {
+      const m = p.new; if (!m || m.user_id === S.me.id || m.event_id === S.eventId) return;   // the open service is handled by its own channel
+      S.unreadBy[m.event_id] = (S.unreadBy[m.event_id] || 0) + 1; render();
+    })
     .on('postgres_changes', ...liveChange('roles', 'id', () => S.roles, () => S.roles.sort((a,b) => a.sort - b.sort)))
     .on('postgres_changes', ...liveChange('invite_codes', 'code', () => S.codes))
     .on('postgres_changes', ...liveChange('contacts', 'id', () => S.contacts, () => S.contacts.sort((a,b) => a.name.localeCompare(b.name))))
@@ -659,20 +714,21 @@ function render(){
   const left = S.me ? myLeft() : 0;
   const showHeader = (['mine','sheet','chat'].includes(S.tab) || (S.tab==='more' && S.sub==='team')) && S.events.length;
   const unread = ev ? unreadCount() : 0;
+  const otherUnread = Object.entries(S.unreadBy).reduce((n, [id, c]) => n + (id === S.eventId ? 0 : c), 0);
+  const chatBadge = (S.tab === 'chat' ? 0 : unread) + otherUnread;
   const tabs = [['home','Home',ICON.home],['mine','Tasks',ICON.mine],['sheet','RDS',ICON.sheet],['chat','Chat',ICON.chat],['more','More',ICON.more]];
   const chatOpen = S.tab==='chat' && !!ev;
   const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 120;
   $app.innerHTML = `
     ${showHeader ? `<header class="top"><div class="wrap">
-      <div class="evsel"><select data-act="pickEvent" aria-label="Service">
-        ${S.events.map(e => `<option value="${e.id}" ${e.id===S.eventId?'selected':''}>${esc(fmtDate(e.event_date))}: ${esc(e.name)}</option>`).join('')}
-      </select><span class="chev">▼</span></div>
+      <button class="evbtn" data-act="evPicker" aria-label="Change service"><span class="evname">${ev ? `${esc(fmtDate(ev.event_date))}: ${esc(ev.name)}` : 'Pick a service'}</span>${otherUnread ? `<span class="ndot" title="New messages in other services">${otherUnread}</span>` : ''}<span class="chev">▼</span></button>
       <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="progress" style="flex:1"><span style="width:${real.length?done/real.length*100:0}%"></span></div><span class="sub">${done}/${real.length}</span></div>
     </div></header>` : ''}
     <main class="wrap" id="main">${view(ev)}</main>
-    ${S.picker ? pickerHTML() : ''}${S.tutorial ? tutorialHTML() : ''}${S.lightbox ? lightboxHTML() : ''}
-    <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}${k==='chat'&&unread&&!chatOpen?`<span class="badge">${unread>99?'99+':unread}</span>`:''}</button>`).join('')}</div></nav>`;
+    ${S.picker ? pickerHTML() : ''}${S.tutorial ? tutorialHTML() : ''}${S.evPicker ? evPickerHTML() : ''}${S.msgMenu ? msgMenuHTML() : ''}${S.chatMembers ? membersHTML() : ''}${S.lightbox ? lightboxHTML() : ''}
+    <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}${k==='chat'&&chatBadge?`<span class="badge" style="background:var(--warn);color:#fff">${chatBadge>99?'99+':chatBadge}</span>`:''}</button>`).join('')}</div></nav>`;
   document.getElementById('composer').hidden = !chatOpen;
+  updateReplyBar();
   if (!chatOpen) { const pm = document.getElementById('photoMenu'); if (pm && !pm.hidden) { pm.hidden = true; document.getElementById('chatPhoto').setAttribute('aria-expanded','false'); } }
   if (chatOpen && (S.chatStick || atBottom)) { scrollTo(0, document.documentElement.scrollHeight); S.chatStick = false; markRead(); }
   else scrollTo(0, y);
@@ -1007,7 +1063,7 @@ const lastMsgPreview = () => { const m = [...S.messages].reverse().find(x => x.u
 function markRead(){
   const last = S.messages[S.messages.length-1]; if (!last || !S.eventId) return;
   if (S.lastRead && S.lastRead >= last.created_at) return;
-  S.lastRead = last.created_at;
+  S.lastRead = last.created_at; S.unreadBy[S.eventId] = 0;
   clearTimeout(S.readTimer);
   const ev = S.eventId;
   S.readTimer = setTimeout(() => sb.from('chat_reads').upsert({ user_id:S.me.id, event_id:ev, last_read_at:new Date().toISOString() }), 800);
@@ -1021,18 +1077,76 @@ function dayLabel(ts){
 function viewChat(){
   const pushHint = S.push.state !== 'on' && S.push.state !== 'unsupported' && S.settings.vapid_public_key
     ? `<div class="notice"><b>${S.push.state==='ios-install' ? 'Add this app to your Home Screen to get chat alerts.' : IS_ANDROID && !STANDALONE ? 'Open LifeGen PM from your home screen to get chat alerts.' : 'Get a notification when the crew messages.'}</b><button class="btn sm" data-act="goNotify">Set up</button></div>` : '';
-  if (!S.messages.length) return pushHint + `<div class="empty"><strong>No messages yet</strong>Chat with everyone on this service. ${S.settings.vapid_public_key ? 'Crew on this service get a notification.' : ''}</div><div class="chat"></div>`;
+  const mem = chatMembersList(), onl = mem.filter(x => S.online.has(x.id)).length;
+  const bar = `<div class="chatbar"><button data-act="chatMembers">👥 ${mem.length} in this chat${onl ? `, <span class="gdot"></span> ${onl} online` : ''}</button></div>`;
+  if (!S.messages.length) return bar + pushHint + `<div class="empty"><strong>No messages yet</strong>Chat with everyone on this service. ${S.settings.vapid_public_key ? 'Crew on this service get a notification.' : ''}</div><div class="chat"></div>`;
   let html = '', lastDay = '', lastUser = null, lastTime = 0;
   S.messages.forEach(m => {
     const day = dayLabel(m.created_at), t = new Date(m.created_at).getTime(), mine = m.user_id === S.me.id;
     if (day !== lastDay) { html += `<div class="day">${day}</div>`; lastDay = day; lastUser = null; }
     const showWho = !mine && (m.user_id !== lastUser || t - lastTime > 5*60e3);
-    html += `<div class="msg ${mine?'mine':''} ${m.pending?'pending':''}">${showWho ? `<div class="who">${esc(profName(m.user_id))}</div>` : ''}
-      <div class="bubble ${m.image_path && !m.body ? 'photo-only' : ''}" ${mine && !m.pending ? `data-act="delMsg" data-id="${m.id}" title="Tap to delete"` : ''}>${m.image_path || m.localUrl ? `<img class="cimg" ${m.localUrl ? `src="${esc(m.localUrl)}"` : `data-img="${esc(m.image_path)}" data-bucket="chat"`} data-act="lightbox" data-path="${esc(m.image_path||'')}" data-bucket="chat" ${m.localUrl ? `data-src="${esc(m.localUrl)}"` : ''} alt="Photo from ${esc(profName(m.user_id))}">` : ''}${m.body ? linkify(m.body) : ''}<span class="t">${fmtTime(m.created_at)}</span></div></div>`;
+    const q = m.reply_to ? S.messages.find(x => x.id === m.reply_to) : null;
+    html += `<div class="msg ${mine?'mine':''} ${m.pending?'pending':''}" id="msg-${esc(m.id)}" data-msg="${esc(m.id)}">${showWho ? `<div class="who">${esc(profName(m.user_id))}</div>` : ''}
+      <div class="bubble ${m.image_path && !m.body && !m.reply_to ? 'photo-only' : ''}" ${!m.pending ? `data-act="msgMenu" data-id="${m.id}"` : ''}>${m.reply_to ? `<div class="quote" data-act="jumpTo" data-id="${esc(m.reply_to)}"><b>${q ? esc(q.user_id === S.me.id ? 'You' : profName(q.user_id)) : 'Earlier message'}</b><span>${q ? esc(q.body || (q.image_path ? '📷 Photo' : '')) : 'Not loaded'}</span></div>` : ''}${m.image_archived_at ? `<div class="archived">📦 Photo archived to the team’s Google Drive</div>` : m.image_path || m.localUrl ? `<img class="cimg" ${m.localUrl ? `src="${esc(m.localUrl)}"` : `data-img="${esc(m.image_path)}" data-bucket="chat"`} data-act="lightbox" data-path="${esc(m.image_path||'')}" data-bucket="chat" ${m.localUrl ? `data-src="${esc(m.localUrl)}"` : ''} alt="Photo from ${esc(profName(m.user_id))}">` : ''}${m.body ? linkify(m.body) : ''}<span class="t">${fmtTime(m.created_at)}</span></div></div>`;
     lastUser = m.user_id; lastTime = t;
   });
-  return pushHint + `<div class="chat">${html}</div>`;
+  return bar + pushHint + `<div class="chat">${html}</div>`;
 }
+/* Who's in this chat: the same people who get its notifications */
+function chatMembersList(){
+  let rules = {}; try { rules = JSON.parse(S.settings.notify_rules || '{}'); } catch {}
+  rules = { scheduled:true, admins:false, everyone:false, key_people:[], ...rules };
+  const why = new Map(), add = (id, reason) => { if (!id) return; if (!why.has(id)) why.set(id, new Set()); why.get(id).add(reason); };
+  if (rules.everyone) S.profiles.forEach(p => add(p.id, 'Team'));
+  if (rules.scheduled) {
+    S.eventRoles.forEach(er => er.user_id && add(er.user_id, roleName(er.role_id)));
+    S.tasks.forEach(t => t.assignee_id && add(t.assignee_id, 'Has a task'));
+  }
+  if (rules.admins) S.profiles.filter(p => p.is_admin).forEach(p => add(p.id, 'Admin'));
+  (rules.key_people || []).forEach(id => add(id, 'Key person'));
+  S.messages.forEach(m => m.user_id && !why.has(m.user_id) && add(m.user_id, 'Joined the chat'));
+  return [...why.entries()].map(([id, r]) => ({ id, name: profName(id), reasons: [...r].filter(Boolean), muted: S.profiles.find(p => p.id === id)?.notify_chat === false }))
+    .sort((a, b) => (S.online.has(b.id) - S.online.has(a.id)) || a.name.localeCompare(b.name));
+}
+function membersHTML(){
+  const list = chatMembersList(), ini = n => n.split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+  return `<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet"><div class="sheet-head"><b>${list.length} in this chat</b><button class="btn ghost sm" data-act="closeSheet">Close</button></div>
+    <p class="small" style="margin:0 0 6px">The crew on this service and key people. They get notified about new messages.</p>
+    <div style="overflow-y:auto">${list.map(m => `<div class="mem"><div class="av">${esc(ini(m.name))}${S.online.has(m.id) ? '<span class="gdot"></span>' : ''}</div>
+      <div class="nm"><b>${esc(m.name)}${m.id === S.me.id ? ' (you)' : ''}</b><small>${esc(m.reasons.join(', '))}${S.online.has(m.id) ? ', online now' : ''}</small></div>${m.muted ? '<span title="Has muted chat alerts">🔕</span>' : ''}</div>`).join('')}</div></div>`;
+}
+function evPickerHTML(){
+  const today = todayISO(), up = S.events.filter(e => e.event_date >= today).sort((a,b) => a.event_date.localeCompare(b.event_date)), past = S.events.filter(e => e.event_date < today);
+  const row = e => { const d = new Date(e.event_date + 'T00:00:00'), n = S.unreadBy[e.id] || 0, cur = e.id === S.eventId;
+    return `<button class="evrow ${cur?'cur':''}" data-act="pickEv" data-id="${e.id}"><div class="cal"><span>${d.toLocaleDateString('en-MY',{weekday:'short'})}</span><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-MY',{month:'short'})}</span></div>
+      <div class="nm"><div>${esc(e.name)}</div><small>${e.event_date === today ? 'Today' : daysUntil(e.event_date) === 1 ? 'Tomorrow' : esc(fmtDate(e.event_date))}${n ? `, ${n} new message${n===1?'':'s'}` : ''}</small></div>
+      ${n ? `<span class="ndot">${n > 99 ? '99+' : n}</span>` : ''}${cur ? '<span class="tick">✓</span>' : ''}</button>`; };
+  return `<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet"><div class="sheet-head"><b>Services</b><button class="btn ghost sm" data-act="closeSheet">Close</button></div>
+    <div class="evlist">${up.length ? `<h4>UPCOMING</h4>${up.map(row).join('')}` : ''}${past.length ? `<h4>PAST</h4>${past.map(row).join('')}` : ''}</div></div>`;
+}
+function msgMenuHTML(){
+  const m = S.messages.find(x => x.id === S.msgMenu); if (!m) return '';
+  const canDel = m.user_id === S.me.id || isAdmin();
+  return `<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet"><div class="sheet-head"><b>${esc(m.user_id === S.me.id ? 'Your message' : profName(m.user_id))}</b><button class="btn ghost sm" data-act="closeSheet">Close</button></div>
+    <div class="msgact"><button data-act="replyMsg" data-id="${m.id}">↩️ Reply</button>${m.body ? `<button data-act="copyMsg" data-id="${m.id}">📋 Copy text</button>` : ''}${canDel ? `<button class="danger" data-act="delMsg" data-id="${m.id}">🗑️ Delete for everyone</button>` : ''}</div></div>`;
+}
+function updateReplyBar(){
+  const bar = document.getElementById('replyBar'); if (!bar) return;
+  const m = S.replyTo && S.messages.find(x => x.id === S.replyTo);
+  bar.hidden = !m;
+  if (m) { document.getElementById('replyWho').textContent = `Replying to ${m.user_id === S.me.id ? 'yourself' : profName(m.user_id)}`; document.getElementById('replyText').textContent = m.body || '📷 Photo'; }
+}
+function startReply(id){ S.replyTo = id; S.msgMenu = null; render(); setTimeout(() => $input.focus(), 30); }
+document.getElementById('replyCancel').addEventListener('click', () => { S.replyTo = null; updateReplyBar(); });
+// Swipe a message right to reply
+let sw = null;
+document.getElementById('app').addEventListener('touchstart', e => { const el = e.target.closest('.msg[data-msg]'); if (!el || S.tab !== 'chat') return; const t = e.touches[0]; sw = { el, x:t.clientX, y:t.clientY, dx:0, lock:null }; }, { passive:true });
+document.getElementById('app').addEventListener('touchmove', e => {
+  if (!sw) return; const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (sw.lock === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) sw.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  if (sw.lock !== 'x') return; sw.dx = Math.max(0, Math.min(80, dx)); sw.el.style.transform = `translateX(${sw.dx}px)`;
+}, { passive:true });
+document.getElementById('app').addEventListener('touchend', () => { if (!sw) return; const { el, dx } = sw; sw = null; el.style.transform = ''; if (dx > 56 && !el.classList.contains('pending')) startReply(el.dataset.msg); });
 const $input = document.getElementById('chatInput'), $send = document.getElementById('chatSend');
 $input.addEventListener('input', () => { $send.disabled = !$input.value.trim(); $input.style.height = 'auto'; $input.style.height = Math.min($input.scrollHeight, 140) + 'px'; });
 $input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); sendMessage(); } });
@@ -1046,9 +1160,10 @@ document.addEventListener('click', e => { if (!$photoMenu.hidden && !$photoMenu.
   const files = [...e.target.files]; e.target.value = ''; togglePhotoMenu(false);
   if (!files.length || !S.eventId) return;
   const caption = $input.value.trim(); $input.value = ''; $input.style.height = 'auto'; $send.disabled = true;
-  for (const [i, f] of files.entries()) await sendPhoto(f, i === 0 ? caption : '');   // caption goes with the first photo
+  const replyTo = S.replyTo; S.replyTo = null; updateReplyBar();
+  for (const [i, f] of files.entries()) await sendPhoto(f, i === 0 ? caption : '', i === 0 ? replyTo : null);   // caption and reply go with the first photo
 }));
-async function sendPhoto(file, caption){
+async function sendPhoto(file, caption, replyTo = null){
   const localUrl = URL.createObjectURL(file);
   const temp = { id:'tmp-'+Date.now()+Math.random(), event_id:S.eventId, user_id:S.me.id, body:caption, created_at:new Date().toISOString(), pending:true, localUrl };
   S.messages.push(temp); S.chatStick = true; render();
@@ -1056,7 +1171,7 @@ async function sendPhoto(file, caption){
     const blob = await compress(file, 1600, 0.8), path = `${S.eventId}/${S.me.id}-${Date.now()}-${Math.floor(Math.random()*1e4)}.jpg`;
     const up = await sb.storage.from('chat').upload(path, blob, { contentType:'image/jpeg' });
     if (up.error) throw up.error;
-    const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body:caption, image_path:path }).select().single();
+    const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body:caption, image_path:path, reply_to:replyTo }).select().single();
     if (error) throw error;
     S.messages = S.messages.filter(x => x.id !== temp.id);
     if (!S.messages.some(x => x.id === data.id)) S.messages.push(data);
@@ -1071,11 +1186,12 @@ async function sendPhoto(file, caption){
 async function sendMessage(){
   const body = $input.value.trim(); if (!body || !S.eventId) return;
   $input.value = ''; $input.style.height = 'auto'; $send.disabled = true;
-  const temp = { id:'tmp-'+Date.now(), event_id:S.eventId, user_id:S.me.id, body, created_at:new Date().toISOString(), pending:true };
+  const replyTo = S.replyTo; S.replyTo = null;
+  const temp = { id:'tmp-'+Date.now(), event_id:S.eventId, user_id:S.me.id, body, reply_to:replyTo, created_at:new Date().toISOString(), pending:true };
   S.messages.push(temp); S.chatStick = true; render();
-  const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body }).select().single();
+  const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body, reply_to:replyTo }).select().single();
   S.messages = S.messages.filter(x => x.id !== temp.id);
-  if (error) { $input.value = body; $send.disabled = false; toast('Message not sent. Check your connection.'); return render(); }
+  if (error) { $input.value = body; S.replyTo = replyTo; $send.disabled = false; toast('Message not sent. Check your connection.'); return render(); }
   if (!S.messages.some(x => x.id === data.id)) S.messages.push(data);
   S.chatStick = true; render();
   notify({ type:'chat', message_id:data.id });
@@ -1403,7 +1519,7 @@ function printRds(){
 function depthOf(){
   if (!S.me || S.onboard) return 0;
   let d = S.tab === 'home' ? 0 : (S.tab === 'more' && S.sub ? 2 : 1);
-  if (S.picker || S.tutorial || S.lightbox) d += 1;
+  if (S.picker || S.tutorial || S.lightbox || S.evPicker || S.msgMenu || S.chatMembers) d += 1;
   return d;
 }
 const histTop = () => S.histStack.length ? S.histStack[S.histStack.length - 1] : 0;
@@ -1424,6 +1540,9 @@ function syncHistory(){
 }
 function stepBack(){
   if (S.lightbox) S.lightbox = null;
+  else if (S.msgMenu) S.msgMenu = null;
+  else if (S.chatMembers) S.chatMembers = false;
+  else if (S.evPicker) S.evPicker = false;
   else if (S.picker) S.picker = null;
   else if (S.tutorial) S.tutorial = null;
   else if (S.sub) { S.sub = null; S.vapidGen = null; }
@@ -1748,7 +1867,15 @@ $app.addEventListener('click', async e => {
   if (act==='goNotify') { S.tab = 'more'; S.sub = 'notify'; refreshPushState(); scrollTo(0,0); return render(); }
   if (act==='goTeam') { S.tab = 'more'; S.sub = 'team'; scrollTo(0,0); return render(); }
   if (act==='alertAll') { const r = await notify({ type:'assign', event_id:S.eventId }, true); if (r) toast(r.sent ? `Reminder sent to ${r.people} ${r.people===1?'person':'people'}` : 'Nobody to notify yet. People need to turn on notifications first.'); return; }
-  if (act==='delMsg') { if (!confirm('Delete this message for everyone?')) return; const { error } = await sb.from('chat_messages').delete().eq('id', id); if (!fail(error, 'Couldn’t delete')) { S.messages = S.messages.filter(x=>x.id!==id); render(); } return; }
+  if (act==='evPicker') { S.evPicker = true; return render(); }
+  if (act==='pickEv') { S.evPicker = false; if (id !== S.eventId) { S.eventId = id; S.replyTo = null; return loadEvent(); } return render(); }
+  if (act==='closeSheet') { S.evPicker = false; S.msgMenu = null; S.chatMembers = false; return render(); }
+  if (act==='chatMembers') { S.chatMembers = true; return render(); }
+  if (act==='msgMenu') { if (e.target.closest('.quote, img.cimg')) return; S.msgMenu = id; return render(); }
+  if (act==='replyMsg') return startReply(id);
+  if (act==='copyMsg') { const m = S.messages.find(x => x.id === id); S.msgMenu = null; render(); try { await navigator.clipboard.writeText(m.body); toast('Copied'); } catch { toast('Couldn’t copy'); } return; }
+  if (act==='jumpTo') { e.stopPropagation(); const t = document.getElementById('msg-' + id); if (!t) return toast('That message is too old to show here'); t.scrollIntoView({ behavior:'smooth', block:'center' }); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1400); return; }
+  if (act==='delMsg') { S.msgMenu = null; if (!confirm('Delete this message for everyone?')) return; const { error } = await sb.from('chat_messages').delete().eq('id', id); if (!fail(error, 'Couldn’t delete')) { S.messages = S.messages.filter(x=>x.id!==id); render(); } return; }
   if (act==='pushOn') return enablePush();
   if (act==='installApp' && installPrompt) { installPrompt.prompt(); const c = await installPrompt.userChoice; installPrompt = null; if (c.outcome === 'accepted') { localStorage.setItem('pm.ob.install','done'); toast('Installed. Open LifeGen PM from your home screen.'); } return render(); }
   if (act==='pushOff') return disablePush();
