@@ -384,7 +384,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v17 (30 Nov 2026)';
+const APP_VERSION = 'v18 (13 Dec 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -844,12 +844,18 @@ function detailHTML(t){
     ${t.done ? `<div class="small">✓ Ticked by ${esc(profName(t.done_by))} at ${esc(fmtTime(t.done_at))}</div>` : ''}
     ${t.role_id ? `<div class="small">Primary: ${esc(roleName(t.role_id))}${t.backup_role_id ? `. Secondary: ${esc(roleName(t.backup_role_id))}${secondaryOf(t)?` (${esc(profName(secondaryOf(t)))})`:''}` : ''}</div>` : ''}
     <label>Note<textarea data-act="note" data-id="${t.id}" placeholder="Anything the team should know">${esc(t.note)}</textarea></label>
-    <label>Who’s doing it this week
+    <label>Assign to
       <select class="field" data-act="assign" data-id="${t.id}">
-        <option value="">${t.role_id ? `Whoever is ${esc(roleName(t.role_id))}${ru?` (${esc(profName(ru))})`:''}` : 'Unassigned'}</option>
-        ${S.profiles.map(p => `<option value="${p.id}" ${t.assignee_id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+        ${t.role_id ? '' : '<option value="" selected>Unassigned</option>'}
+        <optgroup label="${isAdmin() && t.template_task_id ? 'A role (every week)' : 'A role'}">
+          ${S.roles.map(r => { const u = roleUser(r.id); return `<option value="role:${r.id}" ${!t.assignee_id && t.role_id===r.id?'selected':''}>${esc(r.name)}${u?` (${esc(profName(u))})`:' (not set)'}</option>`; }).join('')}
+        </optgroup>
+        <optgroup label="A person (this week only)">
+          ${S.profiles.map(p => `<option value="${p.id}" ${t.assignee_id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+        </optgroup>
       </select>
     </label>
+    <div class="small">${t.assignee_id ? `Swapped to ${esc(profName(t.assignee_id))} for this week only. Pick a role to undo.` : t.role_id ? `Follows the role, so whoever is ${esc(roleName(t.role_id))} each week gets it.` : 'Pick a role so it’s assigned automatically every week.'}</div>
     <div class="photo">
       ${t.photo_path ? `<img data-photo="${esc(t.photo_path)}" alt="Photo proof for this task">` : ''}
       <label class="btn ghost sm" style="display:inline-flex;margin-top:6px">${ICON.cam} ${t.photo_path ? 'Replace photo' : (t.needs_photo ? 'Add photo proof (+5)' : 'Add photo')}
@@ -1978,7 +1984,16 @@ $app.addEventListener('change', async e => {
   const el = e.target, { act, id, f } = el.dataset; if (!act) return;
   if (act==='pickEvent') { S.eventId = el.value; return loadEvent(); }
   if (act==='note') return updateTask(id, { note: el.value.trim() || null });
-  if (act==='assign') return updateTask(id, { assignee_id: el.value || null });
+  if (act==='assign') {
+    const v = el.value;
+    if (!v.startsWith('role:')) return updateTask(id, { assignee_id: v || null });
+    const rid = +v.slice(5), t = S.tasks.find(x => x.id === id);
+    const ok = await updateTask(id, { role_id: rid, assignee_id: null });
+    if (ok && isAdmin() && t?.template_task_id) {
+      if (await saveRow('template_tasks', t.template_task_id, { role_id: rid })) { const tt = S.ttasks.find(x => x.id === t.template_task_id); if (tt) tt.role_id = rid; toast(`Now ${roleName(rid)}’s task every week`); }
+    } else if (ok) toast(`Given to ${roleName(rid)} for this service`);
+    return;
+  }
   if (act==='photo') {
     const file = el.files[0]; if (!file) return;
     toast('Uploading photo…');
