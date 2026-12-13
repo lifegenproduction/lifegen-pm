@@ -133,7 +133,7 @@ li.info .note-text{font-size:14px;color:var(--ink);opacity:.85}
 .detail label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
 textarea,input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
 textarea{min-height:70px;resize:vertical}
-.photo img{max-width:100%;max-height:260px;border-radius:10px;display:block}
+.photo img{max-width:100%;height:220px;object-fit:cover;border-radius:10px;display:block;background:var(--bg)}
 .small{font-size:12.5px;color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer;font-size:15px;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -205,7 +205,7 @@ textarea{min-height:70px;resize:vertical}
 #photoMenu label:first-child{border-top:0}
 #photoMenu svg{width:22px;height:22px;color:var(--cue)}
 #composer #chatPhoto svg{width:22px;height:22px}
-.bubble .cimg{display:block;max-width:100%;width:240px;max-height:320px;object-fit:cover;border-radius:12px;margin:2px 0 4px;cursor:zoom-in;background:var(--bg);min-height:120px}
+.bubble .cimg{display:block;max-width:100%;width:240px;height:240px;object-fit:cover;border-radius:12px;margin:2px 0 4px;cursor:zoom-in;background:var(--bg)}
 .bubble.photo-only{padding:4px}
 .bubble .archived{font-size:13px;color:var(--muted);font-style:italic;padding:6px 6px 2px}
 .bubble.photo-only .t{padding:0 6px 2px}
@@ -393,7 +393,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v19 (13 Dec 2026)';
+const APP_VERSION = 'v21 (13 Dec 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -609,29 +609,29 @@ function subscribe(id){
       if (p.eventType === 'DELETE') S.tasks = S.tasks.filter(t => t.id !== p.old.id);
       else { const i = S.tasks.findIndex(t => t.id === p.new.id); if (i>=0) S.tasks[i] = p.new; else S.tasks.push(p.new); }
       if (before > 0 && teamLeft() === 0 && realTasks().length) celebrate('Service complete. Great work, team! 🙌');
-      render();
+      liveRender();
     })
     .on('postgres_changes', {event:'*', schema:'public', table:'event_roles', filter:'event_id=eq.'+id}, p => {
       const rid = p.new?.role_id ?? p.old?.role_id;
       S.eventRoles = S.eventRoles.filter(r => r.role_id !== rid);
       if (p.eventType !== 'DELETE') S.eventRoles.push(p.new);
-      render();
+      liveRender();
     })
     .on('postgres_changes', {event:'*', schema:'public', table:'chat_messages', filter:'event_id=eq.'+id}, p => {
       if (p.eventType === 'DELETE') S.messages = S.messages.filter(x => x.id !== p.old.id);
       else if (p.eventType === 'INSERT') { if (!S.messages.some(x => x.id === p.new.id)) S.messages.push(p.new); }
       else upsertBy(S.messages, p.new);
-      render();
+      liveRender();
     })
     .on('presence', { event:'sync' }, () => {
       try { S.online = new Set(Object.values(S.channel.presenceState()).flat().map(x => x.user_id)); } catch {}
-      if (S.tab === 'chat' || S.chatMembers) render();
+      if (S.tab === 'chat' || S.chatMembers) liveRender();
     })
     .on('postgres_changes', {event:'*', schema:'public', table:'rds', filter:'event_id=eq.'+id}, p => {
-      if (p.eventType === 'DELETE') { S.rds = null; return render(); }
+      if (p.eventType === 'DELETE') { S.rds = null; return liveRender(); }
       if (p.new.updated_by === S.me.id && S.rdsEdit) return;   // our own save echoing back
-      if (S.rdsEdit) { S.rdsStale = true; return render(); }
-      S.rds = p.new; render();
+      if (S.rdsEdit) { S.rdsStale = true; return liveRender(); }
+      S.rds = p.new; liveRender();
     })
     .subscribe(status => { if (status === 'SUBSCRIBED' && S.channel?.track) S.channel.track({ user_id: S.me.id }); });
 }
@@ -663,7 +663,7 @@ function liveChange(table, key, getArr, after){
     const arr = getArr(); if (!arr) return;
     if (p.eventType === 'DELETE') removeBy(arr, p.old, key); else upsertBy(arr, p.new, key);
     if (after) after(p);
-    render();
+    liveRender();
   }];
 }
 function subscribeLive(){
@@ -681,7 +681,7 @@ function subscribeLive(){
     }))
     .on('postgres_changes', { event:'INSERT', schema:'public', table:'chat_messages' }, p => {
       const m = p.new; if (!m || m.user_id === S.me.id || m.event_id === S.eventId) return;   // the open service is handled by its own channel
-      S.unreadBy[m.event_id] = (S.unreadBy[m.event_id] || 0) + 1; render();
+      S.unreadBy[m.event_id] = (S.unreadBy[m.event_id] || 0) + 1; liveRender();
     })
     .on('postgres_changes', ...liveChange('roles', 'id', () => S.roles, () => S.roles.sort((a,b) => a.sort - b.sort)))
     .on('postgres_changes', ...liveChange('invite_codes', 'code', () => S.codes))
@@ -692,7 +692,7 @@ function subscribeLive(){
     .on('postgres_changes', ...liveChange('template_tasks', 'id', () => S.templates.length ? S.ttasks : null))
     .on('postgres_changes', { event:'*', schema:'public', table:'settings' }, p => {
       if (p.eventType === 'DELETE') delete S.settings[p.old.key]; else S.settings[p.new.key] = p.new.value;
-      render();
+      liveRender();
     })
     .subscribe();
 }
@@ -753,10 +753,22 @@ function render(){
   updateReplyBar();
   if (!chatOpen) { const pm = document.getElementById('photoMenu'); if (pm && !pm.hidden) { pm.hidden = true; document.getElementById('chatPhoto').setAttribute('aria-expanded','false'); } }
   if (chatOpen && (S.chatStick || atBottom)) { scrollTo(0, document.documentElement.scrollHeight); S.chatStick = false; markRead(); }
-  else scrollTo(0, y);
+  else if (Math.abs(scrollY - y) > 1) scrollTo(0, y);   // don't touch the scroll unless the redraw moved it
   loadVisiblePhotos();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (S.pendingRender) render(); }, 0));
+/* iPhone: a live update redrawing the page mid-swipe stops the scroll and makes it jump.
+   Hold live redraws until the finger is up and the scroll has settled. */
+let touching = false, lastScroll = 0;
+addEventListener('touchstart', () => { touching = true; }, { passive:true });
+addEventListener('touchend', () => { touching = false; lastScroll = Date.now(); }, { passive:true });
+addEventListener('touchcancel', () => { touching = false; }, { passive:true });
+addEventListener('scroll', () => { lastScroll = Date.now(); }, { passive:true });
+function liveRender(){
+  clearTimeout(S.liveT);
+  if (touching || Date.now() - lastScroll < 450) { S.liveT = setTimeout(liveRender, 300); return; }
+  render();
+}
 
 function view(ev){
   if (S.tab==='home') return viewHome(ev);
@@ -1101,6 +1113,7 @@ function markRead(){
   const last = S.messages[S.messages.length-1]; if (!last || !S.eventId) return;
   if (S.lastRead && S.lastRead >= last.created_at) return;
   S.lastRead = last.created_at; S.unreadBy[S.eventId] = 0;
+  try { navigator.serviceWorker?.controller?.postMessage({ type:'clear', eventId: S.eventId }); } catch {}
   clearTimeout(S.readTimer);
   const ev = S.eventId;
   S.pendingRead = ev;
