@@ -319,6 +319,15 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 .msg{transition:transform .15s}
 .msg.flash .bubble{box-shadow:0 0 0 3px var(--cue)}
 .swipe-hint{position:absolute;left:-28px;top:50%;transform:translateY(-50%);opacity:0;font-size:18px}
+.mention{color:var(--cue);font-weight:700}
+.mention.me{background:var(--cue);color:#1a1300;border-radius:4px;padding:0 3px}
+.msg.mentioned .bubble{box-shadow:0 0 0 2px var(--cue)}
+#mentionBox{position:absolute;left:16px;right:16px;bottom:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-height:260px;overflow-y:auto;display:grid}
+#mentionBox[hidden]{display:none}
+#composer #mentionBox button{width:auto;height:auto;border-radius:0;flex:none;place-items:initial;justify-content:flex-start;display:flex;gap:10px;align-items:center;background:none;border:0;border-top:1px solid var(--line);padding:11px 14px;font-size:15.5px;text-align:left;cursor:pointer;color:var(--ink)}
+#composer #mentionBox button:first-child{border-top:0}
+#composer #mentionBox button.on{background:var(--cue-soft)}
+#mentionBox small{color:var(--muted);font-size:12.5px;margin-left:auto}
 #replyBar{display:flex;align-items:center;gap:10px;padding:0 0 8px}
 #replyBar[hidden]{display:none}
 #replyBar .q{flex:1;min-width:0;border-left:3px solid var(--cue);padding:2px 8px;font-size:13px}
@@ -358,13 +367,13 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 <body>
 <div id="app"></div>
 <div id="print"></div>
-<div id="composer" hidden><div class="wrap" id="replyWrap" style="display:block"><div id="replyBar" hidden><div class="q"><b id="replyWho"></b><span id="replyText"></span></div><button type="button" id="replyCancel" aria-label="Cancel reply">✕</button></div></div><div class="wrap"><button type="button" id="chatPhoto" aria-label="Send a photo" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<div id="composer" hidden><div class="wrap" id="replyWrap" style="display:block"><div id="mentionBox" hidden></div><div id="replyBar" hidden><div class="q"><b id="replyWho"></b><span id="replyText"></span></div><button type="button" id="replyCancel" aria-label="Cancel reply">✕</button></div></div><div class="wrap"><button type="button" id="chatPhoto" aria-label="Send a photo" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
 <div id="photoMenu" hidden>
   <label for="chatCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>Take photo</label>
   <label for="chatGallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M5 18l5-5 3 3 2.5-2.5L19 17"/></svg>Choose from gallery</label>
 </div>
 <input type="file" accept="image/*" capture="environment" id="chatCam" hidden>
-<input type="file" accept="image/*" multiple id="chatGallery" hidden><textarea id="chatInput" rows="1" placeholder="Message the crew" maxlength="2000"></textarea><button id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.3 1l.9 5.7c.1.5.5.9 1 .9l9 .8-9 .8c-.5.1-.9.4-1 .9l-.9 5.7c-.1.7.6 1.3 1.3 1z"/></svg></button></div></div>
+<input type="file" accept="image/*" multiple id="chatGallery" hidden><textarea id="chatInput" rows="1" placeholder="Message the crew. Type @ to mention" maxlength="2000"></textarea><button id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.3 1l.9 5.7c.1.5.5.9 1 .9l9 .8-9 .8c-.5.1-.9.4-1 .9l-.9 5.7c-.1.7.6 1.3 1.3 1z"/></svg></button></div></div>
 <script>
 /* ===== Config: paste from Supabase > Project Settings > API ===== */
 const SUPABASE_URL = 'https://fxethdfevavoacijooie.supabase.co';
@@ -384,7 +393,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v18 (13 Dec 2026)';
+const APP_VERSION = 'v19 (13 Dec 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -461,7 +470,7 @@ function renderLogin(mode = JOIN.code ? 'join' : 'in', msg=''){
     <h1>LifeGen PM</h1>
     <p>${recovery ? 'Set a new password.' : join ? 'Join the program managers team.' : 'Service tasks for program managers.'}</p>
     ${recovery ? '' : `<div class="seg" style="justify-self:start"><button type="button" data-mode="in" aria-pressed="${!join}">Sign in</button><button type="button" data-mode="join" aria-pressed="${join}">Join with code</button></div>`}
-    ${join ? `<input type="text" name="name" placeholder="Your name" autocomplete="name" value="${esc(JOIN.name)}" required>` : ''}
+    ${join ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" name="first" placeholder="First name" autocomplete="given-name" value="${esc(JOIN.name.trim().split(/\s+/)[0] || '')}" required><input type="text" name="last" placeholder="Surname" autocomplete="family-name" value="${esc(JOIN.name.trim().split(/\s+/).slice(1).join(' '))}" required></div>` : ''}
     ${recovery ? '' : '<input type="email" name="email" placeholder="Email" autocomplete="email" required>'}
     <input type="password" name="password" placeholder="${recovery||join ? 'Create a password (6+ characters)' : 'Password'}" autocomplete="${recovery||join ? 'new-password' : 'current-password'}" required minlength="6">
     ${join ? `<input type="text" name="code" placeholder="Referral code (e.g. LG-ABC123)" value="${esc(JOIN.code)}" autocapitalize="characters" required>` : ''}
@@ -492,8 +501,10 @@ function renderLogin(mode = JOIN.code ? 'join' : 'in', msg=''){
         if (error) out.textContent = error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message;
         return;
       }
-      const name = (fd.get('name')||'').trim(), code = (fd.get('code')||'').trim().toUpperCase();
-      if (!name) return out.textContent = 'Enter your name.';
+      const first = (fd.get('first')||'').trim().replace(/\s+/g,' '), last = (fd.get('last')||'').trim().replace(/\s+/g,' ');
+      const name = `${first} ${last}`.trim(), code = (fd.get('code')||'').trim().toUpperCase();
+      if (!first) return out.textContent = 'Enter your first name.';
+      if (!last) return out.textContent = 'Enter your surname too, so the team can tell people apart.';
       const { data: valid, error: ce } = await sb.rpc('check_invite', { p_code: code });
       if (ce) return out.textContent = ce.message;
       if (!valid) return out.textContent = 'That referral code isn’t valid. Ask your PM Head for a new invite link.';
@@ -557,10 +568,12 @@ async function boot(){
 
 function renderNamePrompt(){
   $app.innerHTML = `<div class="login"><form id="nameForm"><h1>Welcome</h1><p>What should the team call you?</p>
-    <input type="text" name="name" placeholder="Your name" required autofocus><button class="btn">Continue</button><div class="err" id="nErr"></div></form></div>`;
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" name="first" placeholder="First name" autocomplete="given-name" required autofocus><input type="text" name="last" placeholder="Surname" autocomplete="family-name" required></div><button class="btn">Continue</button><div class="err" id="nErr"></div></form></div>`;
   document.getElementById('nameForm').onsubmit = async e => {
     e.preventDefault();
-    const name = new FormData(e.target).get('name').trim();
+    const fd = new FormData(e.target), first = (fd.get('first')||'').trim(), last = (fd.get('last')||'').trim();
+    if (!first || !last) return document.getElementById('nErr').textContent = 'Enter your first name and surname.';
+    const name = `${first} ${last}`;
     const { error } = await sb.from('profiles').update({ name }).eq('id', S.me.id);
     if (error) return document.getElementById('nErr').textContent = error.message;
     boot();
@@ -1072,6 +1085,15 @@ function pagePeople(){
 }
 async function loadCodes(){ const { data, error } = await sb.from('invite_codes').select('*').order('created_at'); if (!fail(error,'Couldn’t load codes')) { S.codes = data; render(); } }
 
+/* Keep the People directory in step when an account is renamed */
+async function renameContact(oldName, newName, prof){
+  const c = S.contacts.find(x => x.name.toLowerCase() === oldName.toLowerCase()) || S.contacts.find(x => prof?.telegram && x.telegram && x.telegram.toLowerCase() === prof.telegram.toLowerCase());
+  if (!c || !isAdmin() || S.contacts.some(x => x !== c && x.name.toLowerCase() === newName.toLowerCase())) return;
+  const aliases = [...new Set([...(c.aliases||'').split(',').map(a=>a.trim()).filter(Boolean), oldName])].filter(a => a.toLowerCase() !== newName.toLowerCase()).join(', ');
+  const { data } = await sb.from('contacts').update({ name: newName, aliases: aliases || null, updated_at: new Date().toISOString() }).eq('id', c.id).select().single();
+  if (data) upsertBy(S.contacts, data);
+}
+
 /* ---------- Chat ---------- */
 const unreadCount = () => S.messages.filter(m => m.user_id !== S.me?.id && (!S.lastRead || m.created_at > S.lastRead)).length;
 const lastMsgPreview = () => { const m = [...S.messages].reverse().find(x => x.user_id !== S.me.id); return m ? `${profName(m.user_id)}: ${m.body ? m.body.slice(0, 60) : '📷 Photo'}` : ''; };
@@ -1111,8 +1133,9 @@ function viewChat(){
     if (day !== lastDay) { html += `<div class="day">${day}</div>`; lastDay = day; lastUser = null; }
     const showWho = !mine && (m.user_id !== lastUser || t - lastTime > 5*60e3);
     const q = m.reply_to ? S.messages.find(x => x.id === m.reply_to) : null;
-    html += `<div class="msg ${mine?'mine':''} ${m.pending?'pending':''}" id="msg-${esc(m.id)}" data-msg="${esc(m.id)}">${showWho ? `<div class="who">${esc(profName(m.user_id))}</div>` : ''}
-      <div class="bubble ${m.image_path && !m.body && !m.reply_to ? 'photo-only' : ''}" ${!m.pending ? `data-act="msgMenu" data-id="${m.id}"` : ''}>${m.reply_to ? `<div class="quote" data-act="jumpTo" data-id="${esc(m.reply_to)}"><b>${q ? esc(q.user_id === S.me.id ? 'You' : profName(q.user_id)) : 'Earlier message'}</b><span>${q ? esc(q.body || (q.image_path ? '📷 Photo' : '')) : 'Not loaded'}</span></div>` : ''}${m.image_archived_at ? `<div class="archived">📦 Photo archived to the team’s Google Drive</div>` : m.image_path || m.localUrl ? `<img class="cimg" ${m.localUrl ? `src="${esc(m.localUrl)}"` : `data-img="${esc(m.image_path)}" data-bucket="chat"`} data-act="lightbox" data-path="${esc(m.image_path||'')}" data-bucket="chat" ${m.localUrl ? `data-src="${esc(m.localUrl)}"` : ''} alt="Photo from ${esc(profName(m.user_id))}">` : ''}${m.body ? linkify(m.body) : ''}<span class="t">${fmtTime(m.created_at)}</span></div></div>`;
+    const forMe = !mine && ((m.mentions||[]).includes(S.me.id) || m.mention_all);
+    html += `<div class="msg ${mine?'mine':''} ${m.pending?'pending':''} ${forMe?'mentioned':''}" id="msg-${esc(m.id)}" data-msg="${esc(m.id)}">${showWho ? `<div class="who">${esc(profName(m.user_id))}</div>` : ''}
+      <div class="bubble ${m.image_path && !m.body && !m.reply_to ? 'photo-only' : ''}" ${!m.pending ? `data-act="msgMenu" data-id="${m.id}"` : ''}>${m.reply_to ? `<div class="quote" data-act="jumpTo" data-id="${esc(m.reply_to)}"><b>${q ? esc(q.user_id === S.me.id ? 'You' : profName(q.user_id)) : 'Earlier message'}</b><span>${q ? esc(q.body || (q.image_path ? '📷 Photo' : '')) : 'Not loaded'}</span></div>` : ''}${m.image_archived_at ? `<div class="archived">📦 Photo archived to the team’s Google Drive</div>` : m.image_path || m.localUrl ? `<img class="cimg" ${m.localUrl ? `src="${esc(m.localUrl)}"` : `data-img="${esc(m.image_path)}" data-bucket="chat"`} data-act="lightbox" data-path="${esc(m.image_path||'')}" data-bucket="chat" ${m.localUrl ? `data-src="${esc(m.localUrl)}"` : ''} alt="Photo from ${esc(profName(m.user_id))}">` : ''}${m.body ? mentionHL(linkify(m.body)) : ''}<span class="t">${fmtTime(m.created_at)}</span></div></div>`;
     lastUser = m.user_id; lastTime = t;
   });
   return bar + pushHint + `<div class="chat">${html}</div>`;
@@ -1173,6 +1196,56 @@ document.getElementById('app').addEventListener('touchmove', e => {
 }, { passive:true });
 document.getElementById('app').addEventListener('touchend', () => { if (!sw) return; const { el, dx } = sw; sw = null; el.style.transform = ''; if (dx > 56 && !el.classList.contains('pending')) startReply(el.dataset.msg); });
 const $input = document.getElementById('chatInput'), $send = document.getElementById('chatSend');
+/* @mentions */
+function mentionables(){
+  const inChat = new Set(chatMembersList().map(x => x.id));
+  return [...S.profiles].filter(p => p.id !== S.me.id && p.name).sort((a,b) => (inChat.has(b.id) - inChat.has(a.id)) || a.name.localeCompare(b.name)).map(p => ({ ...p, inChat: inChat.has(p.id) }));
+}
+function mentionsOf(body){
+  const ids = new Set(); const low = ' ' + body.toLowerCase();
+  [...S.profiles].sort((a,b) => b.name.length - a.name.length).forEach(p => { if (p.name && low.includes('@' + p.name.toLowerCase())) ids.add(p.id); });
+  return { mentions: [...ids], mention_all: /(^|\s)@(all|everyone)\b/i.test(body) };
+}
+function mentionHL(html){
+  const names = [...S.profiles].filter(p => p.name).sort((a,b) => b.name.length - a.name.length);
+  for (const p of names) {
+    const tag = esc('@' + p.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    html = html.replace(new RegExp(tag + '(?![\\w])', 'gi'), m => `<span class="mention ${p.id===S.me.id?'me':''}">${m}</span>`);
+  }
+  return html.replace(/(^|\s)(@(?:all|everyone))\b/gi, '$1<span class="mention">$2</span>');
+}
+const $mbox = document.getElementById('mentionBox'); let mState = null;
+function mentionQuery(){
+  const pos = $input.selectionStart, before = $input.value.slice(0, pos), m = before.match(/(^|\s)@([^\s@]{0,20})$/);
+  return m ? { start: pos - m[2].length - 1, q: m[2].toLowerCase(), end: pos } : null;
+}
+function showMentions(){
+  const mq = mentionQuery(); if (!mq) { $mbox.hidden = true; mState = null; return; }
+  const opts = [{ id:'all', name:'all', label:'@all', note:'Everyone in this chat' }, ...mentionables().map(p => ({ id:p.id, name:p.name, label:p.name, note: p.inChat ? 'In this chat' : '' }))]
+    .filter(o => !mq.q || o.name.toLowerCase().split(/\s+/).some(w => w.startsWith(mq.q)) || o.name.toLowerCase().startsWith(mq.q)).slice(0, 8);
+  if (!opts.length) { $mbox.hidden = true; mState = null; return; }
+  mState = { ...mq, opts, sel: 0 };
+  $mbox.innerHTML = opts.map((o,i) => `<button type="button" data-i="${i}" class="${i===0?'on':''}">${o.id==='all'?'📣':'👤'} ${esc(o.label)}${o.note?`<small>${esc(o.note)}</small>`:''}</button>`).join('');
+  $mbox.hidden = false;
+}
+function pickMention(i){
+  if (!mState) return; const o = mState.opts[i]; if (!o) return;
+  const ins = '@' + o.name + ' ';
+  $input.value = $input.value.slice(0, mState.start) + ins + $input.value.slice(mState.end);
+  const c = mState.start + ins.length; $input.focus(); $input.setSelectionRange(c, c);
+  $mbox.hidden = true; mState = null; $send.disabled = !$input.value.trim();
+}
+$mbox.addEventListener('mousedown', e => e.preventDefault());   // keep the keyboard open
+$mbox.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) pickMention(+b.dataset.i); });
+$input.addEventListener('keydown', e => {
+  if (!mState || $mbox.hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mState.sel = (mState.sel + (e.key==='ArrowDown'?1:-1) + mState.opts.length) % mState.opts.length; [...$mbox.children].forEach((b,i) => b.classList.toggle('on', i===mState.sel)); }
+  else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); pickMention(mState.sel); }
+  else if (e.key === 'Escape') { $mbox.hidden = true; mState = null; }
+}, true);
+$input.addEventListener('click', showMentions);
+$input.addEventListener('blur', () => setTimeout(() => { $mbox.hidden = true; }, 150));
+$input.addEventListener('input', showMentions);
 $input.addEventListener('input', () => { $send.disabled = !$input.value.trim(); $input.style.height = 'auto'; $input.style.height = Math.min($input.scrollHeight, 140) + 'px'; });
 $input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); sendMessage(); } });
 $send.addEventListener('click', () => { sendMessage(); $input.focus(); });
@@ -1196,7 +1269,7 @@ async function sendPhoto(file, caption, replyTo = null){
     const blob = await compress(file, 1600, 0.8), path = `${S.eventId}/${S.me.id}-${Date.now()}-${Math.floor(Math.random()*1e4)}.jpg`;
     const up = await sb.storage.from('chat').upload(path, blob, { contentType:'image/jpeg' });
     if (up.error) throw up.error;
-    const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body:caption, image_path:path, reply_to:replyTo }).select().single();
+    const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body:caption, image_path:path, reply_to:replyTo, ...mentionsOf(caption||'') }).select().single();
     if (error) throw error;
     S.messages = S.messages.filter(x => x.id !== temp.id);
     if (!S.messages.some(x => x.id === data.id)) S.messages.push(data);
@@ -1212,9 +1285,10 @@ async function sendMessage(){
   const body = $input.value.trim(); if (!body || !S.eventId) return;
   $input.value = ''; $input.style.height = 'auto'; $send.disabled = true;
   const replyTo = S.replyTo; S.replyTo = null;
-  const temp = { id:'tmp-'+Date.now(), event_id:S.eventId, user_id:S.me.id, body, reply_to:replyTo, created_at:new Date().toISOString(), pending:true };
+  const mt = mentionsOf(body); $mbox.hidden = true; mState = null;
+  const temp = { id:'tmp-'+Date.now(), event_id:S.eventId, user_id:S.me.id, body, reply_to:replyTo, ...mt, created_at:new Date().toISOString(), pending:true };
   S.messages.push(temp); S.chatStick = true; render();
-  const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body, reply_to:replyTo }).select().single();
+  const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body, reply_to:replyTo, ...mt }).select().single();
   S.messages = S.messages.filter(x => x.id !== temp.id);
   if (error) { $input.value = body; S.replyTo = replyTo; $send.disabled = false; toast('Message not sent. Check your connection.'); return render(); }
   if (!S.messages.some(x => x.id === data.id)) S.messages.push(data);
@@ -2094,10 +2168,16 @@ $app.addEventListener('change', async e => {
   if (act==='dirField') {
     let v = el.value.trim(); if (f === 'telegram') v = v.replace(/^@/, '');
     if (f === 'name' && !v) return render();
+    const before = S.contacts.find(c => c.id === +id), acct = f === 'name' && before ? appAccountFor(before) : null;
     const { data, error } = await sb.from('contacts').update({ [f]: v || null, updated_at: new Date().toISOString() }).eq('id', +id).select().single();
     if (error) return toast(/duplicate|unique/i.test(error.message) ? 'Someone with that name already exists.' : `Couldn’t save: ${error.message}`);
     if (!data) return toast('Not saved: only admins can edit the directory.');
-    upsertBy(S.contacts, data); S.contacts.sort((a,b) => a.name.localeCompare(b.name)); toast('Saved'); return;
+    upsertBy(S.contacts, data); S.contacts.sort((a,b) => a.name.localeCompare(b.name));
+    if (acct && acct.name !== v) {
+      const { data: pd, error: pe } = await sb.from('profiles').update({ name: v }).eq('id', acct.id).select();
+      if (!pe && pd?.length) { acct.name = v; toast(`Saved. ${v}’s app account was renamed too.`); return render(); }
+    }
+    toast('Saved'); return;
   }
   if (act==='addHandle' || act==='contactTg') {
     const v = el.value.trim().replace(/^@/, ''); if (!v) return;
@@ -2117,11 +2197,16 @@ $app.addEventListener('change', async e => {
   if (act==='codeActive') { const { error } = await sb.from('invite_codes').update({ active: el.checked }).eq('code', id); if (!fail(error)) { S.codes.find(c=>c.code===id).active = el.checked; render(); } return; }
   if (act==='inviteTpl') { const value = el.value; const { error } = await sb.from('settings').upsert({ key:'invite_message', value }); if (!fail(error)) { S.settings.invite_message = value; toast('Invite message saved'); render(); } return; }
   if (act==='profName' || act==='profAdmin') {
-    const patch = act==='profName' ? { name: el.value.trim() } : { is_admin: el.checked };
+    const patch = act==='profName' ? { name: el.value.trim().replace(/\s+/g,' ') } : { is_admin: el.checked };
     if (act==='profName' && !patch.name) return render();
-    const { error } = await sb.from('profiles').update(patch).eq('id', id);
+    const prof = S.profiles.find(p=>p.id===id), oldName = prof?.name || '';
+    const { data, error } = await sb.from('profiles').update(patch).eq('id', id).select();
     if (fail(error)) return render();
-    Object.assign(S.profiles.find(p=>p.id===id), patch); toast('Saved');
+    if (!data || !data.length) { toast('Not saved: only admins can change other people’s names.'); return render(); }
+    Object.assign(prof, patch);
+    if (act==='profName' && oldName && oldName !== patch.name) await renameContact(oldName, patch.name, prof);
+    toast(act==='profName' ? `Saved. ${id===S.me.id ? 'Your' : 'Their'} name now shows as ${patch.name} everywhere.` : 'Saved');
+    render();
   }
 });
 
