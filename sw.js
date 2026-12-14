@@ -1,4 +1,5 @@
-// LifeGen PM service worker: shows push notifications and opens the right screen when tapped.
+// LifeGen PM service worker: shows push notifications, opens the right screen when tapped,
+// and keeps photos on the phone so the chat doesn't download them again.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
@@ -37,4 +38,26 @@ self.addEventListener('notificationclick', e => {
 self.addEventListener('message', e => {
   if (!e.data || e.data.type !== 'clear') return;
   e.waitUntil(self.registration.getNotifications().then(ns => ns.forEach(n => { if (n.tag && n.tag.endsWith(e.data.eventId)) n.close(); })));
+});
+
+// Photos (chat, library, task proofs) are signed links whose token changes; the file behind them never does.
+// Keep each photo by its path, so a photo seen once opens instantly next time, even on a slow connection.
+const PHOTO_CACHE = 'lgpm-photos-v1', PHOTO_MAX = 500;
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || !r.url.includes('/storage/v1/object/sign/')) return;
+  const u = new URL(r.url), key = u.origin + u.pathname;   // drop the token
+  e.respondWith((async () => {
+    const cache = await caches.open(PHOTO_CACHE);
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    const res = await fetch(r);
+    if (res.ok && res.type !== 'opaque') {
+      e.waitUntil(cache.put(key, res.clone()).then(async () => {
+        const keys = await cache.keys();
+        if (keys.length > PHOTO_MAX) await Promise.all(keys.slice(0, keys.length - PHOTO_MAX).map(k => cache.delete(k)));
+      }));
+    }
+    return res;
+  })());
 });
