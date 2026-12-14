@@ -20,7 +20,7 @@
 :root{
   --bg:#F3F4F8; --surface:#FFFFFF; --ink:#151A2D; --muted:#5D6480; --line:#DDE0EA;
   --cue:#C77D00; --cue-soft:#FCEFD6; --go:#1E8F5C; --go-soft:#DDF3E8; --warn:#B4381F; --shadow:#5B5BD6; --shadow-soft:#E8E8FB;
-  --nav:#151A2D; --nav-ink:#E9EBF3; color-scheme: light;
+  --nav:#FFFFFF; --nav-ink:#151A2D; color-scheme: light;
   /* Body: the phone's own system font, same as Telegram (San Francisco on iPhone, Roboto on Android) */
   --font-body: -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
   /* Headers, titles and subtitles */
@@ -51,7 +51,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--cue);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 h1,h2,h3,h4{line-height:1.2}
-h1,h2,h3,h4,.hello,.evbtn .evname,.sechead h2,.pagehead h2,.card h3,.svc .name,.svc .when,.next .label,.next .task,.level b,.stat b,
+h1,h2,h3,h4,.hello,.evbtn .evname,.sechead h2,.svcc .name,.pagehead h2,.card h3,.svc .name,.svc .when,.next .label,.next .task,.level b,.stat b,
 .ring .num,.rds-sec,.rds-head h3,.sheet-head b,.ob h1,.login h1,.empty strong,.day,.who,.evlist h4,.evrow .cal b,.mem b,.rds-row .tm{font-family:var(--font-head)}
 .hello{letter-spacing:-.01em}
 .menu .linkrow>div,.lib .linkrow>div,.chatbar button,.evrow .nm div{font-family:var(--font-head)}
@@ -66,10 +66,10 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .progress.cue span{background:var(--cue)}
 .sub{font-size:13px;color:var(--muted)}
 
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--nav);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--nav);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.tabs .wrap{display:flex}
 nav.tabs button{flex:1;background:none;border:0;color:var(--nav-ink);opacity:.6;padding:10px 4px 12px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
-nav.tabs button[aria-current="page"]{opacity:1;color:var(--cue)}
+nav.tabs button[aria-current="page"]{opacity:1;color:var(--nav-ink);font-weight:800}
 nav.tabs svg{width:24px;height:24px}
 nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--cue);color:#1a1300;font-size:11px;font-weight:800;border-radius:999px;padding:0 6px;line-height:17px}
 
@@ -83,6 +83,18 @@ nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--
 .ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
 .ring .num small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
 .svc .when{font-size:13px;font-weight:700;color:var(--cue);text-transform:uppercase;letter-spacing:.04em}
+.svcc .when{font-size:13px;font-weight:700;color:var(--muted)}
+.svcc .when.now{color:var(--cue)}
+.svcc .name{font-size:19px;font-weight:750;margin-top:2px}
+.svcc .name .small{font-family:var(--font-body);font-weight:500;font-size:13px}
+.pbar{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px}
+.pbar .pl{width:40px;color:var(--muted);font-weight:650}
+.pbar .pn{min-width:38px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress.me span{background:var(--cue)}
+.progress.lvl span{background:var(--shadow)}
+.menhead{font-weight:700}
+.chip.stat-chip{color:var(--ink)}
+.chip.stat-chip b{font-variant-numeric:tabular-nums}
 .svc .name{font-size:19px;font-weight:750;margin:2px 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12.5px;white-space:nowrap;color:var(--muted)}
@@ -91,7 +103,7 @@ nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--
 .chip.none{border-style:dashed}
 .chip.doneby{border-color:var(--go);color:var(--go);font-weight:650;background:var(--go-soft)}
 .next{border:2px solid var(--cue);background:linear-gradient(180deg,var(--cue-soft),var(--surface) 70%)}
-.next .label{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cue)}
+.next .label{font-size:14px;font-weight:800;color:var(--cue)}
 .next .sec{font-size:13px;color:var(--muted);margin-top:8px}
 .next .task{font-size:20px;font-weight:700;margin:4px 0 14px;overflow-wrap:anywhere}
 .next .actions{display:flex;gap:8px}
@@ -115,21 +127,32 @@ nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--
 .sechead .tog{color:var(--muted);font-size:12px;width:14px}
 .sechead .mini{width:56px}
 ul.cues{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-li.cue{border-top:1px solid var(--line);padding:12px 14px}
+li.cue{border-top:1px solid var(--line);padding:0 14px 0 0}
 li.cue:first-child{border-top:0}
-.row{display:flex;gap:12px;align-items:flex-start}
-.check{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0;color:#fff;transition:background .15s,border-color .15s}
+.row{display:flex;gap:0;align-items:stretch}
+.check{flex:none;width:58px;min-height:58px;background:transparent;border:0;cursor:pointer;display:flex;justify-content:center;align-items:flex-start;padding:12px 0 0;color:#fff;-webkit-tap-highlight-color:transparent}
+.check .dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:background .15s,border-color .15s,transform .1s}
+.check:active .dot{transform:scale(.9)}
 .check svg{width:17px;height:17px;opacity:0}
-li.done .check{background:var(--go);border-color:var(--go)}
+li.done .check .dot{background:var(--go);border-color:var(--go)}
 li.done .check svg{opacity:1}
-.body{flex:1;min-width:0;cursor:pointer;padding-top:4px}
+.tcol{flex:none;width:62px;padding:16px 8px 12px 0;font-size:13px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums;cursor:pointer;overflow-wrap:anywhere;line-height:1.3}
+li.done .tcol{opacity:.6}
+li.nowline{list-style:none;position:relative;height:0;border:0;z-index:1}
+li.nowline::before{content:"";position:absolute;left:0;right:0;top:-1px;border-top:2px solid var(--cue)}
+li.nowline span{position:absolute;right:10px;top:-10px;background:var(--cue);color:#1a1300;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.section.active .sechead h2::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cue);margin-left:8px;vertical-align:2px}
+.chip .rl{color:var(--muted);font-weight:500;margin-right:5px}
+.chip.role .rl{color:inherit;opacity:.75}
+.body{flex:1;min-width:0;cursor:pointer;padding:16px 0 12px}
 .title{font-size:15.5px;overflow-wrap:anywhere}
 li.done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
-.time{display:inline-block;font-weight:700;font-size:12.5px;color:var(--cue);background:var(--cue-soft);border-radius:5px;padding:1px 6px;margin-right:6px;font-variant-numeric:tabular-nums;vertical-align:1px}
+.time{display:inline-block;font-weight:650;font-size:13px;color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+.next .time{color:var(--cue);font-weight:750}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:12.5px;color:var(--muted);align-items:center}
-li.info{background:var(--cue-soft)}
+li.info{background:var(--bg);padding:12px 14px}
 li.info .note-text{font-size:14px;color:var(--ink);opacity:.85}
-.detail{margin:12px 0 2px 44px;display:grid;gap:10px}
+.detail{margin:0 0 14px 58px;display:grid;gap:10px}
 .detail label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
 textarea,input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
 textarea{min-height:70px;resize:vertical}
@@ -205,6 +228,25 @@ textarea{min-height:70px;resize:vertical}
 #photoMenu label:first-child{border-top:0}
 #photoMenu svg{width:22px;height:22px;color:var(--cue)}
 #composer #chatPhoto svg{width:22px;height:22px}
+#composer #chatEmoji{background:transparent;border:1px solid var(--line);font-size:21px;line-height:1;color:inherit}
+#composer #chatEmoji[aria-expanded="true"]{border-color:var(--cue)}
+#emojiPanel{position:absolute;left:16px;right:16px;bottom:calc(100% + 8px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:8px;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:236px;overflow-y:auto;z-index:2}
+#emojiPanel[hidden]{display:none}
+#composer #emojiPanel button{width:auto;height:44px;border-radius:10px;background:none;color:inherit;font-size:24px;line-height:1;display:grid;place-items:center}
+#composer #emojiPanel button:active{background:var(--line)}
+.reacts{display:flex;flex-wrap:wrap;gap:4px;margin:-4px 8px 2px;position:relative;z-index:1}
+.rx{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:15px;line-height:20px;cursor:pointer;color:var(--ink)}
+.rx b{font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.rx.me{border-color:var(--cue);background:var(--cue-soft)}
+.rx.me b{color:var(--cue)}
+.rxbar{display:flex;justify-content:space-between;gap:4px;padding:4px 0 10px}
+.rxbar button{flex:1;height:48px;border:0;border-radius:12px;background:var(--bg);font-size:25px;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.rxbar button.on{background:var(--cue-soft);box-shadow:inset 0 0 0 2px var(--cue)}
+.rxgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding-bottom:10px}
+.rxgrid button{height:42px;border:0;border-radius:10px;background:none;font-size:23px;cursor:pointer}
+.rxwho{border-top:1px solid var(--line);padding:10px 2px 4px;font-size:14px;display:grid;gap:6px}
+.rxwho div{display:flex;gap:10px;align-items:baseline}
+.rxwho span{font-size:18px;flex:none}
 .bubble .cimg{display:block;max-width:100%;width:240px;height:240px;object-fit:cover;border-radius:12px;margin:2px 0 4px;cursor:zoom-in;background:var(--bg)}
 .bubble.photo-only{padding:4px}
 .bubble .archived{font-size:13px;color:var(--muted);font-style:italic;padding:6px 6px 2px}
@@ -373,7 +415,7 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
   <label for="chatGallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M5 18l5-5 3 3 2.5-2.5L19 17"/></svg>Choose from gallery</label>
 </div>
 <input type="file" accept="image/*" capture="environment" id="chatCam" hidden>
-<input type="file" accept="image/*" multiple id="chatGallery" hidden><textarea id="chatInput" rows="1" placeholder="Message the crew. Type @ to mention" maxlength="2000"></textarea><button id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.3 1l.9 5.7c.1.5.5.9 1 .9l9 .8-9 .8c-.5.1-.9.4-1 .9l-.9 5.7c-.1.7.6 1.3 1.3 1z"/></svg></button></div></div>
+<input type="file" accept="image/*" multiple id="chatGallery" hidden><button type="button" id="chatEmoji" aria-label="Add an emoji" aria-expanded="false">😊</button><div id="emojiPanel" hidden></div><textarea id="chatInput" rows="1" placeholder="Message the crew" maxlength="2000"></textarea><button id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.3 1l.9 5.7c.1.5.5.9 1 .9l9 .8-9 .8c-.5.1-.9.4-1 .9l-.9 5.7c-.1.7.6 1.3 1.3 1z"/></svg></button></div></div>
 <script>
 /* ===== Config: paste from Supabase > Project Settings > API ===== */
 const SUPABASE_URL = 'https://fxethdfevavoacijooie.supabase.co';
@@ -393,7 +435,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v21 (13 Dec 2026)';
+const APP_VERSION = 'v23 (14 Dec 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -448,7 +490,17 @@ const fmtTime = ts => new Date(ts).toLocaleTimeString('en-MY',{hour:'numeric',mi
 const doneWhen = ts => { const d = new Date(ts), sameDay = d.toDateString() === new Date().toDateString(); return sameDay ? fmtTime(ts) : d.toLocaleDateString('en-MY',{weekday:'short'}) + ' ' + fmtTime(ts); };
 const todayISO = () => new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 const daysUntil = d => Math.round((new Date(d+'T00:00:00') - new Date(todayISO()+'T00:00:00')) / 864e5);
+const QUICK_RX = ['👍','❤️','😂','🙏','🔥','🙌','😮'];
+const EMOJIS = ['😀','😂','🤣','😊','😍','🥰','😘','😎','🤩','🥹','😅','😭','😢','😤','😡','🤔','🙄','😴','🤯','🥳','😮','🫡','🤗','😬',
+  '👍','👎','👌','🙏','👏','🙌','💪','🤝','👋','✌️','🤞','👀','❤️','🧡','💛','💚','💙','💜','🔥','✨','🎉','💯','✅','❌',
+  '⚠️','⏰','📣','📸','🎶','🎤','🎧','🎸','🥁','🎹','💡','🔋','☕','🍕','🍜','🚗'];
 const profName = id => (S.profiles.find(p=>p.id===id)||{}).name || 'Someone';
+const knownName = id => (S.profiles.find(p=>p.id===id)||{}).name || '';
+/* Given name: everything before the surname (sign-up stores "First Surname") */
+const givenName = n => { const w = String(n||'').trim().split(/\s+/); return w.length > 1 ? w.slice(0,-1).join(' ') : w[0] || ''; };
+/* Minutes after midnight from a task time like "4:15pm", "4.15 PM" or "16:15" */
+const taskMin = t => { const m = String(t||'').match(/(\d{1,2})[:.](\d{2})\s*([ap])?\.?m?/i); if (!m) return null; let h = +m[1]; if (m[3]) { h %= 12; if (/p/i.test(m[3])) h += 12; } else if (h < 8) h += 12; return h*60 + +m[2]; };
+const nowMin = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes(); };
 const firstName = id => profName(id).split(' ')[0];
 const roleName = id => (S.roles.find(r=>r.id===id)||{}).name || '';
 const roleUser = rid => (S.eventRoles.find(r=>r.role_id===rid)||{}).user_id || null;
@@ -581,21 +633,23 @@ function renderNamePrompt(){
 }
 
 async function loadEvent(){
-  S.tasks=[]; S.eventRoles=[]; S.open=null; S.skip=new Set(); S.manual={}; S.messages=[]; S.lastRead=null; S.chatStick=true; S.rds=null; S.rdsLoaded=false; S.rdsEdit=false; S.rdsStale=false;
+  S.tasks=[]; S.eventRoles=[]; S.reactions=[]; S.rxMore=false; S.open=null; S.skip=new Set(); S.manual={}; S.messages=[]; S.lastRead=null; S.chatStick=true; S.rds=null; S.rdsLoaded=false; S.rdsEdit=false; S.rdsStale=false;
   if (S.channel) { sb.removeChannel(S.channel); S.channel=null; }
   if (S.eventId) {
     localStorage.setItem('pm.event', S.eventId);
-    const [t, r, m, rd, rs] = await Promise.all([
+    const [t, r, m, rd, rs, rx] = await Promise.all([
       sb.from('event_tasks').select('*').eq('event_id', S.eventId),
       sb.from('event_roles').select('*').eq('event_id', S.eventId),
       sb.from('chat_messages').select('*').eq('event_id', S.eventId).order('created_at', {ascending:false}).limit(300),
       sb.from('chat_reads').select('last_read_at').eq('event_id', S.eventId).maybeSingle(),
-      sb.from('rds').select('*').eq('event_id', S.eventId).maybeSingle()
+      sb.from('rds').select('*').eq('event_id', S.eventId).maybeSingle(),
+      sb.from('chat_reactions').select('*').eq('event_id', S.eventId)
     ]);
     if (fail(t.error||r.error, 'Couldn’t load service')) return;
     S.tasks = t.data; S.eventRoles = r.data;
     S.messages = (m.data || []).sort((a,b) => a.created_at.localeCompare(b.created_at)); S.lastRead = rd.data?.last_read_at || null;
     S.rds = rs.data || null; S.rdsLoaded = true;
+    S.reactions = rx.error ? [] : (rx.data || []);   // empty until the v15 SQL is run
     subscribe(S.eventId);
   }
   render();
@@ -622,6 +676,15 @@ function subscribe(id){
       else if (p.eventType === 'INSERT') { if (!S.messages.some(x => x.id === p.new.id)) S.messages.push(p.new); }
       else upsertBy(S.messages, p.new);
       liveRender();
+    })
+    .on('postgres_changes', {event:'*', schema:'public', table:'chat_reactions'}, p => {
+      // Deletes only carry the key (message + person), so match on that
+      const k = p.eventType === 'DELETE' ? p.old : p.new; if (!k) return;
+      if (p.eventType !== 'DELETE' && k.event_id !== S.eventId) return;
+      const before = S.reactions.length;
+      S.reactions = S.reactions.filter(r => !(r.message_id === k.message_id && r.user_id === k.user_id));
+      if (p.eventType !== 'DELETE') S.reactions.push(p.new);
+      if (p.eventType !== 'DELETE' || S.reactions.length !== before) liveRender();
     })
     .on('presence', { event:'sync' }, () => {
       try { S.online = new Set(Object.values(S.channel.presenceState()).flat().map(x => x.user_id)); } catch {}
@@ -744,15 +807,22 @@ function render(){
   $app.innerHTML = `
     ${showHeader ? `<header class="top"><div class="wrap">
       <button class="evbtn" data-act="evPicker" aria-label="Change service"><span class="evname">${ev ? `${esc(fmtDate(ev.event_date))}: ${esc(ev.name)}` : 'Pick a service'}</span>${otherUnread ? `<span class="ndot" title="New messages in other services">${otherUnread}</span>` : ''}<span class="chev">▼</span></button>
-      <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="progress" style="flex:1"><span style="width:${real.length?done/real.length*100:0}%"></span></div><span class="sub">${done}/${real.length}</span></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="progress" style="flex:1"><span style="width:${real.length?done/real.length*100:0}%"></span></div><span class="sub">Team ${done}/${real.length}</span></div>
     </div></header>` : ''}
     <main class="wrap" id="main">${view(ev)}</main>
     ${S.picker ? pickerHTML() : ''}${S.tutorial ? tutorialHTML() : ''}${S.evPicker ? evPickerHTML() : ''}${S.msgMenu ? msgMenuHTML() : ''}${S.chatMembers ? membersHTML() : ''}${S.lightbox ? lightboxHTML() : ''}
     <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}${k==='chat'&&chatBadge?`<span class="badge" style="background:var(--warn);color:#fff">${chatBadge>99?'99+':chatBadge}</span>`:''}</button>`).join('')}</div></nav>`;
   document.getElementById('composer').hidden = !chatOpen;
   updateReplyBar();
+  if (!chatOpen) { const ep = document.getElementById('emojiPanel'); if (ep && !ep.hidden) { ep.hidden = true; document.getElementById('chatEmoji').setAttribute('aria-expanded','false'); } }
   if (!chatOpen) { const pm = document.getElementById('photoMenu'); if (pm && !pm.hidden) { pm.hidden = true; document.getElementById('chatPhoto').setAttribute('aria-expanded','false'); } }
   if (chatOpen && (S.chatStick || atBottom)) { scrollTo(0, document.documentElement.scrollHeight); S.chatStick = false; markRead(); }
+  else if (S.jumpNow && S.tab === 'mine') {   // opening Tasks: bring the now line, or the active section, into view
+    S.jumpNow = false;
+    const el = $app.querySelector('.nowline') || $app.querySelector('.section.active');
+    const head = document.querySelector('header.top')?.offsetHeight || 0;
+    if (el) scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - head - (el.classList.contains('nowline') ? 140 : 12)));
+  }
   else if (Math.abs(scrollY - y) > 1) scrollTo(0, y);   // don't touch the scroll unless the redraw moved it
   loadVisiblePhotos();
 }
@@ -784,79 +854,131 @@ function view(ev){
 function viewHome(ev){
   const h = new Date().getHours(), greet = h<12 ? 'Good morning' : h<18 ? 'Good afternoon' : 'Good evening';
   const L = levelInfo(), st = S.stats || {streak:0, perfect:0, services:0};
+  const team = realTasks(), td = team.filter(t=>t.done).length;
   let svc = '';
-  if (ev) {
+  if (ev && daysUntil(ev.event_date) < 0 && !S.events.some(e => e.event_date >= todayISO())) {
+    // Last service is over and next week's isn't created yet
+    svc = `<div class="card"><b>Next service isn’t set up yet</b>
+      <div class="small" style="margin-top:4px">${isAdmin() ? 'Create it in More, then Services. Roles carry over from last week.' : 'Your PM Head will set it up soon.'}</div>
+      ${isAdmin() ? `<button class="btn sm" data-act="goServices" style="margin-top:12px">Create next service</button>` : ''}
+      <div class="linkrow" data-act="tab" data-k="mine" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;font-weight:500">
+        <div>Last service: ${esc(fmtDate(ev.event_date))}, ${td} of ${team.length} done</div><span>›</span></div></div>`;
+  } else if (ev) {
     const mine = myTasks(), d = mine.filter(t=>t.done).length, n = mine.length;
     const dd = daysUntil(ev.event_date);
     const when = dd===0 ? 'Today' : dd===1 ? 'Tomorrow' : dd>1 ? `In ${dd} days` : dd===-1 ? 'Yesterday' : `${-dd} days ago`;
     const myRoles = S.eventRoles.filter(r => r.user_id===S.me.id).map(r => roleName(r.role_id)).filter(Boolean);
-    const C = 2*Math.PI*42, pct = n ? d/n : 0;
     const next = mine.find(t => !t.done && !S.skip.has(t.id)) || mine.find(t => !t.done);
-    const team = realTasks(), td = team.filter(t=>t.done).length;
-    svc = `
-    <div class="card"><div class="svc">
-      <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--go)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .5s"/></svg>
-        <div class="num"><div>${n ? `${d}/${n}` : '–'}<small>${n ? 'your tasks' : 'no tasks'}</small></div></div></div>
-      <div style="min-width:0">
-        <div class="when">${when}</div>
-        <div class="name">${esc(ev.name)}<div class="small">${esc(fmtDate(ev.event_date))}</div></div>
-        <div class="chips">${myRoles.length ? myRoles.map(r => `<span class="chip ${/shadow/i.test(r)?'shadow':'role'}">${esc(r)}</span>`).join('') : '<span class="chip none">No role yet</span>'}</div>
-      </div></div></div>
-    ${next ? `<div class="card next">
+    const nextCard = next ? `<div class="card next">
       <div class="label">Next up</div>
       <div class="sec">${esc(next.section)}${secondaryOf(next)===S.me.id && primaryOf(next)!==S.me.id ? `, shadowing ${esc(profName(primaryOf(next)))}` : ''}</div>
       <div class="task">${next.time_label?`<span class="time">${esc(next.time_label)}</span>`:''}${esc(next.title)}</div>
       <div class="actions"><button class="bigbtn" data-act="toggle" data-id="${next.id}">${ICON.check} Done</button>
         ${mine.filter(t=>!t.done).length>1 ? `<button class="btn ghost" data-act="skip" data-id="${next.id}">Later</button>` : ''}</div>
-    </div>` : n ? `<div class="card next"><div class="label">All done</div><div class="task" style="margin-bottom:0">Every one of your tasks is ticked. 🎉</div></div>` : ''}
-    ${unreadCount() ? `<div class="card"><div class="linkrow" data-act="tab" data-k="chat"><div>💬 ${unreadCount()} new message${unreadCount()===1?'':'s'}<div class="small" style="font-weight:400">${esc(lastMsgPreview())}</div></div><span>›</span></div></div>` : ''}
-    <div class="card"><div class="level"><b>Team progress</b><span class="sub">${td} of ${team.length}</span></div><div class="progress"><span style="width:${team.length?td/team.length*100:0}%"></span></div>
+    </div>` : n ? `<div class="card next"><div class="label">All done</div><div class="task" style="margin-bottom:0">Every one of your tasks is ticked. 🎉</div></div>` : '';
+    const bar = (label, a, b, cls='') => `<div class="pbar"><span class="pl">${label}</span><div class="progress ${cls}" style="flex:1"><span style="width:${b?a/b*100:0}%"></span></div><span class="pn">${a}/${b}</span></div>`;
+    svc = `${nextCard}${chatCard()}
+    <div class="card svcc">
+      <div class="when ${dd===0?'now':''}">${when}</div>
+      <div class="name">${esc(ev.name)} <span class="small">${esc(fmtDate(ev.event_date))}</span></div>
+      <div class="chips" style="margin:8px 0 12px">${myRoles.length ? myRoles.map(r => `<span class="chip ${/shadow/i.test(r)?'shadow':'role'}">${esc(r)}</span>`).join('') : '<span class="chip none">No role this week</span>'}</div>
+      ${n ? bar('You', d, n, 'me') : ''}${bar('Team', td, team.length)}
       <div class="linkrow" data-act="goTeam" style="margin-top:12px;font-size:14px"><div>See who’s on</div><span>›</span></div></div>`;
   } else {
     svc = `<div class="card"><b>No service set up yet</b><div class="small">${isAdmin() ? 'Go to More, then Services, to create this week’s service.' : 'Your PM Head will set it up soon.'}</div></div>`;
   }
-  return `<div class="hello">${greet}, ${esc(S.me.name)}</div>
+  const stats = [[st.streak, st.streak === 1 ? 'perfect service in a row' : 'perfect services in a row', '🔥 '], [st.perfect, st.perfect === 1 ? 'perfect service' : 'perfect services', ''], [st.services, st.services === 1 ? 'service served' : 'services served', '']].filter(([v]) => v > 0);
+  return `<div class="hello">${greet}, ${esc(givenName(S.me.name))}</div>
     ${svc}
     <div class="card"><div class="level"><b>${esc(L.name)}</b><span class="sub">${L.p} pts${L.next ? `, ${L.toGo} to ${esc(L.next)}` : ''}</span></div>
-      <div class="progress cue"><span style="width:${L.pct}%"></span></div>
-      <div class="small" style="margin-top:8px">+10 per task, +5 for photo proof</div></div>
-    <div class="stats">
-      <div class="stat"><b>${st.streak ? '🔥 '+st.streak : '0'}</b><span>Perfect streak</span></div>
-      <div class="stat"><b>${st.perfect}</b><span>Perfect services</span></div>
-      <div class="stat"><b>${st.services}</b><span>Services served</span></div>
-    </div>`;
+      <div class="progress lvl"><span style="width:${L.pct}%"></span></div>
+      <div class="small" style="margin-top:8px">+10 per task, +5 for photo proof</div>
+      ${stats.length ? `<div class="chips" style="margin-top:12px">${stats.map(([v,l,pre]) => `<span class="chip stat-chip">${pre}<b>${v}</b> ${l}</span>`).join('')}</div>` : ''}</div>`;
+}
+/* Unread chat card on Home: a mention reads like a person wrote it */
+function chatCard(){
+  const n = unreadCount(); if (!n) return '';
+  const others = S.messages.filter(x => x.user_id !== S.me.id && !x.deleted_at);
+  const unread = S.lastRead ? others.filter(x => x.created_at > S.lastRead) : others;
+  const men = [...unread].reverse().find(x => (x.mentions||[]).includes(S.me.id) || x.mention_all);
+  if (men) {
+    const re = new RegExp('@' + S.me.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+    const body = men.body ? men.body.replace(re, '').replace(/@(all|everyone)\b/gi, '').replace(/\s+/g, ' ').replace(/^[\s,:]+/, '').trim() : '📷 Photo';
+    return `<div class="card"><div class="linkrow" data-act="tab" data-k="chat"><div><span class="menhead">${esc(givenName(profName(men.user_id)))} mentioned ${men.mentions?.includes(S.me.id) ? 'you' : 'everyone'}</span>
+      <div class="small" style="font-weight:400;margin-top:2px">${esc(body.slice(0, 90))}</div>${n > 1 ? `<div class="small" style="margin-top:4px">${n} new messages</div>` : ''}</div><span>›</span></div></div>`;
+  }
+  return `<div class="card"><div class="linkrow" data-act="tab" data-k="chat"><div>💬 ${n} new message${n===1?'':'s'}<div class="small" style="font-weight:400">${esc(lastMsgPreview())}</div></div><span>›</span></div></div>`;
 }
 
 /* Task lists */
-function sectionsHTML(tasks, { mineView=false } = {}){
-  const groups = new Map();
-  ordered(tasks).forEach(t => { if (!groups.has(t.section)) groups.set(t.section, []); groups.get(t.section).push(t); });
+function sectionsHTML(tasks, { mineView=false, allView=false } = {}){
+  const groups = new Map(), list0 = ordered(tasks);
+  list0.forEach(t => { if (!groups.has(t.section)) groups.set(t.section, []); groups.get(t.section).push(t); });
+  const hasTimes = list0.some(t => t.time_label);
+  const ev = S.events.find(e => e.id === S.eventId), today = ev && ev.event_date === todayISO();
+  // the "now" line goes before the first timed task that is still ahead of the clock
+  let nowBefore = null;
+  if (today && hasTimes) { const nm = nowMin(), ahead = list0.find(t => !t.is_info && taskMin(t.time_label) !== null && taskMin(t.time_label) > nm); nowBefore = ahead ? ahead.id : null; }
+  const active = ev ? activeSection([...groups.entries()], ev) : null;
   return [...groups.entries()].map(([name, list]) => {
     const real = list.filter(t=>!t.is_info), d = real.filter(t=>t.done).length, full = real.length && d===real.length;
-    const collapsed = S.manual[name] ?? full;
+    const isActive = name === active;
+    const collapsed = S.manual[name] ?? (allView ? !isActive : full);
     const shown = S.hideDone ? list.filter(t => !t.done && !t.is_info) : list;
-    return `<section class="section">
-      <div class="sechead" data-act="collapse" data-sec="${esc(name)}"><span class="tog">${collapsed?'▸':'▾'}</span><h2>${esc(name)}</h2>
+    const rows = shown.map(t => (t.id === nowBefore ? `<li class="nowline"><span>Now, ${esc(fmtTime(Date.now()))}</span></li>` : '') + taskHTML(t, mineView, hasTimes)).join('');
+    return `<section class="section ${isActive ? 'active' : ''}">
+      <div class="sechead" data-act="collapse" data-sec="${esc(name)}" aria-expanded="${!collapsed}"><span class="tog">${collapsed?'▸':'▾'}</span><h2>${esc(name)}</h2>
         <div class="progress mini"><span style="width:${real.length?d/real.length*100:0}%"></span></div><span class="count ${full?'full':''}">${full?'✓':`${d}/${real.length}`}</span></div>
-      ${collapsed ? '' : `<ul class="cues">${shown.map(t => taskHTML(t, mineView)).join('') || '<li class="cue small">All done.</li>'}</ul>`}
+      ${collapsed ? '' : `<ul class="cues ${hasTimes ? 'timed' : ''}">${rows || '<li class="cue small" style="padding:12px 14px">All done.</li>'}</ul>`}
     </section>`;
   }).join('');
 }
 
-function taskHTML(t, mineView){
-  if (t.is_info) return `<li class="cue info"><div class="note-text">ℹ️ ${esc(t.title)}</div></li>`;
+/* Which section is happening now, from the date and the clock:
+   before service day, the section named after today (e.g. "Pre Tue/Wed") or else the first one;
+   on the day, the last section whose first time has passed (a section with no times follows the one before it);
+   after the day, the last section. */
+function activeSection(groups, ev){
+  if (!groups.length) return null;
+  const today = todayISO();
+  if (ev.event_date > today) {
+    const wd = ['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
+    const named = groups.find(([n]) => new RegExp('\\b' + wd, 'i').test(n));
+    return (named || groups[0])[0];
+  }
+  if (ev.event_date < today) return groups[groups.length-1][0];
+  const nm = nowMin(); let prevEnd = null, cur = null, firstTimed = null;
+  for (const [name, list] of groups) {
+    const ts = list.map(t => taskMin(t.time_label)).filter(x => x !== null);
+    const start = ts.length ? Math.min(...ts) : (prevEnd !== null ? prevEnd + 1 : null);
+    if (ts.length) prevEnd = Math.max(...ts);
+    if (start === null) continue;              // untimed sections before the first time belong to earlier days
+    if (firstTimed === null) firstTimed = name;
+    if (start <= nm) cur = name;
+  }
+  return cur || firstTimed || groups[0][0];
+}
+
+function taskHTML(t, mineView, timeCol){
+  if (t.is_info) return `<li class="cue info"><div class="note-text">ℹ️ ${esc(t.title)}</div></li>`;  // info notes span the full row
   const p = primaryOf(t), s = secondaryOf(t), open = S.open === t.id;
   const meP = p===S.me.id, meS = s===S.me.id && !meP;
   let who = '';
   if (meS) who = `<span class="chip shadow">Shadowing ${p ? esc(profName(p)) : esc(roleName(t.role_id)||'')}</span>`;
-  else if (!mineView || !meP) who = p ? `<span class="chip ${meP?'role':''}">${meP?'You':esc(profName(p))}</span>` : (t.role_id ? `<span class="chip none">${esc(roleName(t.role_id))}: not set</span>` : `<span class="chip none">Unassigned</span>`);
+  else if (!mineView || !meP) {
+    const rl = !t.assignee_id && t.role_id ? `<span class="rl">${esc(roleName(t.role_id))}</span>` : '';
+    who = meP ? `<span class="chip role">${rl}You</span>`
+      : p ? `<span class="chip">${rl}${esc(profName(p))}${t.assignee_id ? ' <span class="rl">(this week)</span>' : ''}</span>`
+      : t.role_id ? `<span class="chip none">${esc(roleName(t.role_id))}: not set</span>` : `<span class="chip none">Unassigned</span>`;
+  }
   if (!mineView && s && !meS) who += `<span class="chip shadow">+ ${s===S.me.id?'You':esc(profName(s))}</span>`;
   return `<li class="cue ${t.done?'done':''}" data-id="${t.id}">
     <div class="row">
-      <button class="check" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Mark not done':'Mark done'}" aria-pressed="${t.done}">${ICON.check}</button>
+      <button class="check" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Mark not done':'Mark done'}" aria-pressed="${t.done}"><span class="dot">${ICON.check}</span></button>
+      ${timeCol ? `<div class="tcol" data-act="open" data-id="${t.id}">${esc(t.time_label || '')}</div>` : ''}
       <div class="body" data-act="open" data-id="${t.id}">
-        <div class="title">${t.time_label?`<span class="time">${esc(t.time_label)}</span>`:''}${esc(t.title)}</div>
-        ${(who || t.done || t.needs_photo || t.note || t.library_id) ? `<div class="meta">${t.library_id ? `<button class="chip howto" data-act="tutorial" data-id="${t.library_id}" style="background:var(--shadow-soft);border-color:var(--shadow);color:var(--shadow);font-weight:650;cursor:pointer">📘 How to</button>` : ''}${t.done ? `<span class="chip doneby">✓ ${t.done_by===S.me.id ? 'You' : esc(profName(t.done_by))}${t.done_at ? `, ${esc(doneWhen(t.done_at))}` : ''}</span>` : ''}${t.done ? '' : who}${t.needs_photo ? `<span title="Photo needed">${ICON.cam}${t.photo_path?'✓':''}</span>` : ''}${t.note ? `<span title="Has a note">${ICON.note}</span>` : ''}</div>` : ''}
+        <div class="title">${!timeCol && t.time_label?`<span class="time">${esc(t.time_label)}</span>`:''}${esc(t.title)}</div>
+        ${(who || (t.done && knownName(t.done_by)) || t.needs_photo || t.note || t.library_id) ? `<div class="meta">${t.library_id ? `<button class="chip howto" data-act="tutorial" data-id="${t.library_id}" style="background:var(--shadow-soft);border-color:var(--shadow);color:var(--shadow);font-weight:650;cursor:pointer">📘 How to</button>` : ''}${t.done && knownName(t.done_by) ? `<span class="chip doneby">✓ ${t.done_by===S.me.id ? 'You' : esc(knownName(t.done_by))}${t.done_at ? `, ${esc(doneWhen(t.done_at))}` : ''}</span>` : ''}${t.done ? '' : who}${t.needs_photo ? `<span title="Photo needed">${ICON.cam}${t.photo_path?'✓':''}</span>` : ''}${t.note ? `<span title="Has a note">${ICON.note}</span>` : ''}</div>` : ''}
       </div>
     </div>
     ${open ? detailHTML(t) : ''}
@@ -866,7 +988,7 @@ function taskHTML(t, mineView){
 function detailHTML(t){
   const ru = t.role_id ? roleUser(t.role_id) : null;
   return `<div class="detail">
-    ${t.done ? `<div class="small">✓ Ticked by ${esc(profName(t.done_by))} at ${esc(fmtTime(t.done_at))}</div>` : ''}
+    ${t.done ? `<div class="small">✓ Ticked${knownName(t.done_by) ? ` by ${esc(knownName(t.done_by))}` : ''}${t.done_at ? ` at ${esc(fmtTime(t.done_at))}` : ''}</div>` : ''}
     ${t.role_id ? `<div class="small">Primary: ${esc(roleName(t.role_id))}${t.backup_role_id ? `. Secondary: ${esc(roleName(t.backup_role_id))}${secondaryOf(t)?` (${esc(profName(secondaryOf(t)))})`:''}` : ''}</div>` : ''}
     <label>Note<textarea data-act="note" data-id="${t.id}" placeholder="Anything the team should know">${esc(t.note)}</textarea></label>
     <label>Assign to
@@ -893,7 +1015,7 @@ const hideDoneToggle = () => `<div class="seg"><button data-act="hideDone" data-
 function viewMine(){
   const mine = myTasks(), all = S.taskScope === 'all';
   const seg = `<div class="bar"><div class="seg"><button data-act="taskScope" data-k="mine" aria-pressed="${!all}">My tasks${mine.length ? ` (${mine.filter(t=>!t.done).length})` : ''}</button><button data-act="taskScope" data-k="all" aria-pressed="${all}">All tasks</button></div><span style="flex:1"></span>${hideDoneToggle()}</div>`;
-  if (all) return seg + sectionsHTML(S.tasks);
+  if (all) return seg + sectionsHTML(S.tasks, { allView:true });
   if (!mine.length) return seg + `<div class="empty"><strong>Nothing assigned to you</strong>Your PM Head sets roles in Team & roles. Tap All tasks to see the full list.</div>`;
   const l = mine.filter(t=>!t.done).length;
   return seg + `<div class="small" style="margin-top:10px;font-weight:650;color:var(--ink)">${l ? `${l} to go` : 'All done 🎉'}</div>${sectionsHTML(mine, {mineView:true})}`;
@@ -1148,10 +1270,33 @@ function viewChat(){
     const q = m.reply_to ? S.messages.find(x => x.id === m.reply_to) : null;
     const forMe = !mine && ((m.mentions||[]).includes(S.me.id) || m.mention_all);
     html += `<div class="msg ${mine?'mine':''} ${m.pending?'pending':''} ${forMe?'mentioned':''}" id="msg-${esc(m.id)}" data-msg="${esc(m.id)}">${showWho ? `<div class="who">${esc(profName(m.user_id))}</div>` : ''}
-      <div class="bubble ${m.image_path && !m.body && !m.reply_to ? 'photo-only' : ''}" ${!m.pending ? `data-act="msgMenu" data-id="${m.id}"` : ''}>${m.reply_to ? `<div class="quote" data-act="jumpTo" data-id="${esc(m.reply_to)}"><b>${q ? esc(q.user_id === S.me.id ? 'You' : profName(q.user_id)) : 'Earlier message'}</b><span>${q ? esc(q.body || (q.image_path ? '📷 Photo' : '')) : 'Not loaded'}</span></div>` : ''}${m.image_archived_at ? `<div class="archived">📦 Photo archived to the team’s Google Drive</div>` : m.image_path || m.localUrl ? `<img class="cimg" ${m.localUrl ? `src="${esc(m.localUrl)}"` : `data-img="${esc(m.image_path)}" data-bucket="chat"`} data-act="lightbox" data-path="${esc(m.image_path||'')}" data-bucket="chat" ${m.localUrl ? `data-src="${esc(m.localUrl)}"` : ''} alt="Photo from ${esc(profName(m.user_id))}">` : ''}${m.body ? mentionHL(linkify(m.body)) : ''}<span class="t">${fmtTime(m.created_at)}</span></div></div>`;
+      <div class="bubble ${m.image_path && !m.body && !m.reply_to ? 'photo-only' : ''}" ${!m.pending ? `data-act="msgMenu" data-id="${m.id}"` : ''}>${m.reply_to ? `<div class="quote" data-act="jumpTo" data-id="${esc(m.reply_to)}"><b>${q ? esc(q.user_id === S.me.id ? 'You' : profName(q.user_id)) : 'Earlier message'}</b><span>${q ? esc(q.body || (q.image_path ? '📷 Photo' : '')) : 'Not loaded'}</span></div>` : ''}${m.image_archived_at ? `<div class="archived">📦 Photo archived to the team’s Google Drive</div>` : m.image_path || m.localUrl ? `<img class="cimg" loading="lazy" decoding="async" ${m.localUrl ? `src="${esc(m.localUrl)}"` : `data-img="${esc(m.thumb_path || m.image_path)}" data-bucket="chat"`} data-act="lightbox" data-path="${esc(m.image_path||'')}" data-bucket="chat" ${m.localUrl ? `data-src="${esc(m.localUrl)}"` : ''} alt="Photo from ${esc(profName(m.user_id))}">` : ''}${m.body ? mentionHL(linkify(m.body)) : ''}<span class="t">${fmtTime(m.created_at)}</span></div>${reactsHTML(m)}</div>`;
     lastUser = m.user_id; lastTime = t;
   });
   return bar + pushHint + `<div class="chat">${html}</div>`;
+}
+/* Reactions under a message: one chip per emoji, yours highlighted */
+function rxGroups(id){
+  const g = new Map();
+  S.reactions.filter(r => r.message_id === id).sort((a,b) => (a.created_at||'').localeCompare(b.created_at||'')).forEach(r => { if (!g.has(r.emoji)) g.set(r.emoji, []); g.get(r.emoji).push(r.user_id); });
+  return [...g.entries()];
+}
+function reactsHTML(m){
+  const g = rxGroups(m.id); if (!g.length) return '';
+  return `<div class="reacts">${g.map(([e, us]) => `<button class="rx ${us.includes(S.me.id)?'me':''}" data-act="react" data-id="${esc(m.id)}" data-e="${esc(e)}" aria-label="${esc(e)} from ${esc(us.map(profName).join(', '))}">${e}${us.length > 1 ? `<b>${us.length}</b>` : ''}</button>`).join('')}</div>`;
+}
+async function toggleReaction(id, emoji){
+  if (!id || String(id).startsWith('tmp-')) return;
+  const mine = S.reactions.find(r => r.message_id === id && r.user_id === S.me.id), before = S.reactions.slice();
+  S.reactions = S.reactions.filter(r => r !== mine);
+  const removing = mine && mine.emoji === emoji;
+  const row = { message_id:id, user_id:S.me.id, event_id:S.eventId, emoji, created_at:new Date().toISOString() };
+  if (!removing) S.reactions.push(row);
+  render();
+  const { error } = removing
+    ? await sb.from('chat_reactions').delete().eq('message_id', id).eq('user_id', S.me.id)
+    : await sb.from('chat_reactions').upsert({ message_id:id, user_id:S.me.id, event_id:S.eventId, emoji }, { onConflict:'message_id,user_id' });
+  if (error) { S.reactions = before; render(); toast(/chat_reactions/.test(error.message||'') ? 'Reactions aren’t switched on yet. Ask an admin to run the v15 update.' : 'Reaction not saved. Check your connection.'); }
 }
 /* Who's in this chat: the same people who get its notifications */
 function chatMembersList(){
@@ -1189,6 +1334,10 @@ function msgMenuHTML(){
   const m = S.messages.find(x => x.id === S.msgMenu); if (!m) return '';
   const canDel = m.user_id === S.me.id || isAdmin();
   return `<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet"><div class="sheet-head"><b>${esc(m.user_id === S.me.id ? 'Your message' : profName(m.user_id))}</b><button class="btn ghost sm" data-act="closeSheet">Close</button></div>
+    ${(() => { const mine = S.reactions.find(r => r.message_id === m.id && r.user_id === S.me.id)?.emoji, g = rxGroups(m.id);
+      return `<div class="rxbar">${QUICK_RX.map(e => `<button data-act="react" data-id="${m.id}" data-e="${e}" class="${mine===e?'on':''}" aria-label="React ${e}">${e}</button>`).join('')}<button data-act="rxMore" aria-label="More emojis" style="font-size:20px;color:var(--muted)">${S.rxMore ? '✕' : '＋'}</button></div>
+      ${S.rxMore ? `<div class="rxgrid">${EMOJIS.map(e => `<button data-act="react" data-id="${m.id}" data-e="${e}">${e}</button>`).join('')}</div>` : ''}
+      ${g.length ? `<div class="rxwho">${g.map(([e, us]) => `<div><span>${e}</span>${esc(us.map(u => u === S.me.id ? 'You' : profName(u)).join(', '))}</div>`).join('')}</div>` : ''}`; })()}
     <div class="msgact"><button data-act="replyMsg" data-id="${m.id}">↩️ Reply</button>${m.body ? `<button data-act="copyMsg" data-id="${m.id}">📋 Copy text</button>` : ''}${canDel ? `<button class="danger" data-act="delMsg" data-id="${m.id}">🗑️ Delete for everyone</button>` : ''}</div></div>`;
 }
 function updateReplyBar(){
@@ -1264,7 +1413,19 @@ $input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey &
 $send.addEventListener('click', () => { sendMessage(); $input.focus(); });
 const $photoBtn = document.getElementById('chatPhoto'), $photoMenu = document.getElementById('photoMenu');
 function togglePhotoMenu(open){ $photoMenu.hidden = !open; $photoBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-$photoBtn.addEventListener('click', e => { e.stopPropagation(); togglePhotoMenu($photoMenu.hidden); });
+$photoBtn.addEventListener('click', e => { e.stopPropagation(); toggleEmoji(false); togglePhotoMenu($photoMenu.hidden); });
+const $emojiBtn = document.getElementById('chatEmoji'), $emojiPanel = document.getElementById('emojiPanel');
+$emojiPanel.innerHTML = EMOJIS.map(e => `<button type="button" data-e="${e}" aria-label="${e}">${e}</button>`).join('');
+function toggleEmoji(open){ $emojiPanel.hidden = !open; $emojiBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+$emojiBtn.addEventListener('click', e => { e.stopPropagation(); togglePhotoMenu(false); toggleEmoji($emojiPanel.hidden); });
+$emojiPanel.addEventListener('click', e => {
+  e.stopPropagation(); const b = e.target.closest('button[data-e]'); if (!b) return;
+  const a = $input.selectionStart ?? $input.value.length, z = $input.selectionEnd ?? a;
+  $input.value = $input.value.slice(0, a) + b.dataset.e + $input.value.slice(z);
+  const c = a + b.dataset.e.length; try { $input.setSelectionRange(c, c); } catch {}
+  $input.dispatchEvent(new Event('input'));
+});
+document.addEventListener('click', e => { if (!$emojiPanel.hidden && !$emojiPanel.contains(e.target) && e.target !== $emojiBtn) toggleEmoji(false); });
 $photoMenu.addEventListener('click', () => setTimeout(() => togglePhotoMenu(false), 0));
 document.addEventListener('click', e => { if (!$photoMenu.hidden && !$photoMenu.contains(e.target) && e.target !== $photoBtn) togglePhotoMenu(false); });
 ['chatCam', 'chatGallery'].forEach(id => document.getElementById(id).addEventListener('change', async e => {
@@ -1279,11 +1440,19 @@ async function sendPhoto(file, caption, replyTo = null){
   const temp = { id:'tmp-'+Date.now()+Math.random(), event_id:S.eventId, user_id:S.me.id, body:caption, created_at:new Date().toISOString(), pending:true, localUrl };
   S.messages.push(temp); S.chatStick = true; render();
   try {
-    const blob = await compress(file, 1600, 0.8), path = `${S.eventId}/${S.me.id}-${Date.now()}-${Math.floor(Math.random()*1e4)}.jpg`;
-    const up = await sb.storage.from('chat').upload(path, blob, { contentType:'image/jpeg' });
+    const path = `${S.eventId}/${S.me.id}-${Date.now()}-${Math.floor(Math.random()*1e4)}.jpg`, thumb = path.replace(/\.jpg$/, '_t.jpg');
+    const [blob, small] = await Promise.all([compress(file, 1600, 0.78), compress(file, 520, 0.7)]);
+    // Full photo and a small preview go up together; the chat shows the preview, a tap opens the full one
+    const [up, upT] = await Promise.all([
+      sb.storage.from('chat').upload(path, blob, { contentType:'image/jpeg', cacheControl:'31536000' }),
+      sb.storage.from('chat').upload(thumb, small, { contentType:'image/jpeg', cacheControl:'31536000' })
+    ]);
     if (up.error) throw up.error;
-    const { data, error } = await sb.from('chat_messages').insert({ event_id:S.eventId, user_id:S.me.id, body:caption, image_path:path, reply_to:replyTo, ...mentionsOf(caption||'') }).select().single();
+    const row = { event_id:S.eventId, user_id:S.me.id, body:caption, image_path:path, reply_to:replyTo, ...mentionsOf(caption||'') };
+    let { data, error } = await sb.from('chat_messages').insert(upT.error ? row : { ...row, thumb_path:thumb }).select().single();
+    if (error && /thumb_path/.test(error.message || '')) ({ data, error } = await sb.from('chat_messages').insert(row).select().single());   // before the v15 SQL
     if (error) throw error;
+    if (data.thumb_path) S.photoUrls['chat:' + data.thumb_path] = localUrl;
     S.messages = S.messages.filter(x => x.id !== temp.id);
     if (!S.messages.some(x => x.id === data.id)) S.messages.push(data);
     S.photoUrls['chat:' + path] = localUrl;   // show instantly without re-downloading
@@ -1296,6 +1465,7 @@ async function sendPhoto(file, caption, replyTo = null){
 }
 async function sendMessage(){
   const body = $input.value.trim(); if (!body || !S.eventId) return;
+  toggleEmoji(false);
   $input.value = ''; $input.style.height = 'auto'; $send.disabled = true;
   const replyTo = S.replyTo; S.replyTo = null;
   const mt = mentionsOf(body); $mbox.hidden = true; mState = null;
@@ -1846,17 +2016,41 @@ function pageContacts(){
 }
 
 /* ---------- Photos ---------- */
+/* Photos: sign every missing photo in one request per bucket, and keep the links for 6 days
+   so reopening the app reuses them (and the phone's cache) instead of downloading again. */
+const URL_DAYS = 7;
+(function restoreUrls(){ try { const o = JSON.parse(localStorage.getItem('pm.urls') || '{}'), now = Date.now(); for (const [k, [u, exp]] of Object.entries(o)) if (exp > now) S.photoUrls[k] = u; } catch {} })();
+let urlSaveT = null;
+function saveUrls(fresh){
+  try {
+    const o = JSON.parse(localStorage.getItem('pm.urls') || '{}'), now = Date.now(), exp = now + (URL_DAYS - 1) * 864e5;
+    for (const [k, u] of Object.entries(fresh)) o[k] = [u, exp];
+    const keep = Object.entries(o).filter(([, [, e]]) => e > now).sort((a, b) => b[1][1] - a[1][1]).slice(0, 600);
+    localStorage.setItem('pm.urls', JSON.stringify(Object.fromEntries(keep)));
+  } catch {}
+}
 async function loadVisiblePhotos(){
-  for (const img of $app.querySelectorAll('img[data-img]')) {
-    const path = img.dataset.img, bucket = img.dataset.bucket || 'library', key = bucket + ':' + path;
-    if (!S.photoUrls[key]) { const { data } = await sb.storage.from(bucket).createSignedUrl(path, 3600); if (data) S.photoUrls[key] = data.signedUrl; }
-    if (S.photoUrls[key]) img.src = S.photoUrls[key];
-  }
-  for (const img of $app.querySelectorAll('img[data-photo]')) {
-    const path = img.dataset.photo;
-    if (!S.photoUrls[path]) { const { data } = await sb.storage.from('proof').createSignedUrl(path, 3600); if (data) S.photoUrls[path] = data.signedUrl; }
-    if (S.photoUrls[path]) img.src = S.photoUrls[path];
-  }
+  const imgs = [...$app.querySelectorAll('img[data-img], img[data-photo]')].map(img => {
+    const bucket = img.dataset.photo ? 'proof' : (img.dataset.bucket || 'library'), path = img.dataset.photo || img.dataset.img;
+    return { img, bucket, path, key: bucket + ':' + path };
+  });
+  const show = () => imgs.forEach(({ img, key }) => { const u = S.photoUrls[key]; if (u && img.getAttribute('src') !== u) { img.crossOrigin = 'anonymous'; img.src = u; } });
+  show();
+  const need = {};
+  imgs.forEach(({ bucket, path, key }) => { if (!S.photoUrls[key] && !S.signing?.has(key)) (need[bucket] ||= new Set()).add(path); });
+  if (!Object.keys(need).length) return;
+  S.signing ||= new Set();
+  const fresh = {};
+  await Promise.all(Object.entries(need).map(async ([bucket, set]) => {
+    const paths = [...set]; paths.forEach(p => S.signing.add(bucket + ':' + p));
+    for (let i = 0; i < paths.length; i += 100) {
+      const { data } = await sb.storage.from(bucket).createSignedUrls(paths.slice(i, i + 100), URL_DAYS * 86400);
+      (data || []).forEach(d => { if (d.signedUrl && d.path) { S.photoUrls[bucket + ':' + d.path] = fresh[bucket + ':' + d.path] = d.signedUrl; } });
+    }
+    paths.forEach(p => S.signing.delete(bucket + ':' + p));
+  }));
+  // Old chat photos have no preview copy: nothing to do, the full photo is used
+  show(); saveUrls(fresh);
 }
 function compress(file, maxSide = 1280, quality = 0.7){
   return new Promise((res, rej) => {
@@ -1910,12 +2104,12 @@ $app.addEventListener('click', async e => {
   if (ae && ae !== el && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) { ae.blur(); S.pendingRender = false; }
   const { act, id } = el.dataset;
   if (act==='signout') return sb.auth.signOut();
-  if (act==='tab') { S.tab = el.dataset.k; S.sub = null; S.vapidGen = null; S.open = null; if (S.tab==='home') refreshStats(); if (S.tab==='chat') S.chatStick = true; scrollTo(0,0); return render(); }
+  if (act==='tab') { S.tab = el.dataset.k; S.sub = null; S.vapidGen = null; S.open = null; if (S.tab==='home') refreshStats(); if (S.tab==='chat') S.chatStick = true; if (S.tab==='mine') S.jumpNow = true; scrollTo(0,0); return render(); }
   if (act==='sub') { S.sub = el.dataset.k || null; if (S.sub !== 'rules') S.vapidGen = null; if (S.sub === 'notify') refreshPushState(); scrollTo(0,0); return render(); }
   if (act==='toggle') return toggleTask(id, el);
   if (act==='skip') { S.skip.add(id); return render(); }
   if (act==='open') { S.open = S.open===id ? null : id; return render(); }
-  if (act==='collapse') { const s = el.dataset.sec, full = (() => { const r = S.tasks.filter(t=>t.section===s && !t.is_info); return r.length && r.every(t=>t.done); })(); S.manual[s] = !(S.manual[s] ?? full); return render(); }
+  if (act==='collapse') { const s = el.dataset.sec; S.manual[s] = el.getAttribute('aria-expanded') === 'true'; return render(); }
   if (act==='hideDone') { S.hideDone = el.dataset.v==='1'; return render(); }
   if (act==='libOpen') { S.libOpen = S.libOpen===+id ? null : +id; return render(); }
   if (act==='libEdit') { S.libEdit = !S.libEdit; return render(); }
@@ -1923,9 +2117,9 @@ $app.addEventListener('click', async e => {
   if (act==='tplSec') { S.tplSec = S.tplSec===+id ? null : +id; S.editTT = null; return render(); }
   if (act==='editTT') { S.editTT = S.editTT===+id ? null : +id; return render(); }
   if (act==='newTpl') { S.newTpl = !S.newTpl; return render(); }
-  if (act==='taskScope') { S.taskScope = el.dataset.k; return render(); }
+  if (act==='taskScope') { S.taskScope = el.dataset.k; S.jumpNow = true; return render(); }
   if (act==='tutorial') { e.stopPropagation(); S.tutorial = +id; if (!S.library) loadLibrary(); return render(); }
-  if (act==='lightbox') { e.stopPropagation(); S.lightbox = { path: el.dataset.path, bucket: el.dataset.bucket || 'library', src: el.dataset.src || '' }; return render(); }
+  if (act==='lightbox') { e.stopPropagation(); S.lightbox = { path: el.dataset.path, bucket: el.dataset.bucket || 'library', src: el.dataset.src || el.currentSrc || '' }; return render(); }
   if (act==='lbClose') { S.lightbox = null; return render(); }
   if (act==='libImgDel') {
     e.stopPropagation(); if (!confirm('Remove this image?')) return;
@@ -1977,14 +2171,17 @@ $app.addEventListener('click', async e => {
   if (act==='dirImportToggle') { S.dirImport = !S.dirImport; return render(); }
   if (act==='contactDel') { if (!confirm('Remove this username?')) return; const { error } = await sb.from('contacts').delete().eq('id', +id); if (!fail(error)) { S.contacts = S.contacts.filter(c => c.id !== +id); render(); } return; }
   if (act==='goNotify') { S.tab = 'more'; S.sub = 'notify'; refreshPushState(); scrollTo(0,0); return render(); }
+  if (act==='goServices') { S.tab = 'more'; S.sub = 'services'; scrollTo(0,0); return render(); }
   if (act==='goTeam') { S.tab = 'more'; S.sub = 'team'; scrollTo(0,0); return render(); }
   if (act==='alertAll') { const r = await notify({ type:'assign', event_id:S.eventId }, true); if (r) toast(r.sent ? `Reminder sent to ${r.people} ${r.people===1?'person':'people'}` : 'Nobody to notify yet. People need to turn on notifications first.'); return; }
   if (act==='evPicker') { S.evPicker = true; return render(); }
   if (act==='pickEv') { S.evPicker = false; if (id !== S.eventId) { S.eventId = id; S.replyTo = null; return loadEvent(); } return render(); }
-  if (act==='closeSheet') { S.evPicker = false; S.msgMenu = null; S.chatMembers = false; return render(); }
+  if (act==='closeSheet') { S.evPicker = false; S.msgMenu = null; S.rxMore = false; S.chatMembers = false; return render(); }
   if (act==='chatMembers') { S.chatMembers = true; return render(); }
   if (act==='msgMenu') { if (e.target.closest('.quote, img.cimg')) return; S.msgMenu = id; return render(); }
   if (act==='replyMsg') return startReply(id);
+  if (act==='react') { e.stopPropagation(); const wasMenu = !!S.msgMenu; S.msgMenu = null; S.rxMore = false; if (wasMenu) render(); return toggleReaction(id, el.dataset.e); }
+  if (act==='rxMore') { S.rxMore = !S.rxMore; return render(); }
   if (act==='copyMsg') { const m = S.messages.find(x => x.id === id); S.msgMenu = null; render(); try { await navigator.clipboard.writeText(m.body); toast('Copied'); } catch { toast('Couldn’t copy'); } return; }
   if (act==='jumpTo') { e.stopPropagation(); const t = document.getElementById('msg-' + id); if (!t) return toast('That message is too old to show here'); t.scrollIntoView({ behavior:'smooth', block:'center' }); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1400); return; }
   if (act==='delMsg') { S.msgMenu = null; if (!confirm('Delete this message for everyone?')) return; const { error } = await sb.from('chat_messages').delete().eq('id', id); if (!fail(error, 'Couldn’t delete')) { S.messages = S.messages.filter(x=>x.id!==id); render(); } return; }
