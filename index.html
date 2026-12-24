@@ -311,7 +311,18 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 .padd{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);cursor:pointer}
 .role-edit{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:8px}
 .role-edit:first-of-type{border-top:0}
-.role-edit .top{display:flex;gap:6px}
+.role-edit .top{display:flex;gap:6px;align-items:center}
+.grip{flex:none;width:30px;height:36px;display:grid;place-items:center;color:var(--muted);cursor:grab;touch-action:none;border-radius:8px;margin-left:-6px}
+.grip:hover{background:var(--line)}
+.pchip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.drag-ghost{position:fixed;z-index:50;pointer-events:none;opacity:.95;box-shadow:0 12px 30px rgba(0,0,0,.35);transform:scale(1.03);background:var(--surface);border-radius:12px}
+.dragging-src{opacity:.3}
+.role-edit.drop-before{box-shadow:inset 0 3px 0 var(--cue)}
+.role-edit.drop-after{box-shadow:inset 0 -3px 0 var(--cue)}
+.pchip.drop-before{box-shadow:-4px 0 0 -1px var(--cue)}
+.pchip.drop-after{box-shadow:4px 0 0 -1px var(--cue)}
+.pchips.drop-end{outline:2px dashed var(--cue);outline-offset:4px;border-radius:12px}
+body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:20px 20px 0 0;max-height:82vh;display:flex;flex-direction:column;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
@@ -435,7 +446,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v23 (14 Dec 2026)';
+const APP_VERSION = 'v24 (24 Dec 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -836,7 +847,7 @@ addEventListener('touchcancel', () => { touching = false; }, { passive:true });
 addEventListener('scroll', () => { lastScroll = Date.now(); }, { passive:true });
 function liveRender(){
   clearTimeout(S.liveT);
-  if (touching || Date.now() - lastScroll < 450) { S.liveT = setTimeout(liveRender, 300); return; }
+  if (touching || S.dragging || Date.now() - lastScroll < 450) { S.liveT = setTimeout(liveRender, 300); return; }
   render();
 }
 
@@ -1111,7 +1122,17 @@ function pageServices(){
       <button class="btn">Create service</button>
       <span class="small">Roles are copied from the last service of the same template.</span>
     </form></div>
-    <div class="card list"><h3>Recent services</h3>${S.events.map(e=>`<div class="item"><span style="flex:1">${esc(fmtDate(e.event_date))}: ${esc(e.name)}</span><button class="btn danger sm" data-act="delEvent" data-id="${e.id}">Delete</button></div>`).join('') || '<span class="small">None yet.</span>'}</div>`;
+    <div class="card list"><h3>Recent services</h3>${S.events.map(e => {
+      const tpl = S.templates.find(t => t.id === e.template_id), adds = (e.addon_ids||[]).map(id => S.templates.find(t => t.id === id)?.name).filter(Boolean);
+      const open = S.tplChange === e.id;
+      return `<div class="item" style="flex-wrap:wrap"><span style="flex:1;min-width:0">${esc(fmtDate(e.event_date))}: ${esc(e.name)}<span class="small" style="display:block">${tpl ? `${esc(tpl.name)} template` : 'Template deleted'}${adds.length ? `, with ${esc(adds.join(', '))}` : ''}</span></span>
+        <button class="btn ghost sm" data-act="tplChangeOpen" data-id="${e.id}" aria-expanded="${open}">${open ? 'Cancel' : 'Change template'}</button><button class="btn danger sm" data-act="delEvent" data-id="${e.id}">Delete</button>
+        ${open ? `<form id="tplChange" data-id="${e.id}" style="flex-basis:100%;display:grid;gap:10px;margin-top:10px;padding:12px;border:1px solid var(--cue);border-radius:12px">
+          <label class="small" style="display:grid;gap:4px">Switch to<select class="field" name="tpl">${bases.map(t=>`<option value="${t.id}" ${t.id===e.template_id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
+          ${addons.map(a=>`<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="addon" value="${a.id}" ${(e.addon_ids||[]).includes(a.id)?'checked':''}> Include ${esc(a.name)}</label>`).join('')}
+          <span class="small">The checklist is rebuilt from this template. Roles, chat and the RDS stay. Ticks, notes and photos carry over to tasks with the same name.</span>
+          <button class="btn">Switch template</button></form>` : ''}</div>`;
+    }).join('') || '<span class="small">None yet.</span>'}</div>`;
 }
 
 function roleOptions(sel, emptyLabel){ return `<option value="">${emptyLabel}</option>` + S.roles.map(r=>`<option value="${r.id}" ${sel===r.id?'selected':''}>${esc(r.name)}</option>`).join(''); }
@@ -1750,8 +1771,8 @@ function viewRds(){
   const calls = `<div class="rds-sec">CALL TIME</div><div class="card" style="margin-top:8px">${edit
     ? d.calltimes.map((c,i) => `<div class="mini-row"><input type="text" value="${esc(c.time)}" data-act="rdsField" data-path="calltimes.${i}.time"><input type="text" value="${esc(c.group)}" data-act="rdsField" data-path="calltimes.${i}.group"><input type="text" value="${esc(c.names)}" data-act="rdsField" data-path="calltimes.${i}.names"><button class="btn danger sm" data-act="rdsListDel" data-list="calltimes" data-i="${i}" aria-label="Delete">✕</button></div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="calltimes">+ Add call time</button></div>'
     : `<div class="kvrds">${d.calltimes.map(c => `<b>${esc(c.time)}</b><div><span style="font-weight:650">${esc(c.group)}</span><div class="small">${esc(c.names)}</div></div>`).join('')}</div>`}</div>`;
-  const roles = `<div class="rds-sec">ROLES${edit ? ' <span style="font-weight:600;letter-spacing:0;text-transform:none">(start here)</span>' : ''}</div><div class="card" style="margin-top:8px${edit ? ';border-color:var(--cue)' : ''}">${edit ? '<p class="small" style="margin-top:0">Update this week’s people here first. When you replace a name, it’s replaced in the PIC column, call times, notes and the Telegram line-up too.</p>' : ''}${edit
-    ? d.roles.map((r,i) => `<div class="role-edit"><div class="top"><input type="text" value="${esc(r.role)}" data-act="rdsField" data-path="roles.${i}.role" style="font-weight:700;font-size:13.5px;padding:7px 9px"><button class="btn danger sm" data-act="rdsListDel" data-list="roles" data-i="${i}" aria-label="Delete role">✕</button></div>${chipsHTML(`roles.${i}.names`, r.names)}</div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="roles">+ Add role</button></div>'
+  const roles = `<div class="rds-sec">ROLES${edit ? ' <span style="font-weight:600;letter-spacing:0;text-transform:none">(start here)</span>' : ''}</div><div class="card" style="margin-top:8px${edit ? ';border-color:var(--cue)' : ''}">${edit ? '<p class="small" style="margin-top:0">Update this week’s people here first. When you replace a name, it’s replaced in the PIC column, call times, notes and the Telegram line-up too. Drag ⠿ to reorder roles. Hold a name, then drag it to reorder or move it to another role.</p>' : ''}${edit
+    ? d.roles.map((r,i) => `<div class="role-edit" data-drag="roles" data-di="${i}"><div class="top"><span class="grip" data-grip aria-label="Drag to reorder" title="Drag to reorder">${GRIP}</span><input type="text" value="${esc(r.role)}" data-act="rdsField" data-path="roles.${i}.role" style="font-weight:700;font-size:13.5px;padding:7px 9px"><button class="btn danger sm" data-act="rdsListDel" data-list="roles" data-i="${i}" aria-label="Delete role">✕</button></div>${chipsHTML(`roles.${i}.names`, r.names)}</div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="roles">+ Add role</button></div>'
     : `<div class="kvrds">${d.roles.map(r => `<b>${esc(r.role)}</b><div>${esc(r.names)}</div>`).join('')}</div>`}</div>`;
   return head + roles + secs + (edit ? '<div class="bar"><button class="btn ghost sm" data-act="rdsSecAdd">+ Add section</button></div>' : '') + calls;
 }
@@ -1862,6 +1883,7 @@ function tutorialHTML(){
 }
 
 /* ---------- People picker ---------- */
+const GRIP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 const splitNames = v => String(v||'').split(',').map(x => x.trim()).filter(Boolean);
 function findPerson(name){
   const n = name.trim().toLowerCase().replace(/^@/, '');
@@ -1869,9 +1891,9 @@ function findPerson(name){
 }
 function chipsHTML(path, value){
   const names = splitNames(value);
-  return `<div class="pchips">${names.map((n, i) => {
+  return `<div class="pchips" data-droplist="${path}">${names.map((n, i) => {
     const c = findPerson(n), tg = c?.telegram || (n.startsWith('@') ? n.slice(1) : null);
-    return `<span class="pchip ${c || n.startsWith('@') ? '' : 'unreg'}" data-act="pickSwap" data-path="${path}" data-i="${i}" title="${c ? 'Tap to swap' : 'Not in the directory yet. Tap to register or swap'}">${esc(c ? c.name : n)}${tg ? `<span class="h">@${esc(tg)}</span>` : c ? '' : '<span class="h" style="color:inherit">register</span>'}<span class="x" data-act="pickRemove" data-path="${path}" data-i="${i}" aria-label="Remove ${esc(n)}">✕</span></span>`;
+    return `<span class="pchip ${c || n.startsWith('@') ? '' : 'unreg'}" data-drag="chip" data-di="${i}" data-act="pickSwap" data-path="${path}" data-i="${i}" title="${c ? 'Tap to swap' : 'Not in the directory yet. Tap to register or swap'}">${esc(c ? c.name : n)}${tg ? `<span class="h">@${esc(tg)}</span>` : c ? '' : '<span class="h" style="color:inherit">register</span>'}<span class="x" data-act="pickRemove" data-path="${path}" data-i="${i}" aria-label="Remove ${esc(n)}">✕</span></span>`;
   }).join('')}<button class="padd" data-act="pickAdd" data-path="${path}">+ Add person</button></div>`;
 }
 function pickerMatches(q){
@@ -2064,6 +2086,101 @@ function compress(file, maxSide = 1280, quality = 0.7){
   });
 }
 
+/* ---------- Drag to reorder (RDS roles and the people in them) ----------
+   Roles: drag the ⠿ handle. People: hold a name for a moment (or drag it with a mouse),
+   then drop it before or after another name, in the same role or another one. */
+let drag = null, dragJustEnded = 0;
+function dragItemAt(x, y){
+  const el = document.elementFromPoint(x, y); if (!el) return {};
+  if (drag.group === 'roles') return { item: el.closest('[data-drag="roles"]') };
+  return { item: el.closest('.pchip[data-drag="chip"]'), list: el.closest('[data-droplist]') };
+}
+function clearDropMarks(){ document.querySelectorAll('.drop-before,.drop-after,.drop-end').forEach(x => x.classList.remove('drop-before','drop-after','drop-end')); }
+function dragStart(){
+  const r = drag.src.getBoundingClientRect();
+  drag.ghost = drag.src.cloneNode(true); drag.ghost.classList.add('drag-ghost'); drag.ghost.style.width = r.width + 'px';
+  drag.offX = drag.x - r.left; drag.offY = drag.y - r.top;
+  document.body.appendChild(drag.ghost); drag.src.classList.add('dragging-src'); document.body.classList.add('is-dragging');
+  drag.on = true; S.dragging = true;
+  try { navigator.vibrate?.(15); } catch {}
+  dragMove(drag.x, drag.y); dragScroll();
+}
+function dragMove(x, y){
+  drag.x = x; drag.y = y;
+  drag.ghost.style.left = (x - drag.offX) + 'px'; drag.ghost.style.top = (y - drag.offY) + 'px';
+  clearDropMarks(); drag.target = null;
+  const { item, list } = dragItemAt(x, y);
+  if (item && item !== drag.src) {
+    const r = item.getBoundingClientRect();
+    const after = drag.group === 'roles' ? y > r.top + r.height/2 : x > r.left + r.width/2;
+    item.classList.add(after ? 'drop-after' : 'drop-before');
+    drag.target = { item, after, list: drag.group === 'chip' ? item.closest('[data-droplist]') : null };
+  } else if (!item && list) { list.classList.add('drop-end'); drag.target = { list, end:true }; }
+}
+function dragScroll(){
+  if (!drag?.on) return;
+  const edge = 90, bottom = innerHeight - 150;   // keep clear of the bottom bar
+  const moved = Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 24;   // don't scroll the moment a drag starts near an edge
+  const v = !moved ? 0 : drag.y < edge ? -Math.ceil((edge - drag.y) / 6) : drag.y > bottom ? Math.ceil((drag.y - bottom) / 6) : 0;
+  if (v) { scrollBy(0, v); dragMove(drag.x, drag.y); }
+  requestAnimationFrame(dragScroll);
+}
+function dragEnd(commit){
+  clearTimeout(drag?.timer);
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.on) return;
+  d.ghost.remove(); d.src.classList.remove('dragging-src'); document.body.classList.remove('is-dragging'); clearDropMarks(); S.dragging = false;
+  dragJustEnded = Date.now();
+  if (!commit || !d.target || !S.rds) return render();
+  const doc = S.rds.doc;
+  if (d.group === 'roles') {
+    const from = +d.src.dataset.di; let to = +d.target.item.dataset.di + (d.target.after ? 1 : 0);
+    const [r] = doc.roles.splice(from, 1); if (from < to) to--; doc.roles.splice(to, 0, r);
+  } else {
+    const fromPath = d.src.closest('[data-droplist]').dataset.droplist, fromI = +d.src.dataset.di;
+    const toPath = d.target.list.dataset.droplist;
+    const src = splitNames(getPath(doc, fromPath)), [name] = src.splice(fromI, 1);
+    const dst = fromPath === toPath ? src : splitNames(getPath(doc, toPath));
+    let to = d.target.end ? dst.length : +d.target.item.dataset.di + (d.target.after ? 1 : 0);
+    if (fromPath === toPath && fromI < to) to--;
+    if (fromPath !== toPath && dst.includes(name)) { toast(`${name} is already in that role`); return render(); }
+    dst.splice(to, 0, name);
+    setPath(doc, fromPath, src.join(', ')); if (fromPath !== toPath) setPath(doc, toPath, dst.join(', '));
+  }
+  saveRdsSoon(); render();
+}
+function dragDown(e, x, y, touch){
+  if (drag || !S.rdsEdit) return false;
+  const grip = e.target.closest('[data-grip]'), chip = e.target.closest('.pchip[data-drag="chip"]');
+  if (!grip && (!chip || e.target.closest('.x'))) return false;
+  const src = grip ? grip.closest('[data-drag="roles"]') : chip; if (!src) return false;
+  drag = { src, group: grip ? 'roles' : 'chip', x, y, sx:x, sy:y, on:false, touch };
+  // a handle drags at once; a name needs a short hold on touch so the page still scrolls
+  if (touch && !grip) drag.timer = setTimeout(() => { if (drag && !drag.on) dragStart(); }, 320);
+  return true;
+}
+function dragPointerMove(x, y, e){
+  if (!drag) return;
+  if (!drag.on) {
+    const moved = Math.hypot(x - drag.sx, y - drag.sy);
+    if (drag.touch && drag.group === 'chip') { if (moved > 10) { clearTimeout(drag.timer); drag = null; } return; }   // it's a scroll
+    if (moved > 5) { drag.x = x; drag.y = y; dragStart(); } else return;
+  }
+  e?.preventDefault?.(); dragMove(x, y);
+}
+document.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1) dragDown(e, t.clientX, t.clientY, true); }, { passive:true });
+document.addEventListener('touchmove', e => { if (!drag) return; const t = e.touches[0]; if (drag.on || drag.group === 'roles') e.preventDefault(); dragPointerMove(t.clientX, t.clientY, e); }, { passive:false });
+document.addEventListener('touchend', () => dragEnd(true));
+document.addEventListener('touchcancel', () => dragEnd(false));
+document.addEventListener('mousedown', e => { if (e.button === 0 && dragDown(e, e.clientX, e.clientY, false) && e.target.closest('[data-grip]')) e.preventDefault(); });
+document.addEventListener('mousemove', e => dragPointerMove(e.clientX, e.clientY, e));
+document.addEventListener('mouseup', () => dragEnd(true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && drag?.on) dragEnd(false); });
+document.addEventListener('contextmenu', e => { if (drag) e.preventDefault(); });
+// a drag ends with a click on the name; don't treat it as "tap to swap"
+document.addEventListener('click', e => { if (Date.now() - dragJustEnded < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+
 /* ---------- Actions ---------- */
 async function updateTask(id, patch){
   const t = S.tasks.find(x=>x.id===id); if (!t) return false;
@@ -2205,6 +2322,7 @@ $app.addEventListener('click', async e => {
   if (act==='saveKey') { const { error } = await sb.from('settings').upsert({ key:'vapid_public_key', value:S.vapidGen.pub }); if (!fail(error)) { S.settings.vapid_public_key = S.vapidGen.pub; toast('Public key saved to the app'); render(); } return; }
   if (act==='copyKey') { try { await navigator.clipboard.writeText(S.vapidGen[el.dataset.k]); toast('Copied'); } catch { toast('Long-press the key to copy it'); } return; }
   if (act==='tplRename') { const t = S.templates.find(x=>x.id===+id), name = prompt('Rename template', t.name); if (!name || !name.trim()) return; if (await saveRow('templates', t.id, {name:name.trim()})) { t.name = name.trim(); render(); } return; }
+  if (act==='tplChangeOpen') { S.tplChange = S.tplChange === id ? null : id; return render(); }
   if (act==='tplKind') { const t = S.templates.find(x=>x.id===+id), kind = t.kind==='addon' ? 'base' : 'addon'; if (await saveRow('templates', t.id, {kind})) { t.kind = kind; toast(kind==='addon' ? 'Now an add-on' : 'Now a main service template'); render(); } return; }
   if (act==='tplDel') {
     const t = S.templates.find(x=>x.id===+id);
@@ -2431,6 +2549,21 @@ $app.addEventListener('submit', async e => {
     const { data: evs } = await sb.from('events').select('*').order('event_date', {ascending:false}).limit(40);
     S.events = evs || S.events; S.eventId = data; S.tab = 'more'; S.sub = 'team'; toast('Service created. Check the roles.');
     return loadEvent();
+  }
+  if (e.target.id === 'tplChange') {
+    const evId = e.target.dataset.id, ev = S.events.find(x => x.id === evId), tplId = +fd.get('tpl'), adds = fd.getAll('addon').map(Number);
+    const tpl = S.templates.find(t => t.id === tplId);
+    const done = evId === S.eventId ? S.tasks.filter(t => t.done).length : 0;
+    if (!confirm(`Switch ${ev ? ev.name + ', ' + fmtDate(ev.event_date) : 'this service'} to the ${tpl?.name || ''} template?${done ? `\n\n${done} task${done===1?' is':'s are'} ticked. Ticks only carry over to tasks with the same name.` : ''}`)) return;
+    btn.disabled = true;
+    const { data, error } = await sb.rpc('change_event_template', { p_event: evId, p_template: tplId, p_addons: adds });
+    btn.disabled = false;
+    if (fail(error, /change_event_template/.test(error?.message||'') ? 'Run the v16 SQL update first' : 'Couldn’t switch template')) return;
+    const { data: evs } = await sb.from('events').select('*').order('event_date', {ascending:false}).limit(40);
+    S.events = evs || S.events; S.tplChange = null;
+    toast(`Switched to ${tpl?.name || 'the new template'}.${data ? ` Kept progress on ${data} task${data===1?'':'s'}.` : ''}`);
+    if (evId === S.eventId) return loadEvent();
+    return render();
   }
   if (e.target.id === 'contactAdd') {
     const name = fd.get('name').trim(), tg = (fd.get('tg')||'').trim().replace(/^@/, '') || null, teams = (fd.get('teams')||'').trim() || null; if (!name) return;
