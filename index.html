@@ -452,7 +452,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v25 (24 Dec 2026)';
+const APP_VERSION = 'v26 (24 Dec 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -665,7 +665,7 @@ async function loadEvent(){
     if (fail(t.error||r.error, 'Couldn’t load service')) return;
     S.tasks = t.data; S.eventRoles = r.data;
     S.messages = (m.data || []).sort((a,b) => a.created_at.localeCompare(b.created_at)); S.lastRead = rd.data?.last_read_at || null;
-    S.rds = rs.data || null; S.rdsLoaded = true;
+    S.rds = normRds(rs.data); S.rdsLoaded = true;
     S.reactions = rx.error ? [] : (rx.data || []);   // empty until the v15 SQL is run
     subscribe(S.eventId);
   }
@@ -711,7 +711,7 @@ function subscribe(id){
       if (p.eventType === 'DELETE') { S.rds = null; return liveRender(); }
       if (p.new.updated_by === S.me.id && S.rdsEdit) return;   // our own save echoing back
       if (S.rdsEdit) { S.rdsStale = true; return liveRender(); }
-      S.rds = p.new; liveRender();
+      S.rds = normRds(p.new); liveRender();
     })
     .subscribe(status => { if (status === 'SUBSCRIBED' && S.channel?.track) S.channel.track({ user_id: S.me.id }); });
 }
@@ -804,6 +804,14 @@ function levelInfo(){
 }
 
 /* ---------- Render ---------- */
+function safeView(ev){
+  try { return view(ev); }
+  catch (err) {
+    console.error(err);
+    return `<div class="card"><h3>This screen hit a problem</h3><p class="small">${esc(String(err && err.message || err))}</p>
+      <p class="small">Other tabs still work. Send Wei Han a screenshot of this.</p><button class="btn sm" onclick="location.reload()">Reload app</button></div>`;
+  }
+}
 function render(){
   syncHistory();
   if (S.onboard) { $app.innerHTML = viewOnboard(); document.getElementById('composer').hidden = true; return; }
@@ -826,7 +834,7 @@ function render(){
       <button class="evbtn" data-act="evPicker" aria-label="Change service"><span class="evname">${ev ? `${esc(fmtDate(ev.event_date))}: ${esc(ev.name)}` : 'Pick a service'}</span>${otherUnread ? `<span class="ndot" title="New messages in other services">${otherUnread}</span>` : ''}<span class="chev">▼</span></button>
       <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="progress" style="flex:1"><span style="width:${real.length?done/real.length*100:0}%"></span></div><span class="sub">Team ${done}/${real.length}</span></div>
     </div></header>` : ''}
-    <main class="wrap" id="main">${view(ev)}</main>
+    <main class="wrap" id="main">${safeView(ev)}</main>
     ${S.picker ? pickerHTML() : ''}${S.tutorial ? tutorialHTML() : ''}${S.evPicker ? evPickerHTML() : ''}${S.msgMenu ? msgMenuHTML() : ''}${S.chatMembers ? membersHTML() : ''}${S.lightbox ? lightboxHTML() : ''}
     <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}${k==='chat'&&chatBadge?`<span class="badge" style="background:var(--warn);color:#fff">${chatBadge>99?'99+':chatBadge}</span>`:''}</button>`).join('')}</div></nav>`;
   document.getElementById('composer').hidden = !chatOpen;
@@ -851,6 +859,9 @@ addEventListener('touchstart', () => { touching = true; }, { passive:true });
 addEventListener('touchend', () => { touching = false; lastScroll = Date.now(); }, { passive:true });
 addEventListener('touchcancel', () => { touching = false; }, { passive:true });
 addEventListener('scroll', () => { lastScroll = Date.now(); }, { passive:true });
+/* iPhone keeps a text box focused when you tap a button, and the page holds redraws while you type.
+   Moving to another screen must always work, so let go of the box first (its change is saved on blur). */
+function leaveField(){ const a = document.activeElement; if (a && a !== document.body && $app.contains(a)) a.blur(); S.pendingRender = false; }
 function liveRender(){
   clearTimeout(S.liveT);
   if (touching || S.dragging || Date.now() - lastScroll < 450) { S.liveT = setTimeout(liveRender, 300); return; }
@@ -1748,6 +1759,7 @@ function viewRds(){
     <button class="btn ghost" data-act="rdsCreate" data-src="template">Start from the template</button>
     <button class="btn ghost" data-act="rdsCreate" data-src="blank">Start blank</button></div></div>`;
   if (S.rdsEdit && !canEditRds()) S.rdsEdit = false;
+  normRds(S.rds);
   const d = S.rds.doc, edit = S.rdsEdit;
   const today = ev && ev.event_date === todayISO(), nowM = new Date().getHours()*60 + new Date().getMinutes();
   let nowKey = null;
@@ -1781,6 +1793,19 @@ function viewRds(){
     ? d.roles.map((r,i) => `<div class="role-edit" data-drag="roles" data-di="${i}"><div class="top"><span class="grip" data-grip aria-label="Drag to reorder" title="Drag to reorder">${GRIP}</span><input type="text" value="${esc(r.role)}" data-act="rdsField" data-path="roles.${i}.role" style="font-weight:700;font-size:13.5px;padding:7px 9px"><button class="btn danger sm" data-act="rdsListDel" data-list="roles" data-i="${i}" aria-label="Delete role">✕</button></div>${chipsHTML(`roles.${i}.names`, r.names)}</div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="roles">+ Add role</button></div>'
     : `<div class="kvrds">${d.roles.map(r => `<b>${esc(r.role)}</b><div>${esc(r.names)}</div>`).join('')}</div>`}</div>`;
   return head + roles + secs + (edit ? '<div class="bar"><button class="btn ghost sm" data-act="rdsSecAdd">+ Add section</button></div>' : '') + calls;
+}
+/* Make sure an RDS has every list the screens expect, so one odd field can't stop the page opening */
+function normRds(r){
+  if (!r) return null;
+  const d = r.doc = (r.doc && typeof r.doc === 'object') ? r.doc : blankDoc(), b = blankDoc();
+  if (typeof d.title !== 'string') d.title = b.title; if (typeof d.venue !== 'string') d.venue = b.venue || '';
+  d.sections = Array.isArray(d.sections) ? d.sections.filter(Boolean) : [];
+  d.sections.forEach(sec => { sec.name = sec.name || ''; sec.rows = Array.isArray(sec.rows) ? sec.rows.filter(Boolean) : []; });
+  d.calltimes = Array.isArray(d.calltimes) ? d.calltimes.filter(Boolean) : [];
+  d.roles = Array.isArray(d.roles) ? d.roles.filter(Boolean) : [];
+  if (!d.lineup || typeof d.lineup !== 'object') d.lineup = b.lineup;
+  if (!Array.isArray(d.lineup.lines)) d.lineup.lines = b.lineup.lines || [];
+  return r;
 }
 function getPath(obj, path){ return path.split('.').reduce((o,k) => o?.[k], obj); }
 function setPath(obj, path, val){ const ks = path.split('.'), last = ks.pop(); const o = ks.reduce((o,k) => o[k], obj); o[last] = val; }
@@ -1982,6 +2007,7 @@ function lineupText(missing = new Set()){
 function viewLineup(){
   if (!S.rdsLoaded) return '<div class="empty">Loading…</div>';
   if (!S.rds) return `<div class="empty"><strong>Create the RDS first</strong>The line-up is built from the RDS.<div class="bar" style="justify-content:center"><button class="btn" data-act="sheetView" data-k="rds">Go to RDS</button></div></div>`;
+  normRds(S.rds);
   const missing = new Set(), text = lineupText(missing), lu = S.rds.doc.lineup;
   const preview = esc(text).replace(/@[A-Za-z0-9_]{3,}/g, m => `<span class="tag">${m}</span>`);
   const miss = [...missing].filter(n => !/^(pr|ps|pastor|lg)\b/i.test(n));
@@ -2103,6 +2129,7 @@ function dragItemAt(x, y){
 }
 function clearDropMarks(){ document.querySelectorAll('.drop-before,.drop-after,.drop-end').forEach(x => x.classList.remove('drop-before','drop-after','drop-end')); }
 function dragStart(){
+  leaveField();   // a focused box holds redraws; the next drag would then use stale positions
   const r = drag.src.getBoundingClientRect();
   drag.ghost = drag.src.cloneNode(true); drag.ghost.classList.add('drag-ghost'); drag.ghost.style.width = r.width + 'px';
   drag.offX = drag.x - r.left; drag.offY = drag.y - r.top;
@@ -2138,21 +2165,25 @@ function dragEnd(commit){
   if (!d.on) return;
   d.ghost.remove(); d.src.classList.remove('dragging-src'); document.body.classList.remove('is-dragging'); clearDropMarks(); S.dragging = false;
   dragJustEnded = Date.now();
+  leaveField();
   if (!commit || !d.target || !S.rds) return render();
   const doc = S.rds.doc;
   if (d.group === 'roles' || d.group === 'calltimes') {
     const list = doc[d.group], from = +d.src.dataset.di; let to = +d.target.item.dataset.di + (d.target.after ? 1 : 0);
+    if (!list[from]) return render();
     const [r] = list.splice(from, 1); if (from < to) to--; list.splice(to, 0, r);
   } else if (d.group === 'rows') {
     // a row can move within its section or into another one
     const fs = +d.src.dataset.si, fi = +d.src.dataset.di;
     const ts = d.target.end ? +d.target.list.dataset.rowlist : +d.target.item.dataset.si;
     let ti = d.target.end ? doc.sections[ts].rows.length : +d.target.item.dataset.di + (d.target.after ? 1 : 0);
+    if (!doc.sections[fs]?.rows[fi] || !doc.sections[ts]) return render();
     const [r] = doc.sections[fs].rows.splice(fi, 1); if (fs === ts && fi < ti) ti--; doc.sections[ts].rows.splice(ti, 0, r);
   } else {
     const fromPath = d.src.closest('[data-droplist]').dataset.droplist, fromI = +d.src.dataset.di;
     const toPath = d.target.list.dataset.droplist;
     const src = splitNames(getPath(doc, fromPath)), [name] = src.splice(fromI, 1);
+    if (!name) return render();
     const dst = fromPath === toPath ? src : splitNames(getPath(doc, toPath));
     let to = d.target.end ? dst.length : +d.target.item.dataset.di + (d.target.after ? 1 : 0);
     if (fromPath === toPath && fromI < to) to--;
@@ -2233,7 +2264,7 @@ $app.addEventListener('click', async e => {
   if (ae && ae !== el && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) { ae.blur(); S.pendingRender = false; }
   const { act, id } = el.dataset;
   if (act==='signout') return sb.auth.signOut();
-  if (act==='tab') { S.tab = el.dataset.k; S.sub = null; S.vapidGen = null; S.open = null; if (S.tab==='home') refreshStats(); if (S.tab==='chat') S.chatStick = true; if (S.tab==='mine') S.jumpNow = true; scrollTo(0,0); return render(); }
+  if (act==='tab') { leaveField(); S.tab = el.dataset.k; S.sub = null; S.vapidGen = null; S.open = null; if (S.tab==='home') refreshStats(); if (S.tab==='chat') S.chatStick = true; if (S.tab==='mine') S.jumpNow = true; scrollTo(0,0); return render(); }
   if (act==='sub') { S.sub = el.dataset.k || null; if (S.sub !== 'rules') S.vapidGen = null; if (S.sub === 'notify') refreshPushState(); scrollTo(0,0); return render(); }
   if (act==='toggle') return toggleTask(id, el);
   if (act==='skip') { S.skip.add(id); return render(); }
@@ -2257,10 +2288,10 @@ $app.addEventListener('click', async e => {
     return;
   }
   if (act==='tutClose') { S.tutorial = null; return render(); }
-  if (act==='sheetView') { S.sheetView = el.dataset.k; S.tab = 'sheet'; scrollTo(0,0); return render(); }
+  if (act==='sheetView') { leaveField(); S.sheetView = el.dataset.k; S.tab = 'sheet'; scrollTo(0,0); return render(); }
   if (act==='rdsCreate') { el.disabled = true; return createRds(el.dataset.src); }
   if (act==='rdsEdit') { if (S.rdsEdit) { clearTimeout(S.rdsTimer); await saveRds(); } S.rdsEdit = !S.rdsEdit; S.rdsStale = false; return render(); }
-  if (act==='rdsReload') { const { data } = await sb.from('rds').select('*').eq('event_id', S.eventId).maybeSingle(); S.rds = data; S.rdsStale = false; return render(); }
+  if (act==='rdsReload') { const { data } = await sb.from('rds').select('*').eq('event_id', S.eventId).maybeSingle(); S.rds = normRds(data); S.rdsStale = false; return render(); }
   if (act==='rdsPrint') return printRds();
   if (act==='rdsFillPMs') { if (applyTeamToDoc(S.rds.doc)) { saveRdsSoon(); toast('PMs filled in from Team & roles'); } else toast('Set roles in Team & roles first'); return render(); }
   if (act==='rdsSaveDefault') { const ev = S.events.find(e => e.id === S.eventId); if (!ev?.template_id) return; if (!confirm('Use this RDS as the starting point for new services from this template?')) return; if (await saveRow('templates', ev.template_id, { rds: S.rds.doc })) toast('Saved as the template RDS'); return; }
