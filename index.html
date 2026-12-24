@@ -291,11 +291,17 @@ ol.steps svg{width:20px;height:20px;vertical-align:-4px;color:var(--shadow)}
 .nowpill{display:inline-block;background:var(--cue);color:#1a1300;font-size:11px;font-weight:800;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
 .rds-edit{display:grid;gap:8px;padding:12px;border-top:1px solid var(--line)}
 .rds-edit:first-child{border-top:0}
-.rds-edit .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rds-edit .two{display:grid;grid-template-columns:30px 1fr 1fr;gap:8px;align-items:center}
+.rds-edit .two .grip{margin-left:-4px}
 .rds-edit input,.rds-edit textarea{padding:8px 10px;font-size:14.5px}
 .rds-edit textarea{min-height:54px}
 .mini-row{display:grid;grid-template-columns:84px 1fr 1.4fr 34px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .mini-row.two{grid-template-columns:1fr 1.6fr 34px}
+.mini-row.ct{grid-template-columns:24px 76px 1fr 1.4fr 34px;gap:5px}
+.mini-row.ct .grip{width:24px;margin-left:-4px}
+.mini-row.drop-before,.rds-edit.drop-before{box-shadow:inset 0 3px 0 var(--cue)}
+.mini-row.drop-after,.rds-edit.drop-after{box-shadow:inset 0 -3px 0 var(--cue)}
+[data-rowlist].drop-end{outline:2px dashed var(--cue);outline-offset:-2px}
 .mini-row input{padding:7px 8px;font-size:14px}
 .kvrds{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
 .kvrds b{font-size:12px;letter-spacing:.03em}
@@ -446,7 +452,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v24 (24 Dec 2026)';
+const APP_VERSION = 'v25 (24 Dec 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -1756,20 +1762,20 @@ function viewRds(){
       <p class="small" style="margin-bottom:0">Start a note line with ! to make it red. Lines mentioning lights with % or cue are highlighted automatically.</p>`
       : `<div class="small" style="margin-top:8px">Updated by ${esc(profName(S.rds.updated_by))}, ${esc(doneWhen(S.rds.updated_at))}</div>`}</div>`;
   const secs = d.sections.map((sec, si) => `<div class="rds-sec">${edit ? `<div style="display:flex;gap:6px"><input type="text" value="${esc(sec.name)}" data-act="rdsField" data-path="sections.${si}.name"><button class="btn danger sm" data-act="rdsSecDel" data-i="${si}" aria-label="Delete section">✕</button></div>` : esc(sec.name)}</div>
-    <div class="card" style="padding:0;margin-top:8px;overflow:hidden">${sec.rows.map((r, ri) => edit ? `<div class="rds-edit">
-        <div class="two"><input type="text" value="${esc(r.time)}" placeholder="1:30PM" data-act="rdsField" data-path="sections.${si}.rows.${ri}.time"><input type="text" value="${esc(r.dur)}" placeholder="Duration e.g. 10m" data-act="rdsField" data-path="sections.${si}.rows.${ri}.dur"></div>
+    <div class="card" style="padding:0;margin-top:8px;overflow:hidden" ${edit ? `data-rowlist="${si}"` : ''}>${sec.rows.map((r, ri) => edit ? `<div class="rds-edit" data-drag="rows" data-si="${si}" data-di="${ri}">
+        <div class="two"><span class="grip" data-grip aria-label="Drag to move this row" title="Drag to move">${GRIP}</span><input type="text" value="${esc(r.time)}" placeholder="1:30PM" data-act="rdsField" data-path="sections.${si}.rows.${ri}.time"><input type="text" value="${esc(r.dur)}" placeholder="Duration e.g. 10m" data-act="rdsField" data-path="sections.${si}.rows.${ri}.dur"></div>
         <input type="text" value="${esc(r.title)}" placeholder="Program" data-act="rdsField" data-path="sections.${si}.rows.${ri}.title" style="font-weight:650">
         <textarea placeholder="Notes, one per line" data-act="rdsField" data-path="sections.${si}.rows.${ri}.notes">${esc(r.notes)}</textarea>
         <input type="text" value="${esc(r.pic)}" placeholder="PIC" data-act="rdsField" data-path="sections.${si}.rows.${ri}.pic">
         <div class="toggles"><label><input type="checkbox" data-act="rdsField" data-path="sections.${si}.rows.${ri}.key" ${r.key?'checked':''}> Bold</label><label><input type="checkbox" data-act="rdsField" data-path="sections.${si}.rows.${ri}.band" ${r.band?'checked':''}> Blue (call time)</label></div>
-        <div class="bar" style="margin-top:0"><button class="btn ghost sm" data-act="rdsRow" data-op="up" data-i="${si}.${ri}" ${ri===0?'disabled':''}>↑</button><button class="btn ghost sm" data-act="rdsRow" data-op="down" data-i="${si}.${ri}" ${ri===sec.rows.length-1?'disabled':''}>↓</button><button class="btn ghost sm" data-act="rdsRow" data-op="add" data-i="${si}.${ri}">+ Row below</button><button class="btn danger sm" data-act="rdsRow" data-op="del" data-i="${si}.${ri}">Delete</button></div>
+        <div class="bar" style="margin-top:0"><button class="btn ghost sm" data-act="rdsRow" data-op="add" data-i="${si}.${ri}">+ Row below</button><button class="btn danger sm" data-act="rdsRow" data-op="del" data-i="${si}.${ri}">Delete</button></div>
       </div>` : `<div class="rds-row ${r.band?'band':''} ${nowKey===`${si}.${ri}`?'now':''}">
         <div><div class="tm">${esc(r.time)}</div>${r.dur ? `<div class="du">${esc(r.dur)}</div>` : ''}</div>
         <div><div class="ti ${r.key?'key':''}">${esc(r.title)}${nowKey===`${si}.${ri}`?'<span class="nowpill">NOW</span>':''}</div>${notesHTML(r.notes)}${r.pic ? `<div class="pic">👤 ${esc(r.pic)}</div>` : ''}</div>
-      </div>`).join('') || '<div class="rds-row small">No rows yet.</div>'}
+      </div>`).join('') || (edit ? '<div class="small" style="padding:14px 12px 4px">No rows yet. Drag a row here, or add one.</div>' : '<div class="rds-row small">No rows yet.</div>')}
       ${edit ? `<div style="padding:10px 12px"><button class="btn ghost sm" data-act="rdsRow" data-op="add" data-i="${si}.${sec.rows.length-1}">+ Add row</button></div>` : ''}</div>`).join('');
   const calls = `<div class="rds-sec">CALL TIME</div><div class="card" style="margin-top:8px">${edit
-    ? d.calltimes.map((c,i) => `<div class="mini-row"><input type="text" value="${esc(c.time)}" data-act="rdsField" data-path="calltimes.${i}.time"><input type="text" value="${esc(c.group)}" data-act="rdsField" data-path="calltimes.${i}.group"><input type="text" value="${esc(c.names)}" data-act="rdsField" data-path="calltimes.${i}.names"><button class="btn danger sm" data-act="rdsListDel" data-list="calltimes" data-i="${i}" aria-label="Delete">✕</button></div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="calltimes">+ Add call time</button></div>'
+    ? d.calltimes.map((c,i) => `<div class="mini-row ct" data-drag="calltimes" data-di="${i}"><span class="grip" data-grip aria-label="Drag to reorder" title="Drag to reorder">${GRIP}</span><input type="text" value="${esc(c.time)}" data-act="rdsField" data-path="calltimes.${i}.time"><input type="text" value="${esc(c.group)}" data-act="rdsField" data-path="calltimes.${i}.group"><input type="text" value="${esc(c.names)}" data-act="rdsField" data-path="calltimes.${i}.names"><button class="btn danger sm" data-act="rdsListDel" data-list="calltimes" data-i="${i}" aria-label="Delete">✕</button></div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="calltimes">+ Add call time</button><button class="btn ghost sm" data-act="ctSort"' + (d.calltimes.length < 2 ? ' disabled' : '') + '>Sort by time</button></div>'
     : `<div class="kvrds">${d.calltimes.map(c => `<b>${esc(c.time)}</b><div><span style="font-weight:650">${esc(c.group)}</span><div class="small">${esc(c.names)}</div></div>`).join('')}</div>`}</div>`;
   const roles = `<div class="rds-sec">ROLES${edit ? ' <span style="font-weight:600;letter-spacing:0;text-transform:none">(start here)</span>' : ''}</div><div class="card" style="margin-top:8px${edit ? ';border-color:var(--cue)' : ''}">${edit ? '<p class="small" style="margin-top:0">Update this week’s people here first. When you replace a name, it’s replaced in the PIC column, call times, notes and the Telegram line-up too. Drag ⠿ to reorder roles. Hold a name, then drag it to reorder or move it to another role.</p>' : ''}${edit
     ? d.roles.map((r,i) => `<div class="role-edit" data-drag="roles" data-di="${i}"><div class="top"><span class="grip" data-grip aria-label="Drag to reorder" title="Drag to reorder">${GRIP}</span><input type="text" value="${esc(r.role)}" data-act="rdsField" data-path="roles.${i}.role" style="font-weight:700;font-size:13.5px;padding:7px 9px"><button class="btn danger sm" data-act="rdsListDel" data-list="roles" data-i="${i}" aria-label="Delete role">✕</button></div>${chipsHTML(`roles.${i}.names`, r.names)}</div>`).join('') + '<div class="bar"><button class="btn ghost sm" data-act="rdsListAdd" data-list="roles">+ Add role</button></div>'
@@ -2086,14 +2092,14 @@ function compress(file, maxSide = 1280, quality = 0.7){
   });
 }
 
-/* ---------- Drag to reorder (RDS roles and the people in them) ----------
-   Roles: drag the ⠿ handle. People: hold a name for a moment (or drag it with a mouse),
+/* ---------- Drag to reorder (RDS roles, people, call times, run-down rows) ----------
+   Roles, call times and rows: drag the ⠿ handle. People: hold a name for a moment (or drag it with a mouse),
    then drop it before or after another name, in the same role or another one. */
 let drag = null, dragJustEnded = 0;
 function dragItemAt(x, y){
   const el = document.elementFromPoint(x, y); if (!el) return {};
-  if (drag.group === 'roles') return { item: el.closest('[data-drag="roles"]') };
-  return { item: el.closest('.pchip[data-drag="chip"]'), list: el.closest('[data-droplist]') };
+  if (drag.group === 'chip') return { item: el.closest('.pchip[data-drag="chip"]'), list: el.closest('[data-droplist]') };
+  return { item: el.closest(`[data-drag="${drag.group}"]`), list: drag.group === 'rows' ? el.closest('[data-rowlist]') : null };
 }
 function clearDropMarks(){ document.querySelectorAll('.drop-before,.drop-after,.drop-end').forEach(x => x.classList.remove('drop-before','drop-after','drop-end')); }
 function dragStart(){
@@ -2112,7 +2118,7 @@ function dragMove(x, y){
   const { item, list } = dragItemAt(x, y);
   if (item && item !== drag.src) {
     const r = item.getBoundingClientRect();
-    const after = drag.group === 'roles' ? y > r.top + r.height/2 : x > r.left + r.width/2;
+    const after = drag.group === 'chip' ? x > r.left + r.width/2 : y > r.top + r.height/2;
     item.classList.add(after ? 'drop-after' : 'drop-before');
     drag.target = { item, after, list: drag.group === 'chip' ? item.closest('[data-droplist]') : null };
   } else if (!item && list) { list.classList.add('drop-end'); drag.target = { list, end:true }; }
@@ -2134,9 +2140,15 @@ function dragEnd(commit){
   dragJustEnded = Date.now();
   if (!commit || !d.target || !S.rds) return render();
   const doc = S.rds.doc;
-  if (d.group === 'roles') {
-    const from = +d.src.dataset.di; let to = +d.target.item.dataset.di + (d.target.after ? 1 : 0);
-    const [r] = doc.roles.splice(from, 1); if (from < to) to--; doc.roles.splice(to, 0, r);
+  if (d.group === 'roles' || d.group === 'calltimes') {
+    const list = doc[d.group], from = +d.src.dataset.di; let to = +d.target.item.dataset.di + (d.target.after ? 1 : 0);
+    const [r] = list.splice(from, 1); if (from < to) to--; list.splice(to, 0, r);
+  } else if (d.group === 'rows') {
+    // a row can move within its section or into another one
+    const fs = +d.src.dataset.si, fi = +d.src.dataset.di;
+    const ts = d.target.end ? +d.target.list.dataset.rowlist : +d.target.item.dataset.si;
+    let ti = d.target.end ? doc.sections[ts].rows.length : +d.target.item.dataset.di + (d.target.after ? 1 : 0);
+    const [r] = doc.sections[fs].rows.splice(fi, 1); if (fs === ts && fi < ti) ti--; doc.sections[ts].rows.splice(ti, 0, r);
   } else {
     const fromPath = d.src.closest('[data-droplist]').dataset.droplist, fromI = +d.src.dataset.di;
     const toPath = d.target.list.dataset.droplist;
@@ -2154,8 +2166,8 @@ function dragDown(e, x, y, touch){
   if (drag || !S.rdsEdit) return false;
   const grip = e.target.closest('[data-grip]'), chip = e.target.closest('.pchip[data-drag="chip"]');
   if (!grip && (!chip || e.target.closest('.x'))) return false;
-  const src = grip ? grip.closest('[data-drag="roles"]') : chip; if (!src) return false;
-  drag = { src, group: grip ? 'roles' : 'chip', x, y, sx:x, sy:y, on:false, touch };
+  const src = grip ? grip.closest('[data-drag]') : chip; if (!src) return false;
+  drag = { src, group: src.dataset.drag, x, y, sx:x, sy:y, on:false, touch };
   // a handle drags at once; a name needs a short hold on touch so the page still scrolls
   if (touch && !grip) drag.timer = setTimeout(() => { if (drag && !drag.on) dragStart(); }, 320);
   return true;
@@ -2170,7 +2182,7 @@ function dragPointerMove(x, y, e){
   e?.preventDefault?.(); dragMove(x, y);
 }
 document.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1) dragDown(e, t.clientX, t.clientY, true); }, { passive:true });
-document.addEventListener('touchmove', e => { if (!drag) return; const t = e.touches[0]; if (drag.on || drag.group === 'roles') e.preventDefault(); dragPointerMove(t.clientX, t.clientY, e); }, { passive:false });
+document.addEventListener('touchmove', e => { if (!drag) return; const t = e.touches[0]; if (drag.on || drag.group !== 'chip') e.preventDefault(); dragPointerMove(t.clientX, t.clientY, e); }, { passive:false });
 document.addEventListener('touchend', () => dragEnd(true));
 document.addEventListener('touchcancel', () => dragEnd(false));
 document.addEventListener('mousedown', e => { if (e.button === 0 && dragDown(e, e.clientX, e.clientY, false) && e.target.closest('[data-grip]')) e.preventDefault(); });
@@ -2179,7 +2191,7 @@ document.addEventListener('mouseup', () => dragEnd(true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && drag?.on) dragEnd(false); });
 document.addEventListener('contextmenu', e => { if (drag) e.preventDefault(); });
 // a drag ends with a click on the name; don't treat it as "tap to swap"
-document.addEventListener('click', e => { if (Date.now() - dragJustEnded < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('click', e => { if (Date.now() - dragJustEnded < 400 && e.target.closest?.('[data-drag]')) { dragJustEnded = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* ---------- Actions ---------- */
 async function updateTask(id, patch){
@@ -2259,6 +2271,13 @@ $app.addEventListener('click', async e => {
     if (op === 'add') rows.splice(ri+1, 0, { time: rows[ri]?.time || '', dur:'', title:'', notes:'', pic:'', key:false, band:false });
     if (op === 'del') { if (!confirm('Delete this row?')) return; rows.splice(ri, 1); }
     saveRdsSoon(); return render();
+  }
+  if (act==='ctSort') {
+    // Earliest call first; rows without a readable time go to the end; same times keep their order
+    const list = S.rds.doc.calltimes, key = c => { const m = taskMin(c.time); return m === null ? 1e9 : m; };
+    const sorted = list.map((c, i) => [c, i]).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map(x => x[0]);
+    const changed = sorted.some((c, i) => c !== list[i]);
+    S.rds.doc.calltimes = sorted; if (changed) saveRdsSoon(); toast(changed ? 'Sorted by call time' : 'Already in time order'); return render();
   }
   if (act==='rdsSecAdd') { const name = prompt('Section name'); if (!name) return; S.rds.doc.sections.push({ name:name.trim().toUpperCase(), rows:[] }); saveRdsSoon(); return render(); }
   if (act==='rdsSecDel') { if (!confirm('Delete this section and its rows?')) return; S.rds.doc.sections.splice(+el.dataset.i, 1); saveRdsSoon(); return render(); }
