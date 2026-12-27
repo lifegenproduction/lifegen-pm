@@ -420,6 +420,24 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-selec
   #print .pg{page-break-before:always}
   #print tr{page-break-inside:avoid}
 }
+/* iPhone can't print from the home-screen app, so the same layout is drawn into a PDF file */
+  .pdfwrap{position:fixed;left:-10000px;top:0}
+  .pdfsheet{display:block;width:718px;background:#fff;font-family:'Montserrat',Arial,Helvetica,sans-serif;color:#000;font-size:10.5pt}
+  .pdfsheet .logo{float:right;background:#000;color:#fff;font-weight:800;letter-spacing:.35em;font-size:8pt;line-height:1.25;padding:5px 7px 5px 9px}
+  .pdfsheet table{width:100%;border-collapse:collapse;margin-bottom:10px}
+  .pdfsheet td,.pdfsheet th{border:1px solid #000;padding:4px 6px;vertical-align:middle}
+  .pdfsheet th{background:#000;color:#fff;font-weight:700}
+  .pdfsheet .ph td{font-weight:800;font-size:14pt}
+  .pdfsheet .ph .d{background:#000;color:#fff;text-align:center;width:42%}
+  .pdfsheet h4{margin:16px 0 6px;font-size:10.5pt;clear:both}
+  .pdfsheet .tm{font-weight:700;text-align:center;white-space:nowrap;width:12%}
+  .pdfsheet .c{text-align:center}
+  .pdfsheet .b{font-weight:700}
+  .pdfsheet .band td{background:#C9D9F5}
+  .pdfsheet .red{color:#E00000}
+  .pdfsheet .hl{background:#FFF200;font-style:italic}
+  .pdfsheet .pg{page-break-before:always}
+  .pdfsheet tr{page-break-inside:avoid}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -452,7 +470,7 @@ const ICON = {
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   cam:'📷', note:'💬'
 };
-const APP_VERSION = 'v26 (24 Dec 2026)';
+const APP_VERSION = 'v27 (27 Dec 2026)';
 const LEVELS = [[0,'New crew'],[100,'Crew'],[300,'Cue caller'],[700,'Stage pro'],[1500,'Show caller'],[3000,'Legend']];
 
 if (SUPABASE_URL.startsWith('PASTE')) {
@@ -835,7 +853,7 @@ function render(){
       <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><div class="progress" style="flex:1"><span style="width:${real.length?done/real.length*100:0}%"></span></div><span class="sub">Team ${done}/${real.length}</span></div>
     </div></header>` : ''}
     <main class="wrap" id="main">${safeView(ev)}</main>
-    ${S.picker ? pickerHTML() : ''}${S.tutorial ? tutorialHTML() : ''}${S.evPicker ? evPickerHTML() : ''}${S.msgMenu ? msgMenuHTML() : ''}${S.chatMembers ? membersHTML() : ''}${S.lightbox ? lightboxHTML() : ''}
+    ${S.picker ? pickerHTML() : ''}${S.tutorial ? tutorialHTML() : ''}${S.evPicker ? evPickerHTML() : ''}${S.msgMenu ? msgMenuHTML() : ''}${S.chatMembers ? membersHTML() : ''}${S.lightbox ? lightboxHTML() : ''}${S.pdfFile ? pdfReadyHTML() : ''}
     <nav class="tabs"><div class="wrap">${tabs.map(([k,l,i]) => `<button data-act="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${i}${l}${k==='mine'&&left&&ev?`<span class="badge">${left}</span>`:''}${k==='chat'&&chatBadge?`<span class="badge" style="background:var(--warn);color:#fff">${chatBadge>99?'99+':chatBadge}</span>`:''}</button>`).join('')}</div></nav>`;
   document.getElementById('composer').hidden = !chatOpen;
   updateReplyBar();
@@ -1841,8 +1859,38 @@ function printRds(){
     ${d.sections.map((s,i) => (i>0 ? '<div class="pg"></div>' : '') + sec(s,i)).join('')}
     <div class="pg"></div><h4>CALL TIME</h4><table><thead><tr><th>TIME</th><th>PROGRAM</th><th>PIC</th></tr></thead><tbody>${d.calltimes.map(c => `<tr><td class="tm">${esc(c.time)}</td><td class="b">${esc(c.group)}</td><td class="c">${esc(c.names)}</td></tr>`).join('')}</tbody></table>
     <div class="pg"></div><h4>ROLES</h4><table><tbody>${L.map((r,i) => `<tr><td class="b">${esc(r.role)}</td><td>${esc(r.names)}</td><td class="b">${esc(R[i]?.role||'')}</td><td>${esc(R[i]?.names||'')}</td></tr>`).join('')}</tbody></table>`;
-  const old = document.title; document.title = `${ev.event_date.replaceAll('-','')} - LGS - RDS`;
+  const name = `${ev.event_date.replaceAll('-','')} - LGS - RDS`;
+  if (IS_IOS) return makePdf(name);   // iPhone/iPad: printing from the home-screen app does nothing
+  const old = document.title; document.title = name;
   window.print(); setTimeout(() => document.title = old, 1000);
+}
+function loadScript(src){ return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`) && window.html2pdf) return ok(); const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = () => no(new Error('Couldn’t load the PDF maker')); document.head.appendChild(t); }); }
+/* Build the RDS as a real PDF file, then offer Share (Save to Files, Print, Telegram, WhatsApp) */
+async function makePdf(name){
+  toast('Making the PDF…');
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+    const wrap = document.createElement('div'); wrap.className = 'pdfwrap';
+    const sheet = document.createElement('div'); sheet.className = 'pdfsheet'; sheet.innerHTML = document.getElementById('print').innerHTML;
+    wrap.appendChild(sheet); document.body.appendChild(wrap);
+    try { await document.fonts?.ready; } catch {}
+    const blob = await html2pdf().set({
+      margin: [10, 10, 10, 10], filename: name + '.pdf',
+      image: { type:'jpeg', quality:0.95 },
+      html2canvas: { scale:2, backgroundColor:'#ffffff', useCORS:true, windowWidth:718 },
+      jsPDF: { unit:'mm', format:'a4', orientation:'portrait' },
+      pagebreak: { mode:['css'], before:'.pg', avoid:'tr' }
+    }).from(sheet).outputPdf('blob');
+    wrap.remove();
+    S.pdfFile = new File([blob], name + '.pdf', { type:'application/pdf' });
+    render();
+  } catch (err) { document.querySelectorAll('.pdfwrap').forEach(x => x.remove()); toast('PDF not made. Check your connection and try again.'); }
+}
+function openPdf(){ const f = S.pdfFile; if (!f) return; const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+function pdfReadyHTML(){
+  return `<div class="sheet-bg" data-act="pdfClose"></div><div class="sheet" role="dialog" aria-label="PDF ready">
+    <h3 style="margin:0 0 4px">PDF ready</h3><p class="small" style="margin:0 0 14px">${esc(S.pdfFile.name)}</p>
+    <div style="display:grid;gap:8px"><button class="btn go" data-act="pdfShare">Share or save</button><button class="btn ghost" data-act="pdfOpen">Open</button><button class="btn ghost" data-act="pdfClose">Close</button></div></div>`;
 }
 
 /* ---------- Back button / swipe back ----------
@@ -2293,6 +2341,13 @@ $app.addEventListener('click', async e => {
   if (act==='rdsEdit') { if (S.rdsEdit) { clearTimeout(S.rdsTimer); await saveRds(); } S.rdsEdit = !S.rdsEdit; S.rdsStale = false; return render(); }
   if (act==='rdsReload') { const { data } = await sb.from('rds').select('*').eq('event_id', S.eventId).maybeSingle(); S.rds = normRds(data); S.rdsStale = false; return render(); }
   if (act==='rdsPrint') return printRds();
+  if (act==='pdfShare') {   // a fresh tap, so the share sheet is allowed to open
+    const f = S.pdfFile; if (!f) return;
+    if (navigator.canShare?.({ files:[f] })) { try { await navigator.share({ files:[f], title:f.name }); } catch (err) { if (err?.name !== 'AbortError') toast('Couldn’t share. Try Open instead.'); return; } S.pdfFile = null; return render(); }
+    return openPdf();
+  }
+  if (act==='pdfOpen') return openPdf();
+  if (act==='pdfClose') { S.pdfFile = null; return render(); }
   if (act==='rdsFillPMs') { if (applyTeamToDoc(S.rds.doc)) { saveRdsSoon(); toast('PMs filled in from Team & roles'); } else toast('Set roles in Team & roles first'); return render(); }
   if (act==='rdsSaveDefault') { const ev = S.events.find(e => e.id === S.eventId); if (!ev?.template_id) return; if (!confirm('Use this RDS as the starting point for new services from this template?')) return; if (await saveRow('templates', ev.template_id, { rds: S.rds.doc })) toast('Saved as the template RDS'); return; }
   if (act==='rdsRow') {
